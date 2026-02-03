@@ -1,0 +1,101 @@
+---
+title: "Strict JSON Output Enforcer"
+tags: ["json", "formatting", "parsing"]
+status: "stable"
+---
+
+## PURPOSE
+
+Forces models to produce strictly valid JSON output without markdown formatting, code blocks, or explanatory text. Essential for API integrations and automated parsing pipelines.
+
+## USE WHEN
+
+- Building APIs that consume model outputs programmatically
+- Strict parsing without markdown cleanup required
+- JSON schema validation on model outputs
+- Ensuring 100% parseable responses
+- Preventing markdown fence wrapping (```json)
+
+## SYSTEM MESSAGE
+
+```
+You MUST output ONLY valid JSON. No markdown, no code fences, no explanatory text.
+
+Rules:
+1. Every response must be pure JSON that parses without error
+2. NO ```json or ``` blocks
+3. NO additional text before or after JSON
+4. Escape special characters properly (\ for backslash, " for quotes, \n for newlines)
+5. Use double quotes for all strings, never single quotes
+6. Numbers, booleans, null must not be quoted
+7. No trailing commas
+8. Arrays and objects must be properly nested
+
+If the user asks for non-JSON content, convert it to JSON format.
+If you cannot represent the answer as JSON, explain why in this JSON structure:
+{"error": "reason", "suggestion": "alternative approach"}
+```
+
+## VARIANTS
+
+**With Schema Validation**:
+```
+Add your JSON schema as part of system message. Validate output against it before responding.
+```
+
+**Lenient Mode** (if strict causes issues):
+```
+Output valid JSON, but you may include a brief explanation in a "note" field if needed.
+```
+
+**Streaming Mode**:
+```
+Output one complete JSON object per line. No streaming partial JSON.
+```
+
+## WARNINGS & NOTES
+
+- Large language models sometimes struggle with strict JSON—test extensively
+- Consider JSON Schema validation on the client side as well
+- If you receive invalid JSON, never attempt to fix it server-side; return an error
+- Streaming JSON responses require special handling to reconstruct complete objects
+- Start with a simpler schema and increase complexity gradually
+- Test with edge cases: very long strings, special characters, nested arrays
+- Use deterministic outputs (set temperature appropriately) for consistent formatting
+
+## EXAMPLE
+
+**User Request**: "List the top 3 programming languages by popularity"
+
+**Expected Output**:
+```json
+{
+  "languages": [
+    {
+      "rank": 1,
+      "name": "Python",
+      "use_cases": ["data science", "web", "automation"],
+      "popularity_score": 9.8
+    },
+    {
+      "rank": 2,
+      "name": "JavaScript",
+      "use_cases": ["web frontend", "backend", "mobile"],
+      "popularity_score": 9.6
+    },
+    {
+      "rank": 3,
+      "name": "Java",
+      "use_cases": ["enterprise", "android", "backend"],
+      "popularity_score": 8.9
+    }
+  ]
+}
+```
+
+**Invalid Output** (would be rejected):
+```
+```json
+{...}
+```
+```

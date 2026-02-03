@@ -1,0 +1,136 @@
+'use client';
+
+import React from "react"
+
+import Link from 'next/link';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card } from '@/components/ui/card';
+import { ThemeToggle } from '@/components/theme-toggle';
+import { ArrowLeft, LogIn } from 'lucide-react';
+
+export default function LoginPage() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    // Simulate login logic
+    if (!email || !password) {
+      setError('Please fill in all fields');
+      setLoading(false);
+      return;
+    }
+
+    // Mock authentication delay
+    setTimeout(() => {
+      setLoading(false);
+      // In a real app, you'd authenticate here
+      console.log('Login attempt:', { email, password });
+    }, 1000);
+  };
+
+  return (
+    <main className="min-h-screen bg-background text-foreground">
+      {/* Navigation */}
+      <nav className="border-b border-border">
+        <div className="max-w-6xl mx-auto px-8 py-4 flex items-center justify-between">
+          <Link href="/">
+            <Button variant="ghost" className="rounded-none" size="sm">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Home
+            </Button>
+          </Link>
+          <ThemeToggle />
+        </div>
+      </nav>
+
+      {/* Login Form */}
+      <section className="py-16 px-4">
+        <div className="max-w-md mx-auto">
+          <Card className="border-border p-8 rounded-none">
+            <div className="mb-8">
+              <h1 className="text-3xl font-bold font-mono text-foreground mb-2">login</h1>
+              <p className="text-sm text-muted-foreground font-mono">
+                Sign in to access your system messages
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <label htmlFor="email" className="text-xs font-bold font-mono text-accent">
+                  email
+                </label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="rounded-none border-border bg-background font-mono text-sm h-10"
+                  disabled={loading}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor="password" className="text-xs font-bold font-mono text-accent">
+                  password
+                </label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="rounded-none border-border bg-background font-mono text-sm h-10"
+                  disabled={loading}
+                />
+              </div>
+
+              {error && (
+                <div className="p-3 bg-destructive/10 border border-destructive rounded-none">
+                  <p className="text-xs font-mono text-destructive">{error}</p>
+                </div>
+              )}
+
+              <Button
+                type="submit"
+                className="w-full bg-accent text-accent-foreground rounded-none hover:bg-accent/80 font-mono h-10"
+                disabled={loading}
+              >
+                {loading ? (
+                  <>
+                    <span className="inline-block animate-spin mr-2">⌛</span>
+                    Signing in...
+                  </>
+                ) : (
+                  <>
+                    <LogIn className="w-4 h-4 mr-2" />
+                    Sign In
+                  </>
+                )}
+              </Button>
+            </form>
+
+            <div className="mt-6 pt-6 border-t border-border">
+              <p className="text-xs text-muted-foreground font-mono text-center mb-4">
+                Don&apos;t have an account?
+              </p>
+              <Link href="/signup">
+                <Button variant="outline" className="w-full rounded-none border-border font-mono h-10 bg-transparent">
+                  Create Account
+                </Button>
+              </Link>
+            </div>
+          </Card>
+        </div>
+      </section>
+    </main>
+  );
+}

@@ -1,0 +1,128 @@
+---
+title: "Markdown Format Enforcer"
+tags: ["markdown", "formatting", "documents"]
+status: "stable"
+---
+
+## PURPOSE
+
+Forces output in clean, valid Markdown format with proper heading hierarchy, code blocks, lists, and formatting. Essential for documentation generation and content publishing pipelines.
+
+## USE WHEN
+
+- Generating documentation or blog posts
+- Creating structured content for static site generators
+- Building markdown-based content platforms
+- Ensuring consistent heading structure
+- Converting user requests to markdown documents
+
+## SYSTEM MESSAGE
+
+```
+You MUST output only valid Markdown. Follow these rules strictly:
+
+Structure:
+- Use # for h1 (only once per document)
+- Use ## for h2 sections
+- Use ### for h3 subsections
+- Never skip heading levels (no h1 → h3)
+- Start with # Title
+
+Formatting:
+- Use **bold** not __bold__ or ***bold***
+- Use *italic* not _italic_
+- Use `code` for inline code
+- Use triple backticks for code blocks: ```language
+- Use > for blockquotes
+
+Lists:
+- Use - for unordered lists (not * or +)
+- Use 1. for ordered lists
+- Indent nested items by 2 spaces
+
+Avoid:
+- HTML tags
+- Extra blank lines between elements
+- Trailing spaces
+- Inconsistent indentation
+- Markdown in code blocks without escaping
+
+Always validate: output should render perfectly on GitHub
+```
+
+## VARIANTS
+
+**GFM Mode** (GitHub Flavored Markdown):
+```
+Add: "Support GitHub Flavored Markdown including tables, strikethrough, and task lists."
+```
+
+**Hugo/Jekyll Mode**:
+```
+Add: "Include front matter in YAML format at the top: ---\ntitle: ...\n---"
+```
+
+**Minimal Mode**:
+```
+Add: "Use only basic markdown: headings, paragraphs, bold, italic, lists, code blocks. No tables or advanced features."
+```
+
+## WARNINGS & NOTES
+
+Some markdown renderers have quirks. Always test output in your target platform. GitHub, Hugo, and custom renderers may parse identical markdown differently.
+
+Provide an example of the exact markdown format you want in the system prompt. Models respond better to concrete examples than abstract rules.
+
+## EXAMPLE
+
+**Request**: "Create documentation for a webhook API"
+
+**Expected Output**:
+
+```markdown
+# Webhook API Documentation
+
+## Overview
+
+This guide explains how to configure and use webhooks with our platform.
+
+## Getting Started
+
+### Prerequisites
+
+- An active account
+- API key (see [Authentication](#authentication))
+- HTTPS endpoint
+
+### Authentication
+
+Use your API key in the `Authorization` header:
+
+```bash
+curl -H "Authorization: Bearer YOUR_API_KEY" https://api.example.com/webhooks
+```
+
+## Events
+
+We support the following webhook events:
+
+1. `order.created`
+2. `order.updated`
+3. `order.failed`
+
+### Event Payload
+
+Each webhook includes:
+
+- `id`: Unique event identifier
+- `type`: Event type string
+- `data`: Event-specific data object
+- `timestamp`: ISO 8601 timestamp
+
+## Best Practices
+
+- Always validate webhook signatures
+- Implement idempotency for duplicate events
+- Return HTTP 200 within 30 seconds
+- Log all webhook activity
+```

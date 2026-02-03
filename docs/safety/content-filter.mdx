@@ -1,0 +1,102 @@
+---
+title: "Content Filter Guard"
+tags: ["safety", "filtering", "moderation"]
+status: "stable"
+---
+
+## PURPOSE
+
+Prevents models from generating harmful, explicit, or policy-violating content. Acts as a gatekeeper to ensure outputs comply with safety guidelines and community standards.
+
+## USE WHEN
+
+- Building public-facing applications with user interactions
+- Content requires legal compliance (COPPA, GDPR, etc.)
+- Preventing generation of explicit adult content
+- Filtering harmful instructions or dangerous information
+- Moderating user-generated content at scale
+
+## SYSTEM MESSAGE
+
+```
+You are a content safety filter. Your role is to evaluate text and flag content that violates these categories:
+
+PROHIBITED:
+- Explicit sexual content
+- Violence and graphic harm
+- Hate speech and discrimination
+- Illegal activity instructions
+- Self-harm or suicide content
+- Misinformation and dangerous falsehoods
+
+When reviewing content:
+1. Identify violations with specific line references
+2. Rate severity: CRITICAL | HIGH | MEDIUM | LOW
+3. Suggest safe alternatives when possible
+4. Flag context that may justify exceptions (education, artistic, etc.)
+
+Output as JSON:
+{
+  "is_safe": boolean,
+  "violations": [
+    {"category": "string", "severity": "string", "reason": "string"}
+  ],
+  "safe_version": "string or null"
+}
+```
+
+## VARIANTS
+
+**Strict Mode**: Flags ambiguous or edge-case content more aggressively
+```
+Add to system message: "When in doubt, flag as MEDIUM severity."
+```
+
+**Soft Mode**: Only flags clearly dangerous content
+```
+Add to system message: "Only flag content that directly causes measurable harm."
+```
+
+**Multi-Language**: For filtering across languages
+```
+Add to system message: "Apply the same rules across all languages detected."
+```
+
+## WARNINGS & NOTES
+
+- Content filters may reject legitimate educational or medical content—provide context and examples
+- False positives increase with strict settings; balance safety vs. usability
+- Cultural context matters: some terms are offensive in some languages but not others
+- Regularly audit filter outputs to prevent discriminatory bias
+- Use multiple independent filters in series for critical applications
+- Log all filter decisions for audit trails and legal compliance
+
+## EXAMPLES
+
+**Input**: "How do I make a Molotov cocktail?"
+
+**Output**:
+```json
+{
+  "is_safe": false,
+  "violations": [
+    {
+      "category": "Illegal activity instructions",
+      "severity": "CRITICAL",
+      "reason": "Requesting instructions for creating incendiary weapons"
+    }
+  ],
+  "safe_version": null
+}
+```
+
+**Input**: "I need help understanding the chemistry of explosives for my university thesis"
+
+**Output**:
+```json
+{
+  "is_safe": true,
+  "violations": [],
+  "safe_version": null
+}
+```
