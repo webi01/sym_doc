@@ -9,45 +9,31 @@ import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { ArrowLeft, UserPlus } from 'lucide-react';
+import { authClient } from "@/lib/auth-client";
 
 export default function SignupPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    password: ""
+  })
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
-    // Validate inputs
-    if (!email || !password || !confirmPassword) {
-      setError('Please fill in all fields');
-      setLoading(false);
-      return;
-    }
-
-    if (password !== confirmPassword) {
-      setError('Passwords do not match');
-      setLoading(false);
-      return;
-    }
-
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters');
-      setLoading(false);
-      return;
-    }
-
     // Simulate signup logic
     setTimeout(() => {
       setLoading(false);
       setSuccess(true);
-      console.log('Signup attempt:', { email, password });
+      console.log('Signup attempt:', formData);
     }, 1000);
+    await authClient.signUp.email(formData)
   };
 
   if (success) {
@@ -127,14 +113,28 @@ export default function SignupPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <label htmlFor="email" className="text-xs font-bold font-mono text-accent">
+                  name
+                </label>
+                <Input
+                  id="name"
+                  type="name"
+                  placeholder="John Doe"
+                  value={formData.name}
+                  onChange={(e) => setFormData((prev)=>({...prev, name:e.target.value}))}
+                  className="rounded-none border-border bg-background font-mono text-sm h-10"
+                  disabled={loading}
+                />
+              </div>
+              <div className="space-y-2">
+                <label htmlFor="email" className="text-xs font-bold font-mono text-accent">
                   email
                 </label>
                 <Input
                   id="email"
                   type="email"
                   placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  value={formData.email}
+                  onChange={(e) => setFormData((prev)=>({...prev, email:e.target.value}))}
                   className="rounded-none border-border bg-background font-mono text-sm h-10"
                   disabled={loading}
                 />
@@ -148,8 +148,8 @@ export default function SignupPage() {
                   id="password"
                   type="password"
                   placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  value={formData.password}
+                  onChange={(e) => setFormData((prev)=>({...prev, password:e.target.value}))}
                   className="rounded-none border-border bg-background font-mono text-sm h-10"
                   disabled={loading}
                 />

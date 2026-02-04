@@ -3,6 +3,8 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Code, Shield, Zap } from 'lucide-react';
 
+
+
 export default function DocsHome() {
   const categories = [
     {
@@ -43,12 +45,12 @@ export default function DocsHome() {
             Browse, copy, and customize production-ready system message templates for your AI applications.
           </p>
           <div className="flex gap-3">
-            <a href="/docs/safety/content-filter">
+            <Link href="/docs/safety/content-filter">
               <Button className="bg-accent text-accent-foreground rounded-none hover:bg-accent/80 font-mono">
                 <span>Start Browsing</span>
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
-            </a>
+            </Link>
           </div>
         </div>
         <div className="grid md:grid-cols-3 gap-6 mb-16">

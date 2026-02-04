@@ -1,39 +1,39 @@
-'use client';
+"use client";
 
-import React from "react"
+import React from "react";
 
-import Link from 'next/link';
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card } from '@/components/ui/card';
-import { ThemeToggle } from '@/components/theme-toggle';
-import { ArrowLeft, LogIn } from 'lucide-react';
+import Link from "next/link";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { ArrowLeft, LogIn } from "lucide-react";
+import { authClient } from "@/lib/auth-client";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setLoading(true);
 
     // Simulate login logic
     if (!email || !password) {
-      setError('Please fill in all fields');
+      setError("Please fill in all fields");
       setLoading(false);
       return;
     }
 
-    // Mock authentication delay
-    setTimeout(() => {
-      setLoading(false);
-      // In a real app, you'd authenticate here
-      console.log('Login attempt:', { email, password });
-    }, 1000);
+    await authClient.signIn.email({
+      email,
+      password,
+      callbackURL: "/"
+    });
   };
 
   return (
@@ -56,7 +56,9 @@ export default function LoginPage() {
         <div className="max-w-md mx-auto">
           <Card className="border-border p-8 rounded-none">
             <div className="mb-8">
-              <h1 className="text-3xl font-bold font-mono text-foreground mb-2">login</h1>
+              <h1 className="text-3xl font-bold font-mono text-foreground mb-2">
+                login
+              </h1>
               <p className="text-sm text-muted-foreground font-mono">
                 Sign in to access your system messages
               </p>
@@ -64,7 +66,10 @@ export default function LoginPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <label htmlFor="email" className="text-xs font-bold font-mono text-accent">
+                <label
+                  htmlFor="email"
+                  className="text-xs font-bold font-mono text-accent"
+                >
                   email
                 </label>
                 <Input
@@ -79,7 +84,10 @@ export default function LoginPage() {
               </div>
 
               <div className="space-y-2">
-                <label htmlFor="password" className="text-xs font-bold font-mono text-accent">
+                <label
+                  htmlFor="password"
+                  className="text-xs font-bold font-mono text-accent"
+                >
                   password
                 </label>
                 <Input
@@ -123,7 +131,10 @@ export default function LoginPage() {
                 Don&apos;t have an account?
               </p>
               <Link href="/signup">
-                <Button variant="outline" className="w-full rounded-none border-border font-mono h-10 bg-transparent">
+                <Button
+                  variant="outline"
+                  className="w-full rounded-none border-border font-mono h-10 bg-transparent"
+                >
                   Create Account
                 </Button>
               </Link>

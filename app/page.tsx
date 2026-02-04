@@ -1,10 +1,21 @@
-import Link from 'next/link';
-import { ArrowRight, Code, Shield, Zap } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { ThemeToggle } from '@/components/theme-toggle';
+"use client";
+
+import Link from "next/link";
+import { ArrowRight, Code, Shield, Zap } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { createAuthClient } from "better-auth/react";
+
+const { useSession } = createAuthClient();
 
 export default function Home() {
+  const {
+    data: session,
+    isPending, //loading state
+    error, //error object
+    refetch, //refetch the session
+  } = useSession();
   return (
     <main className="min-h-screen bg-background text-foreground">
       {/* Navigation */}
@@ -15,24 +26,47 @@ export default function Home() {
               /SYMDOC
             </div>
           </Link>
-          <div className="flex items-center gap-4">
-            <Link href="/docs">
-              <Button variant="outline" className="rounded-none border-border bg-transparent text-xs font-mono h-8">
-                Browse Docs
-              </Button>
-            </Link>
-            <Link href="/login">
-              <Button variant="outline" className="rounded-none border-border bg-transparent text-xs font-mono h-8">
-                login
-              </Button>
-            </Link>
-            <Link href="/signup">
-              <Button className="bg-accent text-accent-foreground rounded-none text-xs font-mono h-8">
-                signup
-              </Button>
-            </Link>
-            <ThemeToggle />
-          </div>
+
+          {isPending ? (
+            // Loading state
+            <span className="text-xs font-mono text-muted-foreground">
+              Loading...
+            </span>
+          ) : error ? (
+            // Error state
+            <span className="text-xs font-mono text-red-500">
+              Error loading session
+            </span>
+          ) : session?.user?.name ? (
+            // Logged-in state
+            <div>{session.user.name}</div>
+          ) : (
+            // Not logged in
+            <div className="flex items-center gap-4">
+              <Link href="/docs">
+                <Button
+                  variant="outline"
+                  className="rounded-none border-border bg-transparent text-xs font-mono h-8"
+                >
+                  Browse Docs
+                </Button>
+              </Link>
+              <Link href="/login">
+                <Button
+                  variant="outline"
+                  className="rounded-none border-border bg-transparent text-xs font-mono h-8"
+                >
+                  login
+                </Button>
+              </Link>
+              <Link href="/signup">
+                <Button className="bg-accent text-accent-foreground rounded-none text-xs font-mono h-8">
+                  signup
+                </Button>
+              </Link>
+              <ThemeToggle />
+            </div>
+          )}
         </div>
       </nav>
 
@@ -51,7 +85,8 @@ export default function Home() {
               <span className="text-accent">system prompts</span>
             </h1>
             <p className="text-lg text-muted-foreground font-mono max-w-2xl leading-relaxed">
-              Developer-focused. Monospace-first. Production-ready. Browse, copy, customize, and deploy system message templates at scale.
+              Developer-focused. Monospace-first. Production-ready. Browse,
+              copy, customize, and deploy system message templates at scale.
             </p>
           </div>
 
@@ -63,7 +98,10 @@ export default function Home() {
               </Button>
             </Link>
             <a href="#features">
-              <Button variant="outline" className="rounded-none border-border font-mono text-sm h-10 bg-transparent">
+              <Button
+                variant="outline"
+                className="rounded-none border-border font-mono text-sm h-10 bg-transparent"
+              >
                 Learn More
               </Button>
             </a>
@@ -85,7 +123,8 @@ export default function Home() {
                 Safety First
               </h3>
               <p className="text-sm text-muted-foreground font-mono">
-                Content filters, guardrails, and adversarial defense to secure your AI systems.
+                Content filters, guardrails, and adversarial defense to secure
+                your AI systems.
               </p>
             </Card>
 
@@ -95,7 +134,8 @@ export default function Home() {
                 Format Strict
               </h3>
               <p className="text-sm text-muted-foreground font-mono">
-                JSON, markdown, and structured output templates for reliable parsing.
+                JSON, markdown, and structured output templates for reliable
+                parsing.
               </p>
             </Card>
 
@@ -105,7 +145,8 @@ export default function Home() {
                 Role Based
               </h3>
               <p className="text-sm text-muted-foreground font-mono">
-                Expert personas: engineers, reviewers, writers, architects, and more.
+                Expert personas: engineers, reviewers, writers, architects, and
+                more.
               </p>
             </Card>
           </div>
@@ -131,7 +172,8 @@ export default function Home() {
                   Browse Categories
                 </h3>
                 <p className="text-muted-foreground font-mono">
-                  Explore templates organized by category: safety, formatting, roles, and more.
+                  Explore templates organized by category: safety, formatting,
+                  roles, and more.
                 </p>
               </div>
             </div>
@@ -147,7 +189,8 @@ export default function Home() {
                   Copy Templates
                 </h3>
                 <p className="text-muted-foreground font-mono">
-                  One-click copy system messages. Customize variants for your use case.
+                  One-click copy system messages. Customize variants for your
+                  use case.
                 </p>
               </div>
             </div>
@@ -176,10 +219,12 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-8 text-center">
           <div className="space-y-6">
             <h2 className="text-4xl font-bold font-mono text-foreground">
-              Start building with <span className="text-accent">system prompts</span>
+              Start building with{" "}
+              <span className="text-accent">system prompts</span>
             </h2>
             <p className="text-muted-foreground font-mono max-w-2xl mx-auto text-lg">
-              Copy production-ready templates. Customize for your use case. Deploy with confidence.
+              Copy production-ready templates. Customize for your use case.
+              Deploy with confidence.
             </p>
             <div className="flex gap-4 justify-center pt-4">
               <Link href="/docs">
@@ -197,7 +242,8 @@ export default function Home() {
       <footer className="border-t border-border py-8">
         <div className="max-w-6xl mx-auto px-8 text-center">
           <p className="text-xs text-muted-foreground font-mono">
-            © 2026 System Message Library. A minimal, monospace documentation tool.
+            © 2026 System Message Library. A minimal, monospace documentation
+            tool.
           </p>
         </div>
       </footer>
