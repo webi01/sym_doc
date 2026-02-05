@@ -29,7 +29,7 @@ export default function DocsHome() {
 
   return (
     <div className="flex-1 overflow-auto bg-background">
-      <main className="max-w-10/12 mx-auto p-12">
+      <main className="sm:max-w-5/6 mx-auto sm:p-12 p-12">
         <div className="mb-16">
           <div className="mb-6">
             <code className="text-sm bg-accent/10 text-accent border border-accent px-3 py-1 rounded-none font-mono">

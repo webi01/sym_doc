@@ -17,62 +17,10 @@ export default function Home() {
     refetch, //refetch the session
   } = useSession();
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      {/* Navigation */}
-      <nav className="border-b border-border">
-        <div className="max-w-6xl mx-auto px-8 py-4 flex items-center justify-between">
-          <Link href="/docs">
-            <div className="font-bold text-lg text-accent font-mono cursor-pointer hover:opacity-80 transition-opacity">
-              /SYMDOC
-            </div>
-          </Link>
-
-          {isPending ? (
-            // Loading state
-            <span className="text-xs font-mono text-muted-foreground">
-              Loading...
-            </span>
-          ) : error ? (
-            // Error state
-            <span className="text-xs font-mono text-red-500">
-              Error loading session
-            </span>
-          ) : session?.user?.name ? (
-            // Logged-in state
-            <div>{session.user.name}</div>
-          ) : (
-            // Not logged in
-            <div className="flex items-center gap-4">
-              <Link href="/docs">
-                <Button
-                  variant="outline"
-                  className="rounded-none border-border bg-transparent text-xs font-mono h-8"
-                >
-                  Browse Docs
-                </Button>
-              </Link>
-              <Link href="/login">
-                <Button
-                  variant="outline"
-                  className="rounded-none border-border bg-transparent text-xs font-mono h-8"
-                >
-                  login
-                </Button>
-              </Link>
-              <Link href="/signup">
-                <Button className="bg-accent text-accent-foreground rounded-none text-xs font-mono h-8">
-                  signup
-                </Button>
-              </Link>
-              <ThemeToggle />
-            </div>
-          )}
-        </div>
-      </nav>
-
-      {/* Hero */}
+    <main className="min-h-screen bg-background text-foreground w-full">
+    
       <section className="border-b border-border">
-        <div className="max-w-6xl mx-auto px-8 py-32 space-y-8">
+        <div className="max-w-7xl mx-auto px-8 py-32 space-y-8">
           <div className="space-y-4">
             <div className="inline-block">
               <code className="text-sm bg-accent/10 text-accent border border-accent px-3 py-1 rounded-none font-mono">
@@ -111,7 +59,7 @@ export default function Home() {
 
       {/* Features */}
       <section id="features" className="border-b border-border">
-        <div className="max-w-6xl mx-auto px-8 py-24">
+        <div className="max-w-7xl mx-auto px-8 py-24">
           <h2 className="text-3xl font-bold font-mono mb-12 text-accent">
             # features
           </h2>
@@ -155,7 +103,7 @@ export default function Home() {
 
       {/* How It Works */}
       <section className="border-b border-border">
-        <div className="max-w-6xl mx-auto px-8 py-24">
+        <div className="max-w-7xl mx-auto px-8 py-24">
           <h2 className="text-3xl font-bold font-mono mb-12 text-accent">
             how it works
           </h2>

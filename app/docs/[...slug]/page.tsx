@@ -107,13 +107,15 @@ export default async function DocPage({ params }: DocPageProps) {
   const { frontMatter, body } = parseFrontMatter(content);
 
   return (
-    <SystemMessageLayout
-      title={frontMatter.title}
-      tags={frontMatter.tags}
-      status={frontMatter.status}
-    >
-      <MDXRemote source={body} components={mdxComponents} />
-    </SystemMessageLayout>
+    <div className="max-w-7xl py-8 mx-auto ">
+      <SystemMessageLayout
+        title={frontMatter.title}
+        tags={frontMatter.tags}
+        status={frontMatter.status}
+      >
+        <MDXRemote source={body} components={mdxComponents} />
+      </SystemMessageLayout>
+    </div>
   );
 }
 
