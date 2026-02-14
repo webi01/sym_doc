@@ -1,9 +1,8 @@
 "use client";
 
 import React from "react";
-
+import { SidebarProvider } from "@/components/ui/sidebar";
 import { DocsSidebar } from "@/components/doc-sidebar";
-
 
 export default function DocsLayout({
   children,
@@ -11,13 +10,13 @@ export default function DocsLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex h-screen bg-background w-full">
-      <div className="max-w-1/2">
+    <SidebarProvider>
+      <div className="flex h-[calc(100dvh-64px)] bg-background w-full overflow-hidden">
         <DocsSidebar />
+        <div className="flex-1 flex flex-col w-full h-full overflow-auto">
+          {children}
+        </div>
       </div>
-      <div className="flex-1 flex flex-col w-full h-full py-12 ">
-        {children}
-      </div>
-    </div>
+    </SidebarProvider>
   );
 }

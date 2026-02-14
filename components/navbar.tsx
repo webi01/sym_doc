@@ -14,6 +14,8 @@ const { useSession } = createAuthClient();
 
 const navItems = [
   { title: "Home", href: "/" },
+  { title: "Chat", href: "/chat" },
+  { title: "Workspace", href: "/workspace" },
   { title: "Explore", href: "/docs" },
   { title: "About", href: "/about" },
 ];
@@ -26,8 +28,8 @@ export function NavBar() {
   return (
     <>
       {/* ===== Desktop / Top Nav ===== */}
-      <nav className="hidden fixed sm:block w-full border-b border-border bg-background/60 backdrop-blur-md backdrop-saturate-150 supports-backdrop-filter:bg-background/50 z-50">
-        <div className="mx-auto px-8 py-4 flex items-center justify-around">
+      <nav className="hidden sm:flex fixed top-0 left-0 right-0 h-16 border-b border-border bg-background/80 backdrop-blur-md z-50">
+        <div className="mx-auto w-full max-w-7xl px-6 flex items-center justify-between">
           {/* Logo */}
           <Link href="/">
             <div
@@ -50,7 +52,7 @@ export function NavBar() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "relative font-mono text-base transition-colors duration-200",
+                    "relative font-mono text-sm transition-colors duration-200",
                     isActive
                       ? "text-accent"
                       : "text-muted-foreground hover:text-foreground",
@@ -71,69 +73,62 @@ export function NavBar() {
           </div>
 
           {/* Right side */}
-          {isPending ? (
-            <span className="text-xs font-mono text-muted-foreground">
-              Loading...
-            </span>
-          ) : error ? (
-            <span className="text-xs font-mono text-red-500">
-              Error loading session
-            </span>
-          ) : session?.user?.name ? (
-            <div className="flex items-center gap-3">
-              {/* Desktop theme toggle */}
-              <div className="hidden sm:block">
+          <div className="flex items-center gap-3">
+            {isPending ? (
+              <span className="text-xs font-mono text-muted-foreground">
+                Loading...
+              </span>
+            ) : error ? (
+              <span className="text-xs font-mono text-red-500">
+                Error
+              </span>
+            ) : session?.user?.name ? (
+              <>
                 <ThemeToggle />
-              </div>
-
-              {/* Profile dropdown */}
-              <ProfileMenu name={session.user.name} />
-            </div>
-          ) : (
-            <div className="flex items-center gap-4">
-              <Link href="/auth/login">
-                <Button
-                  variant="outline"
-                  className="rounded-none border-border bg-transparent text-xs font-mono h-8"
-                >
-                  login
-                </Button>
-              </Link>
-              <Link href="/auth/signup">
-                <Button className="bg-accent text-accent-foreground rounded-none text-xs font-mono h-8">
-                  signup
-                </Button>
-              </Link>
-
-              {/* Desktop theme toggle when logged out */}
-              <div className="hidden lg:block">
+                <ProfileMenu name={session.user.name} />
+              </>
+            ) : (
+              <>
+                <Link href="/auth/login">
+                  <Button
+                    variant="outline"
+                    className="rounded-none border-border bg-transparent text-xs font-mono h-8"
+                  >
+                    login
+                  </Button>
+                </Link>
+                <Link href="/auth/signup">
+                  <Button className="bg-accent text-accent-foreground rounded-none text-xs font-mono h-8">
+                    signup
+                  </Button>
+                </Link>
                 <ThemeToggle />
-              </div>
-            </div>
-          )}
+              </>
+            )}
+          </div>
         </div>
       </nav>
 
       {/* ===== Mobile Top Bar ===== */}
-      <div className={cn("sm:hidden fixed top-0 left-0 right-0 h-12 border-b border-border bg-background/60 backdrop-blur-md backdrop-saturate-150 supports-backdrop-filter:bg-background/50 flex items-center justify-between  z-50", !pathname.includes("/docs")? " px-8":" px-4")}>
+      <div className={cn("sm:hidden fixed top-0 left-0 right-0 h-14 border-b border-border bg-background/80 backdrop-blur-md flex items-center justify-between z-50 px-4")}>
         <button
           onClick={() => isMobile && toggleSidebar()}
-          className={cn("p-2 rounded-md hover:bg-accent/10 transition", !pathname.includes("/docs") && "hidden",)}
+          className={cn("p-2 rounded-md hover:bg-accent/10 transition", !pathname.includes("/docs") && "hidden")}
         >
           <Menu className="h-5 w-5" />
         </button>
 
-        <div className="font-bold text-sm text-accent font-mono">/SYMDOC</div>
-        <div className="flex">
+        <Link href="/" className="font-bold text-sm text-accent font-mono">/SYMDOC</Link>
+        <div className="flex items-center gap-2">
           <ThemeToggle />
           <ProfileMenu name={session?.user.name} />
         </div>
       </div>
 
       {/* ===== Mobile Bottom Nav ===== */}
-      <nav className="sm:hidden fixed bottom-0 left-0 right-0 border-t border-border bg-background/60 backdrop-blur-md backdrop-saturate-150 supports-backdrop-filter:bg-background/50 z-50">
-        <div className="flex items-center justify-around h-14">
-          {navItems.map((item) => {
+      <nav className="sm:hidden fixed bottom-0 left-0 right-0 h-14 border-t border-border bg-background/80 backdrop-blur-md z-50">
+        <div className="flex items-center justify-around h-full">
+          {navItems.slice(0, 4).map((item) => {
             const isActive = pathname === item.href;
 
             return (
@@ -141,7 +136,7 @@ export function NavBar() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex flex-col items-center justify-center text-sm font-mono transition-colors",
+                  "flex flex-col items-center justify-center text-xs font-mono transition-colors px-2 py-1",
                   isActive
                     ? "text-accent"
                     : "text-muted-foreground hover:text-foreground",
@@ -150,7 +145,7 @@ export function NavBar() {
                 <span>{item.title}</span>
                 <span
                   className={cn(
-                    "mt-1 h-0.5 w-6 bg-accent transition-all duration-300",
+                    "mt-0.5 h-0.5 w-4 bg-accent transition-all duration-300",
                     isActive
                       ? "opacity-100 scale-x-100"
                       : "opacity-0 scale-x-0",
@@ -161,10 +156,6 @@ export function NavBar() {
           })}
         </div>
       </nav>
-
-      {/* Spacers so content isn’t hidden */}
-      <div className="sm:hidden h-12" />
-      <div className="sm:hidden h-14" />
     </>
   );
 }

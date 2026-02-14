@@ -6,7 +6,7 @@ import "./globals.css";
 import { NavBar } from "@/components/navbar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 
-const _jetbrainsMono = JetBrains_Mono({ subsets: ["latin"] });
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "System Message Library",
@@ -39,17 +39,18 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`font-mono antialiased bg-background text-foreground`}>
+      <body className={`${jetbrainsMono.className} antialiased bg-background text-foreground`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
           enableSystem
           disableTransitionOnChange
         >
-          <SidebarProvider>
+          <SidebarProvider defaultOpen={false}>
             <NavBar />
-
-            {children}
+            <main className="pt-14 sm:pt-16 pb-14 sm:pb-0 min-h-screen w-full">
+              {children}
+            </main>
           </SidebarProvider>
         </ThemeProvider>
       </body>

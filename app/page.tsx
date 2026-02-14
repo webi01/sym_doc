@@ -4,18 +4,12 @@ import Link from "next/link";
 import { ArrowRight, Code, Shield, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { createAuthClient } from "better-auth/react";
 
 const { useSession } = createAuthClient();
 
 export default function Home() {
-  const {
-    data: session,
-    isPending, //loading state
-    error, //error object
-    refetch, //refetch the session
-  } = useSession();
+  useSession();
   return (
     <main className="min-h-screen bg-background text-foreground w-full">
     
