@@ -1,36 +1,137 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# System Prompt Library
+
+A developer-focused, monospace-first documentation platform for system prompts. Browse, copy, customize, and deploy production-ready system message templates for AI applications.
+
+## Features
+
+### Template Categories
+
+- **Safety** — Content filters, PII redaction, jailbreak guards, and adversarial defense
+- **Formatting** — Strict JSON and Markdown output enforcers for reliable parsing
+- **Roles** — Expert personas including coding assistants, QA engineers, and technical reviewers
+- **Utility** — Code explainers, email writers, summarizers, and more
+- **API** — API spec writers, JSON schema generators, SQL query generators
+
+### Core Functionality
+
+- **Browse Templates** — Explore system prompts organized by category with search and filtering
+- **One-Click Copy** — Copy templates instantly to clipboard
+- **Customize Variants** — Modify templates for specific use cases with documented variants
+- **User Authentication** — Sign up and login to save personalized workspace
+- **Workspace** — Save and manage your favorite prompts
+- **Dark/Light Theme** — Toggle between themes for comfortable viewing
+
+## Tech Stack
+
+- **Framework**: Next.js 16 with App Router
+- **UI**: React 19, Tailwind CSS 4, Radix UI
+- **Authentication**: Better Auth
+- **Database**: MongoDB
+- **Styling**: Tailwind CSS with custom monospace design system
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+
+- Bun (recommended) or npm/yarn/pnpm
+- MongoDB instance (local or cloud)
+
+### Installation
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# Clone the repository
+git clone <repository-url>
+cd sym_doc
+
+# Install dependencies with Bun (recommended)
+bun install
+
+# Or with npm
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Environment Variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create a `.env.local` file with the following:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```env
+# MongoDB Connection
+MONGODB_URI=mongodb://localhost:27017/sym_doc
 
-## Learn More
+# Better Auth Configuration
+BETTER_AUTH_SECRET=your-secret-key-min-32-chars
+BETTER_AUTH_BASE_URL=http://localhost:3000
+```
 
-To learn more about Next.js, take a look at the following resources:
+### Run Development Server
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+bun dev
+# or
+npm run dev
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Open [http://localhost:3000](http://localhost:3000) to view the application.
 
-## Deploy on Vercel
+### Build for Production
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+bun run build
+bun start
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Project Structure
+
+```
+sym_doc/
+├── app/                    # Next.js App Router pages
+│   ├── api/               # API routes (auth, docs)
+│   ├── auth/             # Login/Signup pages
+│   ├── chat/             # Chat interface
+│   ├── docs/             # Documentation pages
+│   ├── workspace/        # User workspace
+│   └── page.tsx          # Home page
+├── components/            # React components
+│   └── ui/               # Shadcn-style UI components
+├── docs/                  # MDX documentation templates
+│   ├── api/              # API-related prompts
+│   ├── formatting/       # Output formatting prompts
+│   ├── roles/            # Role-based prompts
+│   ├── safety/           # Safety & security prompts
+│   └── utility/          # Utility prompts
+├── lib/                   # Utility functions
+│   ├── auth.ts           # Auth configuration
+│   └── prompts.ts        # Prompt utilities
+└── types/                 # TypeScript type definitions
+```
+
+## Available Templates
+
+### Safety
+- Content Filter Guard — Blocks harmful, explicit, or policy-violating content
+- PII Redaction — Removes personally identifiable information
+- Jailbreak Guard — Prevents prompt injection attacks
+
+### Formatting
+- Strict JSON Output — Enforces valid JSON without markdown
+- Strict Markdown Output — Structured markdown with specific rules
+
+### Roles
+- Expert Coding Assistant — Senior software engineer persona
+- QA Engineer — Quality assurance and testing expert
+- Technical Reviewer — Code and documentation review specialist
+
+### Utility
+- Code Explainer — Analyzes and explains code snippets
+- Email Writer — Professional email composition
+- Summarizer — Concise content summarization
+
+### API
+- API Spec Writer — OpenAPI/Swagger specification generation
+- JSON Schema Generator — JSON Schema creation
+- SQL Query Generator — SQL query construction
+
+## License
+
+MIT
