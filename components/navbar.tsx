@@ -14,9 +14,9 @@ const { useSession } = createAuthClient();
 
 const navItems = [
   { title: "Home", href: "/" },
-  { title: "Chat", href: "/chat" },
-  { title: "Workspace", href: "/workspace" },
-  { title: "Explore", href: "/docs" },
+  { title: "Chat Studio", href: "/chat" },
+  { title: "Discover", href: "/discover" },
+  { title: "My Prompts", href: "/my-prompts" },
   { title: "About", href: "/about" },
 ];
 

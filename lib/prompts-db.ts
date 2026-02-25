@@ -1,0 +1,203 @@
+import { ObjectId } from "mongodb";
+import { getDb } from "@/data/db";
+import { Prompt, PromptCategory, CreatePromptInput, UpdatePromptInput } from "@/types/prompt";
+
+interface PromptDocument extends Omit<Prompt, "id"> {
+  _id: ObjectId;
+}
+
+export async function getPrompts(options: {
+  tab?: "official" | "community";
+  search?: string;
+  category?: PromptCategory;
+  sort?: "popular" | "newest";
+  page?: number;
+  limit?: number;
+  userId?: string;
+}): Promise<{ prompts: Prompt[]; total: number }> {
+  const db = await getDb();
+  const collection = db.collection<PromptDocument>("prompts");
+
+  const query: Record<string, unknown> = {};
+
+  if (options.tab === "official") {
+    query.isOfficial = true;
+  } else if (options.tab === "community") {
+    query.isOfficial = false;
+    query.isPublic = true;
+  }
+
+  if (options.search) {
+    query.$or = [
+      { title: { $regex: options.search, $options: "i" } },
+      { description: { $regex: options.search, $options: "i" } },
+      { content: { $regex: options.search, $options: "i" } },
+    ];
+  }
+
+  if (options.category) {
+    query.category = options.category;
+  }
+
+  if (options.userId) {
+    query.authorId = options.userId;
+  }
+
+  const page = options.page || 1;
+  const limit = options.limit || 20;
+  const skip = (page - 1) * limit;
+
+  const sortOptions: Record<string, 1 | -1> = {};
+  if (options.sort === "popular") {
+    sortOptions.likes = -1;
+  } else if (options.sort === "newest") {
+    sortOptions.createdAt = -1;
+  } else {
+    sortOptions.createdAt = -1;
+  }
+
+  const [prompts, total] = await Promise.all([
+    collection.find(query).sort(sortOptions).skip(skip).limit(limit).toArray(),
+    collection.countDocuments(query),
+  ]);
+
+  return {
+    prompts: prompts.map((p: PromptDocument) => ({
+      ...p,
+      id: p._id.toString(),
+    })),
+    total,
+  };
+}
+
+export async function getPromptById(id: string): Promise<Prompt | null> {
+  const db = await getDb();
+  const collection = db.collection<PromptDocument>("prompts");
+
+  try {
+    const prompt = await collection.findOne({ _id: new ObjectId(id) });
+    if (!prompt) return null;
+    return {
+      ...prompt,
+      id: prompt._id.toString(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function createPrompt(input: CreatePromptInput & { authorId: string; authorName: string }): Promise<Prompt> {
+  const db = await getDb();
+  const collection = db.collection<PromptDocument>("prompts");
+
+  const now = Date.now();
+  const promptDoc: Omit<PromptDocument, "_id"> = {
+    title: input.title,
+    content: input.content,
+    description: input.description || "",
+    category: input.category || "other",
+    isOfficial: false,
+    authorId: input.authorId,
+    authorName: input.authorName,
+    isPublic: input.isPublic || false,
+    likes: 0,
+    copyCount: 0,
+    tags: input.tags || [],
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  const result = await collection.insertOne(promptDoc as PromptDocument);
+  
+  return {
+    ...promptDoc,
+    id: result.insertedId.toString(),
+  };
+}
+
+export async function updatePrompt(id: string, authorId: string, input: UpdatePromptInput): Promise<Prompt | null> {
+  const db = await getDb();
+  const collection = db.collection<PromptDocument>("prompts");
+
+  const updateData: Partial<Omit<PromptDocument, "_id">> = { ...input, updatedAt: Date.now() };
+
+  const result = await collection.findOneAndUpdate(
+    { _id: new ObjectId(id), authorId },
+    { $set: updateData },
+    { returnDocument: "after" }
+  );
+
+  if (!result) return null;
+  return {
+    ...result,
+    id: result._id.toString(),
+  };
+}
+
+export async function deletePrompt(id: string, authorId: string): Promise<boolean> {
+  const db = await getDb();
+  const collection = db.collection<PromptDocument>("prompts");
+
+  const result = await collection.deleteOne({ _id: new ObjectId(id), authorId });
+  return result.deletedCount > 0;
+}
+
+export async function toggleLike(id: string, userId: string): Promise<{ liked: boolean; likes: number }> {
+  const db = await getDb();
+  const likesCollection = db.collection("prompt_likes");
+
+  const existing = await likesCollection.findOne({ promptId: id, userId });
+
+  if (existing) {
+    await likesCollection.deleteOne({ promptId: id, userId });
+    await db.collection<PromptDocument>("prompts").updateOne(
+      { _id: new ObjectId(id) },
+      { $inc: { likes: -1 } }
+    );
+    const prompt = await getPromptById(id);
+    return { liked: false, likes: prompt?.likes || 0 };
+  } else {
+    await likesCollection.insertOne({ promptId: id, userId, createdAt: new Date() });
+    await db.collection<PromptDocument>("prompts").updateOne(
+      { _id: new ObjectId(id) },
+      { $inc: { likes: 1 } }
+    );
+    const prompt = await getPromptById(id);
+    return { liked: true, likes: prompt?.likes || 0 };
+  }
+}
+
+export async function incrementCopyCount(id: string): Promise<void> {
+  const db = await getDb();
+  await db.collection<PromptDocument>("prompts").updateOne(
+    { _id: new ObjectId(id) },
+    { $inc: { copyCount: 1 } }
+  );
+}
+
+export async function getUserPromptStats(userId: string): Promise<{ total: number; totalLikes: number; totalCopies: number }> {
+  const db = await getDb();
+  const collection = db.collection<PromptDocument>("prompts");
+
+  const result = await collection.aggregate([
+    { $match: { authorId: userId } },
+    {
+      $group: {
+        _id: null,
+        total: { $sum: 1 },
+        totalLikes: { $sum: "$likes" },
+        totalCopies: { $sum: "$copyCount" },
+      },
+    },
+  ]).toArray();
+
+  if (result.length === 0) {
+    return { total: 0, totalLikes: 0, totalCopies: 0 };
+  }
+
+  return {
+    total: result[0].total,
+    totalLikes: result[0].totalLikes,
+    totalCopies: result[0].totalCopies,
+  };
+}

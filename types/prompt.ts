@@ -1,76 +1,53 @@
-export type PromptVisibility = "private" | "public";
-
-export type PromptCategory = 
-  | "safety"
-  | "formatting"
-  | "roles"
-  | "coding"
-  | "writing"
-  | "moderation"
-  | "data-extraction"
-  | "reasoning"
-  | "tools"
+export type PromptCategory =
+  | "coding-agent"
+  | "support-agent"
+  | "research-agent"
+  | "writing-agent"
+  | "data-agent"
+  | "general"
   | "other";
-
-export interface PromptVersion {
-  id: string;
-  content: string;
-  timestamp: number;
-  note?: string;
-}
 
 export interface Prompt {
   id: string;
   title: string;
-  description: string;
   content: string;
+  description: string;
   category: PromptCategory;
-  visibility: PromptVisibility;
+  isOfficial: boolean;
+  authorId: string | null;
+  authorName: string;
+  isPublic: boolean;
+  likes: number;
+  copyCount: number;
   tags: string[];
-  versions: PromptVersion[];
   createdAt: number;
   updatedAt: number;
 }
 
+export interface CreatePromptInput {
+  title: string;
+  content: string;
+  description?: string;
+  category?: PromptCategory;
+  isPublic?: boolean;
+  tags?: string[];
+}
+
+export interface UpdatePromptInput {
+  title?: string;
+  content?: string;
+  description?: string;
+  category?: PromptCategory;
+  isPublic?: boolean;
+  tags?: string[];
+}
+
 export const CATEGORIES: { value: PromptCategory; label: string; description: string }[] = [
-  { value: "safety", label: "Safety", description: "Content filtering, guardrails, abuse prevention" },
-  { value: "formatting", label: "Formatting", description: "JSON, markdown, schema output control" },
-  { value: "roles", label: "Roles", description: "Expert personas: engineer, writer, reviewer" },
-  { value: "coding", label: "Coding", description: "Code generation, debugging, technical tasks" },
-  { value: "writing", label: "Writing", description: "Content creation, summarization, editing" },
-  { value: "moderation", label: "Moderation", description: "Community guidelines, content review" },
-  { value: "data-extraction", label: "Data Extraction", description: "Parsing, structured output from unstructured data" },
-  { value: "reasoning", label: "Reasoning", description: "Chain-of-thought, analysis, problem-solving" },
-  { value: "tools", label: "Tools / Agents", description: "Tool use, agentic behavior, function calling" },
+  { value: "coding-agent", label: "Coding Agent", description: "Code generation, debugging, technical tasks" },
+  { value: "support-agent", label: "Support Agent", description: "Customer service, help desk, troubleshooting" },
+  { value: "research-agent", label: "Research Agent", description: "Information gathering, analysis, synthesis" },
+  { value: "writing-agent", label: "Writing Agent", description: "Content creation, editing, summarization" },
+  { value: "data-agent", label: "Data Agent", description: "Data analysis, visualization, queries" },
+  { value: "general", label: "General", description: "General purpose AI assistant" },
   { value: "other", label: "Other", description: "Miscellaneous or uncategorized" },
 ];
-
-export function createPrompt(partial: Partial<Prompt> & { title: string; content: string }): Prompt {
-  const now = Date.now();
-  return {
-    id: crypto.randomUUID(),
-    title: partial.title,
-    description: partial.description || "",
-    content: partial.content,
-    category: partial.category || "other",
-    visibility: partial.visibility || "private",
-    tags: partial.tags || [],
-    versions: [{
-      id: crypto.randomUUID(),
-      content: partial.content,
-      timestamp: now,
-      note: "Initial version",
-    }],
-    createdAt: now,
-    updatedAt: now,
-  };
-}
-
-export function createNewVersion(prompt: Prompt, newContent: string, note?: string): PromptVersion {
-  return {
-    id: crypto.randomUUID(),
-    content: newContent,
-    timestamp: Date.now(),
-    note,
-  };
-}

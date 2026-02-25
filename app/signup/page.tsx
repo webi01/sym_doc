@@ -1,92 +1,67 @@
 'use client';
 
-import React from "react"
-
-import Link from 'next/link';
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card } from '@/components/ui/card';
-import { ThemeToggle } from '@/components/theme-toggle';
-import { ArrowLeft, UserPlus } from 'lucide-react';
+import React from "react";
+import Link from "next/link";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { ArrowLeft, UserPlus } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
-export default function SignupPage() {
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState('');
+export default function SignUpPage() {
+  const router = useRouter();
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: ""
-  })
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setLoading(true);
 
-    // Simulate signup logic
-    setTimeout(() => {
+    if (!formData.name || !formData.email || !formData.password) {
+      setError("Please fill in all fields");
       setLoading(false);
-      setSuccess(true);
-      console.log('Signup attempt:', formData);
-    }, 1000);
-    await authClient.signUp.email(formData)
+      return;
+    }
+
+    if (formData.password !== confirmPassword) {
+      setError("Passwords do not match");
+      setLoading(false);
+      return;
+    }
+
+    if (formData.password.length < 8) {
+      setError("Password must be at least 8 characters");
+      setLoading(false);
+      return;
+    }
+
+    const { error } = await authClient.signUp.email({
+      email: formData.email,
+      password: formData.password,
+      name: formData.name,
+      callbackURL: "/chat"
+    });
+
+    if (error) {
+      setError(error.message || "Failed to create account");
+      setLoading(false);
+    } else {
+      router.push("/chat");
+    }
   };
-
-  if (success) {
-    return (
-      <main className="min-h-screen bg-background text-foreground">
-        {/* Navigation */}
-        <nav className="border-b border-border">
-          <div className="max-w-6xl mx-auto px-8 py-4 flex items-center justify-between">
-            <Link href="/">
-              <Button variant="ghost" className="rounded-none" size="sm">
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Home
-              </Button>
-            </Link>
-            <ThemeToggle />
-          </div>
-        </nav>
-
-        <section className="py-16 px-4">
-          <div className="max-w-md mx-auto">
-            <Card className="border-border p-8 rounded-none text-center">
-              <div className="mb-6">
-                <div className="inline-block p-3 bg-accent/10 rounded-none mb-4">
-                  <UserPlus className="w-6 h-6 text-accent" />
-                </div>
-                <h1 className="text-3xl font-bold font-mono text-foreground mb-2">Account Created</h1>
-                <p className="text-sm text-muted-foreground font-mono">
-                  Your account has been successfully created. You can now log in with your credentials.
-                </p>
-              </div>
-
-              <div className="space-y-3">
-                <Link href="/login">
-                  <Button className="w-full bg-accent text-accent-foreground rounded-none hover:bg-accent/80 font-mono h-10">
-                    Sign In
-                  </Button>
-                </Link>
-                <Link href="/">
-                  <Button variant="outline" className="w-full rounded-none border-border font-mono h-10 bg-transparent">
-                    Back to Home
-                  </Button>
-                </Link>
-              </div>
-            </Card>
-          </div>
-        </section>
-      </main>
-    );
-  }
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      {/* Navigation */}
       <nav className="border-b border-border">
         <div className="max-w-6xl mx-auto px-8 py-4 flex items-center justify-between">
           <Link href="/">
@@ -99,28 +74,27 @@ export default function SignupPage() {
         </div>
       </nav>
 
-      {/* Signup Form */}
       <section className="py-16 px-4">
         <div className="max-w-md mx-auto">
           <Card className="border-border p-8 rounded-none">
             <div className="mb-8">
-              <h1 className="text-3xl font-bold font-mono text-foreground mb-2">signup</h1>
+              <h1 className="text-3xl font-bold font-mono text-foreground mb-2">sign up</h1>
               <p className="text-sm text-muted-foreground font-mono">
-                Create a new account to save your prompts
+                Create an account to save your prompts
               </p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <label htmlFor="email" className="text-xs font-bold font-mono text-accent">
+                <label htmlFor="name" className="text-xs font-bold font-mono text-accent">
                   name
                 </label>
                 <Input
                   id="name"
-                  type="name"
+                  type="text"
                   placeholder="John Doe"
                   value={formData.name}
-                  onChange={(e) => setFormData((prev)=>({...prev, name:e.target.value}))}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                   className="rounded-none border-border bg-background font-mono text-sm h-10"
                   disabled={loading}
                 />
@@ -134,7 +108,7 @@ export default function SignupPage() {
                   type="email"
                   placeholder="you@example.com"
                   value={formData.email}
-                  onChange={(e) => setFormData((prev)=>({...prev, email:e.target.value}))}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
                   className="rounded-none border-border bg-background font-mono text-sm h-10"
                   disabled={loading}
                 />
@@ -149,7 +123,7 @@ export default function SignupPage() {
                   type="password"
                   placeholder="••••••••"
                   value={formData.password}
-                  onChange={(e) => setFormData((prev)=>({...prev, password:e.target.value}))}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
                   className="rounded-none border-border bg-background font-mono text-sm h-10"
                   disabled={loading}
                 />
@@ -202,7 +176,7 @@ export default function SignupPage() {
               <p className="text-xs text-muted-foreground font-mono text-center mb-4">
                 Already have an account?
               </p>
-              <Link href="/login">
+              <Link href="/signin">
                 <Button variant="outline" className="w-full rounded-none border-border font-mono h-10 bg-transparent">
                   Sign In
                 </Button>

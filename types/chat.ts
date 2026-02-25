@@ -1,16 +1,32 @@
-export type MessageRole = "user" | "assistant" | "system";
-
-export interface ChatMessage {
+export interface Message {
   id: string;
-  role: MessageRole;
+  chatId: string;
+  role: "user" | "assistant";
   content: string;
-  timestamp: number;
+  createdAt: number;
 }
 
 export interface Chat {
   id: string;
+  userId: string;
   title: string;
-  messages: ChatMessage[];
+  loadedPromptId: string | null;
+  systemPromptSnapshot: string;
   createdAt: number;
   updatedAt: number;
+}
+
+export interface ChatWithMessages extends Chat {
+  messages: Message[];
+}
+
+export interface CreateChatInput {
+  title?: string;
+  loadedPromptId?: string | null;
+  systemPromptSnapshot?: string;
+}
+
+export interface UpdateChatInput {
+  title?: string;
+  systemPromptSnapshot?: string;
 }

@@ -1,18 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, Code, Shield, Zap } from "lucide-react";
+import { ArrowRight, Zap, RefreshCw, Copy, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { createAuthClient } from "better-auth/react";
-
-const { useSession } = createAuthClient();
 
 export default function Home() {
-  useSession();
   return (
     <main className="min-h-screen bg-background text-foreground w-full">
-    
       <section className="border-b border-border">
         <div className="max-w-7xl mx-auto px-8 py-32 space-y-8">
           <div className="space-y-4">
@@ -22,141 +17,121 @@ export default function Home() {
               </code>
             </div>
             <h1 className="text-6xl font-bold font-mono text-foreground leading-tight">
-              Library for
+              System Prompt
               <br />
-              <span className="text-accent">system prompts</span>
+              <span className="text-accent">Library & Studio</span>
             </h1>
             <p className="text-lg text-muted-foreground font-mono max-w-2xl leading-relaxed">
-              Developer-focused. Monospace-first. Production-ready. Browse,
-              copy, customize, and deploy system message templates at scale.
+              Generate, refine, and publish high-quality system prompts for AI agents.
+              Create with AI assistance, iterate in chat, and share with the community.
             </p>
           </div>
 
           <div className="flex gap-4 pt-4">
-            <Link href="/docs">
+            <Link href="/chat">
               <Button className="bg-accent text-accent-foreground rounded-none hover:bg-accent/80 font-mono text-sm h-10">
-                <span>Explore Templates</span>
+                <span>Open Chat Studio</span>
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </Link>
-            <a href="#features">
+            <Link href="/discover">
               <Button
                 variant="outline"
                 className="rounded-none border-border font-mono text-sm h-10 bg-transparent"
               >
-                Learn More
+                Browse Prompts
               </Button>
-            </a>
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Features */}
-      <section id="features" className="border-b border-border">
+      <section className="border-b border-border">
         <div className="max-w-7xl mx-auto px-8 py-24">
+          <h2 className="text-3xl font-bold font-mono mb-12 text-accent">
+            # how it works
+          </h2>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            <div className="space-y-4">
+              <div className="flex items-center justify-center h-12 w-12 rounded-none bg-accent text-accent-foreground font-bold font-mono">
+                1
+              </div>
+              <h3 className="font-bold font-mono text-lg text-foreground">
+                Generate
+              </h3>
+              <p className="text-sm text-muted-foreground font-mono">
+                Describe what you're building. The AI helps you create a production-ready system prompt.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-center justify-center h-12 w-12 rounded-none bg-accent text-accent-foreground font-bold font-mono">
+                2
+              </div>
+              <h3 className="font-bold font-mono text-lg text-foreground">
+                Refine
+              </h3>
+              <p className="text-sm text-muted-foreground font-mono">
+                Edit the prompt directly in the chat. Test it with the AI to see how it responds.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-center justify-center h-12 w-12 rounded-none bg-accent text-accent-foreground font-bold font-mono">
+                3
+              </div>
+              <h3 className="font-bold font-mono text-lg text-foreground">
+                Copy & Share
+              </h3>
+              <p className="text-sm text-muted-foreground font-mono">
+                Copy the final prompt for your own use, or publish it to the community.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-b border-border py-24">
+        <div className="max-w-7xl mx-auto px-8">
           <h2 className="text-3xl font-bold font-mono mb-12 text-accent">
             # features
           </h2>
 
           <div className="grid md:grid-cols-3 gap-6">
             <Card className="bg-card border-border p-6 rounded-none hover:border-accent transition-colors">
-              <Shield className="w-6 h-6 text-accent mb-4" />
-              <h3 className="font-bold font-mono mb-2 text-foreground">
-                Safety First
-              </h3>
-              <p className="text-sm text-muted-foreground font-mono">
-                Content filters, guardrails, and adversarial defense to secure
-                your AI systems.
-              </p>
-            </Card>
-
-            <Card className="bg-card border-border p-6 rounded-none hover:border-accent transition-colors">
-              <Code className="w-6 h-6 text-accent mb-4" />
-              <h3 className="font-bold font-mono mb-2 text-foreground">
-                Format Strict
-              </h3>
-              <p className="text-sm text-muted-foreground font-mono">
-                JSON, markdown, and structured output templates for reliable
-                parsing.
-              </p>
-            </Card>
-
-            <Card className="bg-card border-border p-6 rounded-none hover:border-accent transition-colors">
               <Zap className="w-6 h-6 text-accent mb-4" />
               <h3 className="font-bold font-mono mb-2 text-foreground">
-                Role Based
+                AI-Powered Generation
               </h3>
               <p className="text-sm text-muted-foreground font-mono">
-                Expert personas: engineers, reviewers, writers, architects, and
-                more.
+                Describe your use case and get a tailored system prompt instantly.
+              </p>
+            </Card>
+
+            <Card className="bg-card border-border p-6 rounded-none hover:border-accent transition-colors">
+              <RefreshCw className="w-6 h-6 text-accent mb-4" />
+              <h3 className="font-bold font-mono mb-2 text-foreground">
+                Live Refinement
+              </h3>
+              <p className="text-sm text-muted-foreground font-mono">
+                Edit and test prompts in real-time with the AI. See results instantly.
+              </p>
+            </Card>
+
+            <Card className="bg-card border-border p-6 rounded-none hover:border-accent transition-colors">
+              <Copy className="w-6 h-6 text-accent mb-4" />
+              <h3 className="font-bold font-mono mb-2 text-foreground">
+                Community Library
+              </h3>
+              <p className="text-sm text-muted-foreground font-mono">
+                Discover prompts created by others. Publish your own for the community.
               </p>
             </Card>
           </div>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section className="border-b border-border">
-        <div className="max-w-7xl mx-auto px-8 py-24">
-          <h2 className="text-3xl font-bold font-mono mb-12 text-accent">
-            how it works
-          </h2>
-
-          <div className="space-y-8">
-            <div className="flex gap-8">
-              <div className="shrink-0">
-                <div className="flex items-center justify-center h-12 w-12 rounded-none bg-accent text-accent-foreground font-bold font-mono">
-                  1
-                </div>
-              </div>
-              <div>
-                <h3 className="font-bold font-mono mb-2 text-foreground">
-                  Browse Categories
-                </h3>
-                <p className="text-muted-foreground font-mono">
-                  Explore templates organized by category: safety, formatting,
-                  roles, and more.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-8">
-              <div className="shrink-0">
-                <div className="flex items-center justify-center h-12 w-12 rounded-none bg-accent text-accent-foreground font-bold font-mono">
-                  2
-                </div>
-              </div>
-              <div>
-                <h3 className="font-bold font-mono mb-2 text-foreground">
-                  Copy Templates
-                </h3>
-                <p className="text-muted-foreground font-mono">
-                  One-click copy system messages. Customize variants for your
-                  use case.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex gap-8">
-              <div className="shrink-0">
-                <div className="flex items-center justify-center h-12 w-12 rounded-none bg-accent text-accent-foreground font-bold font-mono">
-                  3
-                </div>
-              </div>
-              <div>
-                <h3 className="font-bold font-mono mb-2 text-foreground">
-                  Deploy & Monitor
-                </h3>
-                <p className="text-muted-foreground font-mono">
-                  Use in your API calls, log results, iterate based on outputs.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* CTA */}
       <section className="py-32 border-b border-border">
         <div className="max-w-6xl mx-auto px-8 text-center">
           <div className="space-y-6">
@@ -165,13 +140,13 @@ export default function Home() {
               <span className="text-accent">system prompts</span>
             </h2>
             <p className="text-muted-foreground font-mono max-w-2xl mx-auto text-lg">
-              Copy production-ready templates. Customize for your use case.
-              Deploy with confidence.
+              Open the Chat Studio to generate, refine, and perfect your system prompts.
             </p>
             <div className="flex gap-4 justify-center pt-4">
-              <Link href="/docs">
+              <Link href="/chat">
                 <Button className="bg-accent text-accent-foreground rounded-none hover:bg-accent/80 font-mono h-10">
-                  <span>Explore All Templates</span>
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  <span>Open Chat Studio</span>
                   <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </Link>
@@ -180,12 +155,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="border-t border-border py-8">
         <div className="max-w-6xl mx-auto px-8 text-center">
           <p className="text-xs text-muted-foreground font-mono">
-            © 2026 System Message Library. A minimal, monospace documentation
-            tool.
+            © 2026 SYMDOC — System Prompt Library & Studio
           </p>
         </div>
       </footer>

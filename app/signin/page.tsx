@@ -1,9 +1,9 @@
-"use client";
+'use client';
 
 import React from "react";
-
 import Link from "next/link";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -11,7 +11,8 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { ArrowLeft, LogIn } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
-export default function LoginPage() {
+export default function SignInPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -22,23 +23,28 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
 
-    // Simulate login logic
     if (!email || !password) {
       setError("Please fill in all fields");
       setLoading(false);
       return;
     }
 
-    await authClient.signIn.email({
+    const { error } = await authClient.signIn.email({
       email,
       password,
-      callbackURL: "/"
+      callbackURL: "/chat"
     });
+
+    if (error) {
+      setError(error.message || "Failed to sign in");
+      setLoading(false);
+    } else {
+      router.push("/chat");
+    }
   };
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      {/* Navigation */}
       <nav className="border-b border-border">
         <div className="max-w-6xl mx-auto px-8 py-4 flex items-center justify-between">
           <Link href="/">
@@ -51,16 +57,15 @@ export default function LoginPage() {
         </div>
       </nav>
 
-      {/* Login Form */}
       <section className="py-16 px-4">
         <div className="max-w-md mx-auto">
           <Card className="border-border p-8 rounded-none">
             <div className="mb-8">
               <h1 className="text-3xl font-bold font-mono text-foreground mb-2">
-                login
+                sign in
               </h1>
               <p className="text-sm text-muted-foreground font-mono">
-                Sign in to access your system messages
+                Sign in to access your prompts and chats
               </p>
             </div>
 
