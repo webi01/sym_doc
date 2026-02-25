@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const auth = await getAuth();
+  const auth = await getAuth(request);
   if (!auth || !auth.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

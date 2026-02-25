@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const protectedRoutes = ["/my-prompts"];
+const protectedRoutes = ["/my-prompts", "/chat"];
 const authRoutes = ["/signin", "/signup"];
 
 export function middleware(request: NextRequest) {

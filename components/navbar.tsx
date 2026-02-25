@@ -1,16 +1,14 @@
 "use client";
 
-import { createAuthClient } from "better-auth/react";
 import { ThemeToggle } from "./theme-toggle";
 import { Button } from "./ui/button";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Menu} from "lucide-react";
+import { Menu } from "lucide-react";
 import { useSidebar } from "./ui/sidebar";
 import { ProfileMenu } from "./profilemenu";
-
-const { useSession } = createAuthClient();
+import { authClient } from "@/lib/auth-client";
 
 const navItems = [
   { title: "Home", href: "/" },
@@ -22,7 +20,7 @@ const navItems = [
 
 export function NavBar() {
   const pathname = usePathname();
-  const { data: session, isPending, error } = useSession();
+  const { data: session, isPending, error } = authClient.useSession();
   const { toggleSidebar, isMobile } = useSidebar();
 
   return (
@@ -82,14 +80,14 @@ export function NavBar() {
               <span className="text-xs font-mono text-red-500">
                 Error
               </span>
-            ) : session?.user?.name ? (
+            ) : session?.user ? (
               <>
                 <ThemeToggle />
-                <ProfileMenu name={session.user.name} />
+                <ProfileMenu name={session.user.name ?? session.user.email ?? "Account"} />
               </>
             ) : (
               <>
-                <Link href="/auth/login">
+                <Link href="/signin">
                   <Button
                     variant="outline"
                     className="rounded-none border-border bg-transparent text-xs font-mono h-8"
@@ -97,7 +95,7 @@ export function NavBar() {
                     login
                   </Button>
                 </Link>
-                <Link href="/auth/signup">
+                <Link href="/signup">
                   <Button className="bg-accent text-accent-foreground rounded-none text-xs font-mono h-8">
                     signup
                   </Button>
@@ -121,7 +119,18 @@ export function NavBar() {
         <Link href="/" className="font-bold text-sm text-accent font-mono">/SYMDOC</Link>
         <div className="flex items-center gap-2">
           <ThemeToggle />
-          <ProfileMenu name={session?.user.name} />
+          {session?.user ? (
+            <ProfileMenu name={session.user.name ?? session.user.email ?? "Account"} />
+          ) : (
+            <>
+              <Link href="/signin">
+                <Button variant="ghost" size="sm" className="text-xs font-mono h-8">login</Button>
+              </Link>
+              <Link href="/signup">
+                <Button size="sm" className="bg-accent text-accent-foreground text-xs font-mono h-8">signup</Button>
+              </Link>
+            </>
+          )}
         </div>
       </div>
 

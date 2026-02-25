@@ -11,6 +11,8 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { ArrowLeft, UserPlus } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
+const callbackURL = "/chat";
+
 export default function SignUpPage() {
   const router = useRouter();
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -170,6 +172,44 @@ export default function SignUpPage() {
                   </>
                 )}
               </Button>
+
+              <div className="relative my-6">
+                <span className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-border" />
+                </span>
+                <span className="relative flex justify-center text-xs font-mono text-muted-foreground bg-card px-2">
+                  or sign up with
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="rounded-none border-border font-mono h-10 bg-transparent"
+                  disabled={loading}
+                  onClick={async () => {
+                    setLoading(true);
+                    setError("");
+                    await authClient.signIn.social({ provider: "google", callbackURL });
+                  }}
+                >
+                  Google
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="rounded-none border-border font-mono h-10 bg-transparent"
+                  disabled={loading}
+                  onClick={async () => {
+                    setLoading(true);
+                    setError("");
+                    await authClient.signIn.social({ provider: "github", callbackURL });
+                  }}
+                >
+                  GitHub
+                </Button>
+              </div>
             </form>
 
             <div className="mt-6 pt-6 border-t border-border">
