@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { getDb } from "@/data/db";
+import { db } from "@/data/db";
 import { Prompt, PromptCategory, CreatePromptInput, UpdatePromptInput } from "@/types/prompt";
 
 interface PromptDocument extends Omit<Prompt, "id"> {
@@ -15,7 +15,6 @@ export async function getPrompts(options: {
   limit?: number;
   userId?: string;
 }): Promise<{ prompts: Prompt[]; total: number }> {
-  const db = await getDb();
   const collection = db.collection<PromptDocument>("prompts");
 
   const query: Record<string, unknown> = {};
@@ -71,7 +70,6 @@ export async function getPrompts(options: {
 }
 
 export async function getPromptById(id: string): Promise<Prompt | null> {
-  const db = await getDb();
   const collection = db.collection<PromptDocument>("prompts");
 
   try {
@@ -87,7 +85,6 @@ export async function getPromptById(id: string): Promise<Prompt | null> {
 }
 
 export async function createPrompt(input: CreatePromptInput & { authorId: string; authorName: string }): Promise<Prompt> {
-  const db = await getDb();
   const collection = db.collection<PromptDocument>("prompts");
 
   const now = Date.now();
@@ -116,7 +113,6 @@ export async function createPrompt(input: CreatePromptInput & { authorId: string
 }
 
 export async function updatePrompt(id: string, authorId: string, input: UpdatePromptInput): Promise<Prompt | null> {
-  const db = await getDb();
   const collection = db.collection<PromptDocument>("prompts");
 
   const updateData: Partial<Omit<PromptDocument, "_id">> = { ...input, updatedAt: Date.now() };
@@ -135,7 +131,6 @@ export async function updatePrompt(id: string, authorId: string, input: UpdatePr
 }
 
 export async function deletePrompt(id: string, authorId: string): Promise<boolean> {
-  const db = await getDb();
   const collection = db.collection<PromptDocument>("prompts");
 
   const result = await collection.deleteOne({ _id: new ObjectId(id), authorId });
@@ -143,7 +138,6 @@ export async function deletePrompt(id: string, authorId: string): Promise<boolea
 }
 
 export async function toggleLike(id: string, userId: string): Promise<{ liked: boolean; likes: number }> {
-  const db = await getDb();
   const likesCollection = db.collection("prompt_likes");
 
   const existing = await likesCollection.findOne({ promptId: id, userId });
@@ -168,7 +162,6 @@ export async function toggleLike(id: string, userId: string): Promise<{ liked: b
 }
 
 export async function incrementCopyCount(id: string): Promise<void> {
-  const db = await getDb();
   await db.collection<PromptDocument>("prompts").updateOne(
     { _id: new ObjectId(id) },
     { $inc: { copyCount: 1 } }
@@ -176,7 +169,6 @@ export async function incrementCopyCount(id: string): Promise<void> {
 }
 
 export async function getUserPromptStats(userId: string): Promise<{ total: number; totalLikes: number; totalCopies: number }> {
-  const db = await getDb();
   const collection = db.collection<PromptDocument>("prompts");
 
   const result = await collection.aggregate([

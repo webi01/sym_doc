@@ -1,12 +1,9 @@
 import React from "react";
 import type { Metadata } from "next";
-import { JetBrains_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import "./globals.css";
 import { NavBar } from "@/components/navbar";
 import { SidebarProvider } from "@/components/ui/sidebar";
-
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "System Message Library",
@@ -39,7 +36,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${jetbrainsMono.className} antialiased bg-background text-foreground`}>
+      <body className="font-mono antialiased bg-background text-foreground">
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

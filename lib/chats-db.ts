@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { getDb } from "@/data/db";
+import { db } from "@/data/db";
 import { Chat, CreateChatInput, UpdateChatInput, ChatWithMessages } from "@/types/chat";
 import { Message } from "@/types/message";
 
@@ -12,7 +12,6 @@ interface MessageDocument extends Omit<Message, "id"> {
 }
 
 export async function getChats(userId: string): Promise<Chat[]> {
-  const db = await getDb();
   const collection = db.collection<ChatDocument>("chats");
 
   const chats = await collection
@@ -32,7 +31,6 @@ export async function getChats(userId: string): Promise<Chat[]> {
 }
 
 export async function getChatById(id: string, userId: string): Promise<Chat | null> {
-  const db = await getDb();
   const collection = db.collection<ChatDocument>("chats");
 
   try {
@@ -53,7 +51,6 @@ export async function getChatById(id: string, userId: string): Promise<Chat | nu
 }
 
 export async function getChatWithMessages(id: string, userId: string): Promise<ChatWithMessages | null> {
-  const db = await getDb();
   const chatsCollection = db.collection<ChatDocument>("chats");
   const messagesCollection = db.collection<MessageDocument>("messages");
 
@@ -89,7 +86,6 @@ export async function getChatWithMessages(id: string, userId: string): Promise<C
 }
 
 export async function createChat(userId: string, input: CreateChatInput): Promise<Chat> {
-  const db = await getDb();
   const collection = db.collection<ChatDocument>("chats");
 
   const now = Date.now();
@@ -116,7 +112,6 @@ export async function createChat(userId: string, input: CreateChatInput): Promis
 }
 
 export async function updateChat(id: string, userId: string, input: UpdateChatInput): Promise<Chat | null> {
-  const db = await getDb();
   const collection = db.collection<ChatDocument>("chats");
 
   const updateData: Partial<Omit<ChatDocument, "_id">> = {
@@ -143,7 +138,6 @@ export async function updateChat(id: string, userId: string, input: UpdateChatIn
 }
 
 export async function deleteChat(id: string, userId: string): Promise<boolean> {
-  const db = await getDb();
   const chatsCollection = db.collection<ChatDocument>("chats");
   const messagesCollection = db.collection<MessageDocument>("messages");
 
@@ -155,7 +149,6 @@ export async function deleteChat(id: string, userId: string): Promise<boolean> {
 }
 
 export async function createMessage(chatId: string, userId: string, role: "user" | "assistant", content: string): Promise<Message> {
-  const db = await getDb();
   const collection = db.collection<MessageDocument>("messages");
   const chatsCollection = db.collection<ChatDocument>("chats");
 
@@ -186,7 +179,6 @@ export async function createMessage(chatId: string, userId: string, role: "user"
 }
 
 export async function getChatMessages(chatId: string, limit = 20): Promise<Message[]> {
-  const db = await getDb();
   const collection = db.collection<MessageDocument>("messages");
 
   const messages = await collection

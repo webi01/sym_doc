@@ -33,9 +33,6 @@ export const auth = betterAuth({
   },
 });
 
-/**
- * Get the current session in API Route Handlers. Pass the incoming request.
- */
-export async function getAuth(request: Request) {
-  return auth.api.getSession({ headers: request.headers });
-}
+/** Get the current session in API Route Handlers. Pass the incoming request. */
+export const getAuth = async (request: Request) =>
+  auth.api.getSession({ headers: request.headers });

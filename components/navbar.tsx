@@ -12,7 +12,7 @@ import { authClient } from "@/lib/auth-client";
 
 const navItems = [
   { title: "Home", href: "/" },
-  { title: "Chat Studio", href: "/chat" },
+  { title: "Studio", href: "/chat" },
   { title: "Discover", href: "/discover" },
   { title: "My Prompts", href: "/my-prompts" },
   { title: "About", href: "/about" },
