@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import { Send, Bot, User, Copy, Check, Sparkles } from "lucide-react"
+import { Send, Bot, Copy, Check, Sparkles } from "lucide-react"
 import type { Chat } from "@/types/chat"
 
 interface ChatWindowProps {
@@ -365,49 +365,44 @@ export default function ChatWindow({ chat, onSend, systemPrompt }: ChatWindowPro
               </div>
             )}
             {chat.messages.map((msg) => (
-            <div
-              key={msg.id}
-              className={`flex gap-3 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-            >
-              {msg.role !== "user" && (
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center">
-                  <Bot className="h-4 w-4 text-accent" />
-                </div>
-              )}
               <div
-                className={`max-w-[85%] rounded-lg p-3 ${
-                  msg.role === "user"
-                    ? "bg-accent text-accent-foreground"
-                    : "bg-muted"
-                }`}
+                key={msg.id}
+                className={`flex gap-3 ${msg.role === "user" ? "flex-row-reverse" : ""}`}
               >
-                <div className="flex items-start gap-2">
-                  <div className={`text-sm whitespace-pre-wrap prose prose-sm dark:prose-invert max-w-none ${msg.role === "user" ? "text-accent-foreground" : ""}`}>
-                    {msg.content}
+                {msg.role !== "user" && (
+                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center">
+                    <Bot className="h-4 w-4 text-accent" />
                   </div>
-                  <button
-                    onClick={() => copyToClipboard(msg.content, msg.id)}
-                    className="flex-shrink-0 opacity-50 hover:opacity-100 transition-opacity"
-                    title="Copy code"
-                  >
-                    {copiedId === msg.id ? (
-                      <Check className="h-3.5 w-3.5" />
-                    ) : (
-                      <Copy className="h-3.5 w-3.5" />
-                    )}
-                  </button>
+                )}
+                <div
+                  className={`max-w-[75%] rounded-2xl px-4 py-3 ${
+                    msg.role === "user"
+                      ? "bg-accent text-accent-foreground"
+                      : "bg-muted"
+                  }`}
+                >
+                  <div className="flex items-start gap-2">
+                    <div className={`text-sm whitespace-pre-wrap prose prose-sm dark:prose-invert max-w-none ${msg.role === "user" ? "text-accent-foreground" : ""}`}>
+                      {msg.content}
+                    </div>
+                    <button
+                      onClick={() => copyToClipboard(msg.content, msg.id)}
+                      className="flex-shrink-0 opacity-50 hover:opacity-100 transition-opacity"
+                      title="Copy code"
+                    >
+                      {copiedId === msg.id ? (
+                        <Check className="h-3.5 w-3.5" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                  </div>
+                  <p className={`text-xs mt-2 ${msg.role === "user" ? "text-accent-foreground/60" : "text-muted-foreground"}`}>
+                    {formatTime(msg.timestamp)}
+                  </p>
                 </div>
-                <p className={`text-xs mt-2 ${msg.role === "user" ? "text-accent-foreground/60" : "text-muted-foreground"}`}>
-                  {formatTime(msg.timestamp)}
-                </p>
               </div>
-              {msg.role === "user" && (
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
-                  <User className="h-4 w-4" />
-                </div>
-              )}
-            </div>
-          ))}
+            ))}
           </>
         )}
         
