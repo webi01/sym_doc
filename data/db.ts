@@ -1,6 +1,11 @@
 import { Db, MongoClient, ServerApiVersion } from "mongodb";
+import dotenv from "dotenv";
+dotenv.config();
 
-const uri = "mongodb+srv://symdoc:symdoc@cluster-0.g7vi2ms.mongodb.net/?appName=Cluster-0";
+const uri = process.env.MONGODB_URI;
+if (!uri) {
+  throw new Error("MONGODB_URI is not set");
+}
 
 const client = new MongoClient(uri, {
   serverApi: {
