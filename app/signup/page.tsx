@@ -2,8 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
@@ -11,10 +11,9 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { ArrowLeft, UserPlus } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
-const callbackURL = "/chat";
-
-export default function SignUpPage() {
-  const router = useRouter();
+function SignUpForm() {
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams.get("redirect") || "/chat";
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -47,20 +46,23 @@ export default function SignUpPage() {
       return;
     }
 
-    const { error } = await authClient.signUp.email({
+    const { error: signUpError } = await authClient.signUp.email({
       email: formData.email,
       password: formData.password,
       name: formData.name,
-      callbackURL: "/chat"
+      callbackURL: redirectTo,
     });
 
-    if (error) {
-      setError(error.message || "Failed to create account");
+    if (signUpError) {
+      setError(signUpError.message || "Failed to create account");
       setLoading(false);
-    } else {
-      router.push("/chat");
+      return;
     }
+    // Full page redirect so session cookie is applied and layout re-renders with new session
+    window.location.href = redirectTo;
   };
+
+  const signInHref = redirectTo !== "/chat" ? `/signin?redirect=${encodeURIComponent(redirectTo)}` : "/signin";
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -191,7 +193,7 @@ export default function SignUpPage() {
                   onClick={async () => {
                     setLoading(true);
                     setError("");
-                    await authClient.signIn.social({ provider: "google", callbackURL });
+                    await authClient.signIn.social({ provider: "google", callbackURL: redirectTo });
                   }}
                 >
                   Google
@@ -204,7 +206,7 @@ export default function SignUpPage() {
                   onClick={async () => {
                     setLoading(true);
                     setError("");
-                    await authClient.signIn.social({ provider: "github", callbackURL });
+                    await authClient.signIn.social({ provider: "github", callbackURL: redirectTo });
                   }}
                 >
                   GitHub
@@ -216,7 +218,7 @@ export default function SignUpPage() {
               <p className="text-xs text-muted-foreground font-mono text-center mb-4">
                 Already have an account?
               </p>
-              <Link href="/signin">
+              <Link href={signInHref}>
                 <Button variant="outline" className="w-full rounded-none border-border font-mono h-10 bg-transparent">
                   Sign In
                 </Button>
@@ -226,5 +228,13 @@ export default function SignUpPage() {
         </div>
       </section>
     </main>
+  );
+}
+
+export default function SignUpPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center font-mono">Loading...</div>}>
+      <SignUpForm />
+    </Suspense>
   );
 }

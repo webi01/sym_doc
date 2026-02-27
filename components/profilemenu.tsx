@@ -10,16 +10,14 @@ import {
 } from "./ui/dropdown-menu";
 import { LogOut, Settings, User } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 
 export function ProfileMenu({ name }: { name: string | undefined }) {
-  const router = useRouter();
 
   const handleSignOut = async () => {
     await authClient.signOut();
-    router.push("/");
-    router.refresh();
+    // Full page redirect so session is cleared everywhere (navbar, layout, etc.)
+    window.location.href = "/";
   };
 
   return (

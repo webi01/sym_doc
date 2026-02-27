@@ -210,9 +210,6 @@ export default function Home() {
             <Link href="/about" className="text-xs font-mono text-muted-foreground hover:text-accent transition-colors">
               About
             </Link>
-            <Link href="/support" className="text-xs font-mono text-muted-foreground hover:text-accent transition-colors">
-              Support
-            </Link>
             <a
               href="https://github.com"
               target="_blank"

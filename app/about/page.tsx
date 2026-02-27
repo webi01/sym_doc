@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Users, Zap, Shield } from "lucide-react";
+import { AboutSupportSection } from "@/components/about/AboutSupportSection";
 
 export default function About() {
   const features = [
@@ -77,12 +78,12 @@ export default function About() {
           <div className="space-y-4">
             <Card className="p-4 rounded-none border border-border">
               <p className="font-mono text-sm">
-                <span className="text-accent"># 1.</span> Browse the templates in the sidebar.
+                <span className="text-accent"># 1.</span> Browse prompts in Discover or open the Chat Studio.
               </p>
             </Card>
             <Card className="p-4 rounded-none border border-border">
               <p className="font-mono text-sm">
-                <span className="text-accent"># 2.</span> Click a template to view examples, variations, and usage tips.
+                <span className="text-accent"># 2.</span> Click a prompt to view details, or refine it in Chat.
               </p>
             </Card>
             <Card className="p-4 rounded-none border border-border">
@@ -92,6 +93,8 @@ export default function About() {
             </Card>
           </div>
         </div>
+
+        <AboutSupportSection />
       </main>
     </div>
   );
