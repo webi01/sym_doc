@@ -20,6 +20,7 @@ interface ChatPanelProps {
   systemPrompt: string;
   onTogglePrompt: () => void;
   isGuest?: boolean;
+  onNewChat?: () => void;
 }
 
 const STARTER_PROMPTS = [
@@ -28,7 +29,7 @@ const STARTER_PROMPTS = [
   "Refine this prompt to be more concise",
 ];
 
-export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onTogglePrompt, isGuest }: ChatPanelProps) {
+export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onTogglePrompt, isGuest, onNewChat }: ChatPanelProps) {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -163,10 +164,10 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
           <Sparkles className="w-12 h-12 mx-auto mb-4 text-accent" />
           <h2 className="text-xl font-bold font-mono mb-2">Chat Studio</h2>
           <p className="text-sm text-muted-foreground font-mono mb-6">
-            Select a chat or start a new one to begin
+            Select a chat from the sidebar or start a new one to begin
           </p>
           <Button
-            onClick={() => window.location.reload()}
+            onClick={() => onNewChat?.()}
             className="bg-accent text-accent-foreground font-mono rounded-none"
           >
             Start New Chat

@@ -180,6 +180,7 @@ export function ChatLayout({ initialChat, initialMessages, initialPrompt, isGues
         systemPrompt={systemPrompt}
         onTogglePrompt={() => setIsMobilePromptOpen(!isMobilePromptOpen)}
         isGuest={isGuest}
+        onNewChat={isGuest ? undefined : () => createNewChat(loadedPrompt || undefined)}
       />
       
       <PromptPanel
