@@ -11,20 +11,25 @@ interface ChatLayoutProps {
   initialChat?: Chat | null;
   initialMessages?: { role: "user" | "assistant"; content: string; id: string; createdAt: number }[];
   initialPrompt?: Prompt | null;
+  isGuest?: boolean;
 }
 
-export function ChatLayout({ initialChat, initialMessages, initialPrompt }: ChatLayoutProps) {
+export function ChatLayout({ initialChat, initialMessages, initialPrompt, isGuest }: ChatLayoutProps) {
   const [chats, setChats] = useState<Chat[]>([]);
   const [currentChat, setCurrentChat] = useState<Chat | null>(initialChat || null);
   const [messages, setMessages] = useState(initialMessages || []);
   const [loadedPrompt, setLoadedPrompt] = useState<Prompt | null>(initialPrompt || null);
-  const [systemPrompt, setSystemPrompt] = useState(initialChat?.systemPromptSnapshot || "");
-  const [isLoading, setIsLoading] = useState(true);
+  const [systemPrompt, setSystemPrompt] = useState(initialChat?.systemPromptSnapshot || initialPrompt?.content || "");
+  const [isLoading, setIsLoading] = useState(!isGuest);
   const [isMobilePromptOpen, setIsMobilePromptOpen] = useState(false);
 
   useEffect(() => {
+    if (isGuest) {
+      setIsLoading(false);
+      return;
+    }
     loadChats();
-  }, []);
+  }, [isGuest]);
 
   const loadChats = async () => {
     try {
@@ -145,7 +150,14 @@ export function ChatLayout({ initialChat, initialMessages, initialPrompt }: Chat
   };
 
   const addMessage = (message: { role: "user" | "assistant"; content: string; id: string; createdAt: number }) => {
-    setMessages((prev) => [...prev, message]);
+    setMessages((prev) => {
+      if (message.id === "streaming") {
+        const withoutStreaming = prev.filter((m) => m.id !== "streaming");
+        return [...withoutStreaming, message];
+      }
+      const withoutStreaming = prev.filter((m) => m.id !== "streaming");
+      return [...withoutStreaming, message];
+    });
   };
 
   return (
@@ -158,6 +170,7 @@ export function ChatLayout({ initialChat, initialMessages, initialPrompt }: Chat
         onDeleteChat={deleteChat}
         onRenameChat={renameChat}
         isLoading={isLoading}
+        isGuest={isGuest}
       />
       
       <ChatPanel
@@ -166,12 +179,14 @@ export function ChatLayout({ initialChat, initialMessages, initialPrompt }: Chat
         onSendMessage={addMessage}
         systemPrompt={systemPrompt}
         onTogglePrompt={() => setIsMobilePromptOpen(!isMobilePromptOpen)}
+        isGuest={isGuest}
       />
       
       <PromptPanel
         systemPrompt={systemPrompt}
         onChange={updateSystemPrompt}
         loadedPrompt={loadedPrompt}
+        isAuthenticated={!isGuest}
         onLoadPrompt={async (promptId) => {
           try {
             const response = await fetch(`/api/prompts/${promptId}`);

@@ -22,6 +22,7 @@ export default function MyPromptsPage() {
     setLoading(true);
     try {
       const params = new URLSearchParams();
+      params.set("tab", "my");
       params.set("limit", "100");
       if (search) params.set("search", search);
 
@@ -29,13 +30,11 @@ export default function MyPromptsPage() {
       if (response.ok) {
         const data = await response.json();
         let filtered = data.prompts || [];
-        
         if (filter === "drafts") {
           filtered = filtered.filter((p: Prompt) => !p.isPublic);
         } else if (filter === "published") {
           filtered = filtered.filter((p: Prompt) => p.isPublic);
         }
-        
         setPrompts(filtered);
         setStats({
           total: filtered.length,

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const protectedRoutes = ["/my-prompts", "/chat"];
+// Only /my-prompts requires auth. Guests can use /chat (read-only, no persistence).
+const protectedRoutes = ["/my-prompts"];
 const authRoutes = ["/signin", "/signup"];
 
 export function middleware(request: NextRequest) {

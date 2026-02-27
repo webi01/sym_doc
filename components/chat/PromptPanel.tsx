@@ -25,6 +25,7 @@ interface PromptPanelProps {
   onCopy: () => void;
   isMobileOpen: boolean;
   onMobileClose: () => void;
+  isAuthenticated?: boolean;
 }
 
 export function PromptPanel({
@@ -35,6 +36,7 @@ export function PromptPanel({
   onCopy,
   isMobileOpen,
   onMobileClose,
+  isAuthenticated = false,
 }: PromptPanelProps) {
   const [localPrompt, setLocalPrompt] = useState(systemPrompt);
   const [showSaveModal, setShowSaveModal] = useState(false);
@@ -96,11 +98,13 @@ export function PromptPanel({
 
   const loadSavedPrompts = async () => {
     try {
-      const response = await fetch("/api/prompts?userId=me&limit=100");
-      if (response.ok) {
-        const data = await response.json();
-        setPrompts(data.prompts || []);
-      }
+      const [officialRes, myRes] = await Promise.all([
+        fetch("/api/prompts?tab=official&limit=30"),
+        isAuthenticated ? fetch("/api/prompts?tab=my&limit=80") : Promise.resolve(null),
+      ]);
+      const official = officialRes.ok ? (await officialRes.json()).prompts || [] : [];
+      const my = myRes?.ok ? (await myRes.json()).prompts || [] : [];
+      setPrompts([...my, ...official]);
     } catch (error) {
       console.error("Failed to load prompts:", error);
     }

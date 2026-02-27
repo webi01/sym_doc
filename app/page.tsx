@@ -1,11 +1,27 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Zap, RefreshCw, Copy, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PromptCard } from "@/components/prompts/PromptCard";
+import type { Prompt } from "@/types/prompt";
 
 export default function Home() {
+  const [featured, setFeatured] = useState<Prompt[]>([]);
+  const [community, setCommunity] = useState<Prompt[]>([]);
+
+  useEffect(() => {
+    Promise.all([
+      fetch("/api/prompts?tab=official&limit=6").then((r) => r.ok ? r.json() : { prompts: [] }),
+      fetch("/api/prompts?tab=community&sort=popular&limit=3").then((r) => r.ok ? r.json() : { prompts: [] }),
+    ]).then(([a, b]) => {
+      setFeatured(a.prompts || []);
+      setCommunity(b.prompts || []);
+    });
+  }, []);
+
   return (
     <main className="min-h-screen bg-background text-foreground w-full">
       <section className="border-b border-border">
@@ -132,6 +148,36 @@ export default function Home() {
         </div>
       </section>
 
+      {featured.length > 0 && (
+        <section className="border-b border-border py-24">
+          <div className="max-w-7xl mx-auto px-8">
+            <h2 className="text-3xl font-bold font-mono mb-8 text-accent">
+              # featured prompts
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {featured.slice(0, 6).map((prompt) => (
+                <PromptCard key={prompt.id} prompt={prompt} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {community.length > 0 && (
+        <section className="border-b border-border py-24">
+          <div className="max-w-7xl mx-auto px-8">
+            <h2 className="text-3xl font-bold font-mono mb-8 text-accent">
+              # community highlights
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {community.map((prompt) => (
+                <PromptCard key={prompt.id} prompt={prompt} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="py-32 border-b border-border">
         <div className="max-w-6xl mx-auto px-8 text-center">
           <div className="space-y-6">
@@ -156,10 +202,26 @@ export default function Home() {
       </section>
 
       <footer className="border-t border-border py-8">
-        <div className="max-w-6xl mx-auto px-8 text-center">
+        <div className="max-w-6xl mx-auto px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-muted-foreground font-mono">
             © 2026 SYMDOC — System Prompt Library & Studio
           </p>
+          <div className="flex gap-6">
+            <Link href="/about" className="text-xs font-mono text-muted-foreground hover:text-accent transition-colors">
+              About
+            </Link>
+            <Link href="/support" className="text-xs font-mono text-muted-foreground hover:text-accent transition-colors">
+              Support
+            </Link>
+            <a
+              href="https://github.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-mono text-muted-foreground hover:text-accent transition-colors"
+            >
+              GitHub
+            </a>
+          </div>
         </div>
       </footer>
     </main>

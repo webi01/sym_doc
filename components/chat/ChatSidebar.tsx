@@ -13,6 +13,7 @@ interface ChatSidebarProps {
   onDeleteChat: (id: string) => void;
   onRenameChat: (id: string, title: string) => void;
   isLoading: boolean;
+  isGuest?: boolean;
 }
 
 export function ChatSidebar({
@@ -23,6 +24,7 @@ export function ChatSidebar({
   onDeleteChat,
   onRenameChat,
   isLoading,
+  isGuest,
 }: ChatSidebarProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
@@ -69,6 +71,10 @@ export function ChatSidebar({
         {isLoading ? (
           <div className="p-4 text-center text-muted-foreground text-sm font-mono">
             Loading...
+          </div>
+        ) : isGuest ? (
+          <div className="p-4 text-center text-muted-foreground text-sm font-mono">
+            Sign in to save and list your chats
           </div>
         ) : chats.length === 0 ? (
           <div className="p-4 text-center text-muted-foreground text-sm font-mono">

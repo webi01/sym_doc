@@ -19,6 +19,7 @@ interface ChatPanelProps {
   onSendMessage: (message: { role: "user" | "assistant"; content: string; id: string; createdAt: number }) => void;
   systemPrompt: string;
   onTogglePrompt: () => void;
+  isGuest?: boolean;
 }
 
 const STARTER_PROMPTS = [
@@ -27,7 +28,7 @@ const STARTER_PROMPTS = [
   "Refine this prompt to be more concise",
 ];
 
-export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onTogglePrompt }: ChatPanelProps) {
+export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onTogglePrompt, isGuest }: ChatPanelProps) {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -43,7 +44,8 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
   }, [messages]);
 
   const handleSend = async () => {
-    if (!input.trim() || !chat || isTyping) return;
+    if (!input.trim() || isTyping) return;
+    if (!chat && !isGuest) return;
 
     const userMessage = {
       role: "user" as const,
@@ -56,11 +58,19 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
     onSendMessage(userMessage);
     setIsTyping(true);
 
+    const conversationHistory = messages.map((m) => ({ role: m.role, content: m.content }));
+    const url = isGuest
+      ? "/api/guest/stream"
+      : `/api/chats/${chat!.id}/messages`;
+    const body = isGuest
+      ? { systemPrompt, messages: conversationHistory, content: userMessage.content }
+      : { content: userMessage.content };
+
     try {
-      const response = await fetch(`/api/chats/${chat.id}/messages`, {
+      const response = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: userMessage.content }),
+        body: JSON.stringify(body),
       });
 
       if (!response.ok) {
@@ -81,18 +91,22 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
 
           for (const line of lines) {
             if (line.startsWith("data: ")) {
-              const data = JSON.parse(line.slice(6));
-              if (data.error) {
-                throw new Error(data.error);
-              }
-              if (data.content) {
-                assistantContent += data.content;
-                onSendMessage({
-                  role: "assistant",
-                  content: assistantContent,
-                  id: "streaming",
-                  createdAt: Date.now(),
-                });
+              try {
+                const data = JSON.parse(line.slice(6));
+                if (data.error) {
+                  throw new Error(data.error);
+                }
+                if (data.content) {
+                  assistantContent += data.content;
+                  onSendMessage({
+                    role: "assistant",
+                    content: assistantContent,
+                    id: "streaming",
+                    createdAt: Date.now(),
+                  });
+                }
+              } catch (e) {
+                if (e instanceof Error && e.message !== "Failed to send message") throw e;
               }
             }
           }
@@ -142,7 +156,7 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
     textareaRef.current?.focus();
   };
 
-  if (!chat) {
+  if (!chat && !isGuest) {
     return (
       <div className="flex-1 flex items-center justify-center bg-background">
         <div className="text-center max-w-md">
@@ -164,8 +178,16 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
 
   return (
     <div className="flex-1 flex flex-col h-full bg-background min-w-0">
+      {isGuest && (
+        <div className="px-4 py-2 bg-accent/10 border-b border-accent/30 text-center">
+          <p className="text-xs font-mono text-foreground">
+            Sign in to save your chats and prompts.{" "}
+            <a href="/signin" className="underline text-accent hover:no-underline">Sign in</a>
+          </p>
+        </div>
+      )}
       <div className="md:hidden p-2 border-b border-border flex justify-between items-center">
-        <span className="text-sm font-mono truncate">{chat.title}</span>
+        <span className="text-sm font-mono truncate">{chat?.title ?? "New Chat"}</span>
         <Button onClick={onTogglePrompt} size="sm" variant="outline" className="font-mono rounded-none">
           <FileText className="w-4 h-4 mr-1" />
           Prompt

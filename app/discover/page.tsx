@@ -19,7 +19,7 @@ function DiscoverContent() {
   );
   const [search, setSearch] = useState(searchParams.get("search") || "");
   const [category, setCategory] = useState<PromptCategory | "">("");
-  const [sort, setSort] = useState<"popular" | "newest">("popular");
+  const [sort, setSort] = useState<"popular" | "newest" | "copies">("popular");
 
   const loadPrompts = useCallback(async () => {
     setLoading(true);
@@ -104,10 +104,11 @@ function DiscoverContent() {
 
             <select
               value={sort}
-              onChange={(e) => setSort(e.target.value as "popular" | "newest")}
+              onChange={(e) => setSort(e.target.value as "popular" | "newest" | "copies")}
               className="h-10 px-3 border border-border bg-background font-mono text-sm rounded-none"
             >
               <option value="popular">Most Liked</option>
+              <option value="copies">Most Copied</option>
               <option value="newest">Newest</option>
             </select>
           </div>

@@ -5,15 +5,31 @@ import { PromptCategory } from "@/types/prompt";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
-  const tab = searchParams.get("tab") as "official" | "community" | null;
+  const tab = searchParams.get("tab") as "official" | "community" | "my" | null;
   const search = searchParams.get("search") || undefined;
   const category = searchParams.get("category") as PromptCategory | null;
-  const sort = searchParams.get("sort") as "popular" | "newest" | null;
+  const sort = searchParams.get("sort") as "popular" | "newest" | "copies" | null;
   const page = parseInt(searchParams.get("page") || "1");
   const limit = parseInt(searchParams.get("limit") || "20");
 
+  if (tab === "my") {
+    const auth = await getAuth(request);
+    if (!auth?.user) {
+      return NextResponse.json({ prompts: [], total: 0 });
+    }
+    const result = await getPrompts({
+      userId: auth.user.id,
+      search,
+      category: category || undefined,
+      sort: sort || undefined,
+      page,
+      limit,
+    });
+    return NextResponse.json(result);
+  }
+
   const result = await getPrompts({
-    tab: tab || undefined,
+    tab: tab === "official" || tab === "community" ? tab : undefined,
     search,
     category: category || undefined,
     sort: sort || undefined,

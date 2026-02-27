@@ -3,25 +3,28 @@
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { ChatLayout } from "@/components/chat/ChatLayout";
+import { authClient } from "@/lib/auth-client";
 import type { Chat } from "@/types/chat";
 import type { Prompt } from "@/types/prompt";
 
 function ChatContent() {
   const searchParams = useSearchParams();
+  const { data: session } = authClient.useSession();
   const promptId = searchParams.get("promptId");
   const [initialChat, setInitialChat] = useState<Chat | null>(null);
   const [initialPrompt, setInitialPrompt] = useState<Prompt | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const isGuest = !session?.user;
+
   useEffect(() => {
     const loadData = async () => {
-      if (promptId) {
+      if (promptId && !isGuest) {
         try {
           const response = await fetch(`/api/prompts/${promptId}`);
           if (response.ok) {
             const prompt = await response.json();
             setInitialPrompt(prompt);
-            
             const chatResponse = await fetch("/api/chats", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
@@ -31,7 +34,6 @@ function ChatContent() {
                 systemPromptSnapshot: prompt.content,
               }),
             });
-            
             if (chatResponse.ok) {
               const chat = await chatResponse.json();
               setInitialChat(chat);
@@ -40,12 +42,18 @@ function ChatContent() {
         } catch (error) {
           console.error("Failed to load prompt:", error);
         }
+      } else if (promptId && isGuest) {
+        const response = await fetch(`/api/prompts/${promptId}`);
+        if (response.ok) {
+          const prompt = await response.json();
+          setInitialPrompt(prompt);
+        }
       }
       setIsLoading(false);
     };
 
     loadData();
-  }, [promptId]);
+  }, [promptId, isGuest]);
 
   if (isLoading) {
     return (
@@ -60,6 +68,7 @@ function ChatContent() {
       initialChat={initialChat}
       initialMessages={[]}
       initialPrompt={initialPrompt}
+      isGuest={isGuest}
     />
   );
 }

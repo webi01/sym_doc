@@ -10,7 +10,7 @@ export async function getPrompts(options: {
   tab?: "official" | "community";
   search?: string;
   category?: PromptCategory;
-  sort?: "popular" | "newest";
+  sort?: "popular" | "newest" | "copies";
   page?: number;
   limit?: number;
   userId?: string;
@@ -51,6 +51,8 @@ export async function getPrompts(options: {
     sortOptions.likes = -1;
   } else if (options.sort === "newest") {
     sortOptions.createdAt = -1;
+  } else if (options.sort === "copies") {
+    sortOptions.copyCount = -1;
   } else {
     sortOptions.createdAt = -1;
   }

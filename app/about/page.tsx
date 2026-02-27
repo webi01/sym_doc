@@ -42,9 +42,9 @@ export default function About() {
             Our mission is to provide AI developers with high-quality, production-ready system message templates that are safe, reliable, and easy to integrate.
           </p>
           <div className="flex gap-3">
-            <Link href="/docs">
+            <Link href="/discover">
               <Button className="bg-accent text-accent-foreground rounded-none hover:bg-accent/80 font-mono">
-                <span>Explore Templates</span>
+                <span>Browse Prompts</span>
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </Link>

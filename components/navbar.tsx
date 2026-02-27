@@ -16,6 +16,7 @@ const navItems = [
   { title: "Discover", href: "/discover" },
   { title: "My Prompts", href: "/my-prompts" },
   { title: "About", href: "/about" },
+  { title: "Support", href: "/support" },
 ];
 
 export function NavBar() {

@@ -1,10 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import { getPromptById } from "@/lib/prompts-db";
-import { Button } from "@/components/ui/button";
+import { auth } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
-import { Heart, Copy, Check, Flag, MessageSquare, Edit, Trash2 } from "lucide-react";
+import { Heart, Copy } from "lucide-react";
 import { CATEGORIES } from "@/types/prompt";
+import { PromptDetailActions } from "@/components/prompts/PromptDetailActions";
 
 interface PromptDetailPageProps {
   params: Promise<{ id: string }>;
@@ -13,6 +14,8 @@ interface PromptDetailPageProps {
 export default async function PromptDetailPage({ params }: PromptDetailPageProps) {
   const { id } = await params;
   const prompt = await getPromptById(id);
+  const session = await auth.api.getSession({ headers: await headers() });
+  const currentUserId = session?.user?.id ?? null;
 
   if (!prompt) {
     notFound();
@@ -34,9 +37,9 @@ export default async function PromptDetailPage({ params }: PromptDetailPageProps
               {categoryLabel}
             </Badge>
           </div>
-          
+
           <h1 className="text-3xl font-bold font-mono mb-2">{prompt.title}</h1>
-          
+
           <div className="flex items-center gap-4 text-sm text-muted-foreground font-mono">
             <span>by {prompt.authorName}</span>
             <span>·</span>
@@ -58,41 +61,13 @@ export default async function PromptDetailPage({ params }: PromptDetailPageProps
           {prompt.description && (
             <p className="text-muted-foreground font-mono mb-6">{prompt.description}</p>
           )}
-          
+
           <pre className="bg-card border border-border p-4 rounded-none overflow-x-auto text-sm font-mono">
             {prompt.content}
           </pre>
         </div>
 
-        <div className="flex flex-wrap gap-3 pt-6 border-t border-border">
-          <Link href={`/chat?promptId=${prompt.id}`}>
-            <Button className="bg-accent text-accent-foreground font-mono rounded-none">
-              <MessageSquare className="w-4 h-4 mr-2" />
-              Refine in Chat
-            </Button>
-          </Link>
-          
-          <Button
-            variant="outline"
-            className="font-mono rounded-none"
-            onClick={async () => {
-              await navigator.clipboard.writeText(prompt.content);
-            }}
-          >
-            <Copy className="w-4 h-4 mr-2" />
-            Copy Prompt
-          </Button>
-
-          <Button variant="outline" className="font-mono rounded-none">
-            <Heart className="w-4 h-4 mr-2" />
-            Like
-          </Button>
-
-          <Button variant="outline" className="font-mono rounded-none">
-            <Flag className="w-4 h-4 mr-2" />
-            Report
-          </Button>
-        </div>
+        <PromptDetailActions prompt={prompt} currentUserId={currentUserId} />
       </div>
     </div>
   );
