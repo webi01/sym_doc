@@ -48,17 +48,7 @@ function SignInForm() {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
-      <nav className="border-b border-border">
-        <div className="max-w-6xl mx-auto px-8 py-4 flex items-center justify-between">
-          <Link href="/">
-            <Button variant="ghost" className="rounded-none" size="sm">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Home
-            </Button>
-          </Link>
-          <ThemeToggle />
-        </div>
-      </nav>
+     
 
       <section className="py-16 px-4">
         <div className="max-w-md mx-auto">

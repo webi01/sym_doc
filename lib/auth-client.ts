@@ -8,6 +8,10 @@ function getBaseURL() {
 
 export const authClient = createAuthClient({
   baseURL: getBaseURL(),
+  fetchOptions: {
+    credentials: "include",
+    cache: "no-store",
+  },
 });
 
 export const { useSession, signIn, signOut } = authClient;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { ThemeToggle } from "./theme-toggle";
 import { Button } from "./ui/button";
 import Link from "next/link";
@@ -20,14 +21,19 @@ const navItems = [
 
 export function NavBar() {
   const pathname = usePathname();
-  const { data: session, isPending, error } = authClient.useSession();
+  const { data: session, isPending, error, refetch } = authClient.useSession();
   const { toggleSidebar, isMobile } = useSidebar();
+
+  // Refetch session on mount so client always gets session with cookies (SSR may have no session)
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
 
   return (
     <>
       {/* ===== Desktop / Top Nav ===== */}
       <nav className="hidden sm:flex fixed top-0 left-0 right-0 h-16 border-b border-border bg-background/80 backdrop-blur-md z-50">
-        <div className="mx-auto w-full max-w-7xl px-6 flex items-center justify-between">
+        <div className="mx-auto w-full  px-8 flex items-center justify-between">
           {/* Logo */}
           <Link href="/">
             <div
@@ -44,6 +50,10 @@ export function NavBar() {
           <div className="flex items-center gap-6">
             {navItems.map((item) => {
               const isActive = pathname === item.href;
+
+              if (item.href === "/my-prompts" && !session?.user) {
+                return null;
+              }
 
               return (
                 <Link
