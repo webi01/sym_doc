@@ -56,39 +56,39 @@ export function ChatSidebar({
   };
 
   return (
-    <aside className="w-60 border-r border-border bg-background flex flex-col hidden md:flex">
-      <div className="p-3 border-b border-border">
+    <aside className="w-[300px] border-r-4 border-foreground bg-background hidden md:flex flex-col z-10">
+      <div className="p-4 border-b-4 border-foreground bg-dots">
         <Button
           onClick={onNewChat}
-          className="w-full bg-accent text-accent-foreground hover:bg-accent/80 font-mono text-sm rounded-none"
+          className="w-full bg-accent text-black hover:bg-white font-sans font-black text-sm uppercase tracking-widest rounded-none border-2 border-foreground brutal-shadow-hover transition-all h-12"
         >
-          <Plus className="w-4 h-4 mr-2" />
-          New Chat
+          <Plus className="w-5 h-5 mr-2" />
+          Initialize Session
         </Button>
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="flex-1 overflow-y-auto p-4 space-y-2">
         {isLoading ? (
-          <div className="p-4 text-center text-muted-foreground text-sm font-mono">
-            Loading...
+          <div className="p-4 text-center text-foreground font-mono font-bold uppercase tracking-widest text-xs">
+            <span className="inline-block animate-spin mr-2">⚙</span> LOADING...
           </div>
         ) : isGuest ? (
-          <div className="p-4 text-center text-muted-foreground text-sm font-mono">
-            Sign in to save and list your chats
+          <div className="p-4 text-center text-foreground/50 border-2 border-dashed border-foreground/20 font-mono font-bold uppercase tracking-widest text-[10px]">
+            AUTHENTICATE TO ACCESS SESSION REGISTRY
           </div>
         ) : chats.length === 0 ? (
-          <div className="p-4 text-center text-muted-foreground text-sm font-mono">
-            No chats yet
+          <div className="p-4 text-center text-foreground/50 border-2 border-dashed border-foreground/20 font-mono font-bold uppercase tracking-widest text-[10px]">
+            EMPTY REGISTRY
           </div>
         ) : (
-          <div className="py-2">
+          <div className="space-y-3">
             {chats.map((chat) => (
               <div
                 key={chat.id}
-                className={`group relative px-3 py-2 mx-2 my-1 rounded-none cursor-pointer transition-colors ${
+                className={`group relative p-3 border-2 border-foreground rounded-none cursor-pointer transition-all ${
                   currentChatId === chat.id
-                    ? "bg-accent/10 border border-accent/30"
-                    : "hover:bg-muted/50 border border-transparent"
+                    ? "bg-foreground text-background brutal-shadow-sm"
+                    : "bg-background text-foreground hover:brutal-shadow-hover"
                 }`}
               >
                 {editingId === chat.id ? (
@@ -98,7 +98,7 @@ export function ChatSidebar({
                     onChange={(e) => setEditTitle(e.target.value)}
                     onBlur={() => saveEdit(chat.id)}
                     onKeyDown={(e) => e.key === "Enter" && saveEdit(chat.id)}
-                    className="w-full bg-transparent border-none outline-none text-sm font-mono"
+                    className={`w-full border-b-2 border-accent outline-none font-sans font-black uppercase tracking-tighter text-sm pb-1 ${currentChatId === chat.id ? "bg-foreground text-background" : "bg-transparent text-foreground"}`}
                     autoFocus
                   />
                 ) : (
@@ -106,9 +106,9 @@ export function ChatSidebar({
                     onClick={() => onSelectChat(chat.id)}
                     className="flex items-center justify-between"
                   >
-                    <div className="flex items-center gap-2 min-w-0 flex-1">
-                      <MessageSquare className="w-4 h-4 text-muted-foreground shrink-0" />
-                      <span className="text-sm font-mono truncate">{chat.title}</span>
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <MessageSquare className={`w-4 h-4 shrink-0 ${currentChatId === chat.id ? "text-background/70" : "text-foreground/50"}`} />
+                      <span className="text-sm font-sans font-black uppercase tracking-tighter truncate">{chat.title}</span>
                     </div>
                     
                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -117,38 +117,38 @@ export function ChatSidebar({
                           e.stopPropagation();
                           setMenuOpenId(menuOpenId === chat.id ? null : chat.id);
                         }}
-                        className="p-1 hover:bg-accent/10 rounded"
+                        className={`p-1 border-2 border-transparent hover:border-accent transition-colors ${currentChatId === chat.id ? "text-background" : "text-foreground"}`}
                       >
-                        <MoreVertical className="w-3 h-3" />
+                        <MoreVertical className="w-4 h-4" />
                       </button>
                     </div>
                   </div>
                 )}
 
                 {menuOpenId === chat.id && !editingId && (
-                  <div className="absolute right-2 top-8 z-10 bg-card border border-border rounded-none shadow-lg py-1 min-w-[120px]">
+                  <div className="absolute right-0 top-10 z-[100] bg-background border-4 border-foreground rounded-none py-0 min-w-[140px] flex flex-col divide-y-2 divide-foreground brutal-shadow">
                     <button
                       onClick={() => startEditing(chat)}
-                      className="w-full px-3 py-1.5 text-left text-xs font-mono hover:bg-accent/10 flex items-center gap-2"
+                      className="w-full px-4 py-3 text-left text-xs font-mono font-bold uppercase tracking-wide hover:bg-accent hover:text-black flex items-center gap-3 transition-colors text-foreground"
                     >
-                      <Edit2 className="w-3 h-3" />
-                      Rename
+                      <Edit2 className="w-4 h-4" />
+                      RENAME
                     </button>
                     <button
                       onClick={() => {
                         onDeleteChat(chat.id);
                         setMenuOpenId(null);
                       }}
-                      className="w-full px-3 py-1.5 text-left text-xs font-mono hover:bg-destructive/10 text-destructive flex items-center gap-2"
+                      className="w-full px-4 py-3 text-left text-xs font-mono font-bold uppercase tracking-wide bg-destructive text-destructive-foreground hover:bg-red-700 flex items-center gap-3 transition-colors"
                     >
-                      <Trash2 className="w-3 h-3" />
-                      Delete
+                      <Trash2 className="w-4 h-4" />
+                      DELETE
                     </button>
                   </div>
                 )}
 
                 {!editingId && (
-                  <p className="text-xs text-muted-foreground font-mono mt-1 ml-6">
+                  <p className={`text-[10px] font-mono font-bold uppercase tracking-widest mt-2 ml-7 ${currentChatId === chat.id ? "text-background/70" : "text-foreground/50"}`}>
                     {formatDate(chat.updatedAt)}
                   </p>
                 )}

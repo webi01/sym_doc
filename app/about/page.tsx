@@ -27,70 +27,82 @@ export default function About() {
   ];
 
   return (
-    <div className="flex-1 overflow-hidden bg-background py-32 max-w-7xl mx-auto">
-      <main className="sm:max-w-5/6 mx-auto sm:p-12 p-8">
+    <div className="flex-1 overflow-hidden bg-dots py-32 border-b-2 border-foreground">
+      <main className="max-w-6xl mx-auto px-6">
         {/* Header */}
-        <div className="mb-16">
-          <div className="mb-6">
-            <code className="text-sm bg-accent/10 text-accent border border-accent px-3 py-1 rounded-none font-mono">
-              /about
-            </code>
+        <div className="mb-20 border-b-4 border-foreground pb-12">
+          <div className="mb-8">
+            <span className="font-mono font-bold uppercase tracking-widest text-xs border-2 border-foreground bg-accent text-black px-4 py-2">
+              SYS_INFO // ABOUT
+            </span>
           </div>
-          <h1 className="text-5xl font-bold font-mono text-foreground mb-4 leading-tight">
-            About the <span className="text-accent">System Message Library</span>
+          <h1 className="text-6xl md:text-8xl font-sans font-black uppercase tracking-tighter text-foreground mb-8 leading-none">
+            About The <br />
+            <span className="text-transparent -webkit-text-stroke text-stroke">Protocol Library</span>
           </h1>
-          <p className="text-lg text-muted-foreground font-mono mb-8 max-w-2xl leading-relaxed">
-            Our mission is to provide AI developers with high-quality, production-ready system message templates that are safe, reliable, and easy to integrate.
+          <p className="text-xl font-mono text-foreground/80 mb-10 max-w-3xl leading-relaxed border-l-4 border-accent pl-6 bg-background/80 backdrop-blur p-6 border-y-2 border-r-2 border-foreground brutal-shadow-sm">
+            Our objective is to arm engineers with high-performance, production-ready system message templates that ensure AI behavior is constrained, secure, and precise.
           </p>
-          <div className="flex gap-3">
+          <div className="flex gap-4">
             <Link href="/discover">
-              <Button className="bg-accent text-accent-foreground rounded-none hover:bg-accent/80 font-mono">
-                <span>Browse Prompts</span>
-                <ArrowRight className="w-4 h-4 ml-2" />
+              <Button className="bg-foreground text-background border-2 border-foreground rounded-none hover:bg-accent hover:text-black font-sans font-black text-xl h-16 px-10 brutal-shadow-hover transition-all tracking-wider uppercase">
+                <span>Access Database</span>
+                <ArrowRight className="w-6 h-6 ml-3" />
               </Button>
             </Link>
           </div>
         </div>
 
         {/* Features */}
-        <div className="grid md:grid-cols-3 gap-6 mb-16">
+        <div className="grid md:grid-cols-3 gap-8 mb-24">
           {features.map((feature) => (
             <Card
               key={feature.name}
-              className="bg-card border-border p-6 rounded-none hover:border-accent transition-all hover:shadow-lg cursor-pointer flex flex-col"
+              className="bg-background border-4 border-foreground p-0 rounded-none hover:bg-accent group transition-all cursor-pointer flex flex-col brutal-shadow-hover"
             >
-              <feature.icon className="w-6 h-6 text-accent mb-3" />
-              <h3 className="font-bold font-mono text-accent mb-2 text-lg">
-                {feature.name}
-              </h3>
-              <p className="text-sm text-muted-foreground font-mono flex-1">
-                {feature.description}
-              </p>
+              <div className="p-8 flex-1 flex flex-col">
+                <div className="w-16 h-16 border-4 border-foreground flex items-center justify-center bg-background mb-8 group-hover:rotate-12 transition-transform">
+                  <feature.icon className="w-8 h-8 text-foreground" />
+                </div>
+                <h3 className="font-black font-sans text-foreground text-2xl uppercase tracking-tighter mb-4 group-hover:text-black">
+                  {feature.name}
+                </h3>
+                <p className="text-sm font-mono text-foreground/80 leading-relaxed group-hover:text-black/80 font-bold">
+                  {feature.description}
+                </p>
+              </div>
             </Card>
           ))}
         </div>
 
         {/* Quick Info / How It Works */}
-        <div className="border-t border-border pt-8">
-          <h2 className="text-2xl font-bold font-mono text-accent mb-6">
-            How it works
+        <div className="border-4 border-foreground bg-foreground text-background p-8 md:p-16 brutal-shadow mb-24 relative overflow-hidden">
+          <div className="absolute -right-20 -top-20 opacity-5 pointer-events-none">
+            <Zap className="w-96 h-96 text-background" />
+          </div>
+          
+          <h2 className="text-4xl md:text-6xl font-black font-sans uppercase tracking-tighter mb-12 text-accent relative z-10">
+            Operational Flow
           </h2>
-          <div className="space-y-4">
-            <Card className="p-4 rounded-none border border-border">
-              <p className="font-mono text-sm">
-                <span className="text-accent"># 1.</span> Browse prompts in Discover or open the Chat Studio.
+          <div className="grid md:grid-cols-3 gap-8 relative z-10">
+            <div className="p-6 border-2 border-background/20 bg-background/5 hover:bg-accent hover:text-black hover:border-black transition-colors group">
+              <p className="font-mono text-base font-bold">
+                <span className="text-accent group-hover:text-black text-2xl block mb-4 border-b-2 border-current pb-2">01. BROWSE</span>
+                Access the registry in Discover or initialize the Chat Studio.
               </p>
-            </Card>
-            <Card className="p-4 rounded-none border border-border">
-              <p className="font-mono text-sm">
-                <span className="text-accent"># 2.</span> Click a prompt to view details, or refine it in Chat.
+            </div>
+            <div className="p-6 border-2 border-background/20 bg-background/5 hover:bg-accent hover:text-black hover:border-black transition-colors group">
+              <p className="font-mono text-base font-bold">
+                <span className="text-accent group-hover:text-black text-2xl block mb-4 border-b-2 border-current pb-2">02. REFINE</span>
+                Analyze details or mutate instructions directly in Chat.
               </p>
-            </Card>
-            <Card className="p-4 rounded-none border border-border">
-              <p className="font-mono text-sm">
-                <span className="text-accent"># 3.</span> Copy and integrate the system message into your AI project.
+            </div>
+            <div className="p-6 border-2 border-background/20 bg-background/5 hover:bg-accent hover:text-black hover:border-black transition-colors group">
+              <p className="font-mono text-base font-bold">
+                <span className="text-accent group-hover:text-black text-2xl block mb-4 border-b-2 border-current pb-2">03. DEPLOY</span>
+                Export the final payload and compile into your architecture.
               </p>
-            </Card>
+            </div>
           </div>
         </div>
 

@@ -1,9 +1,14 @@
 import React from "react";
 import type { Metadata } from "next";
 import { ThemeProvider } from "next-themes";
+import { Unbounded, Fira_Code } from "next/font/google";
 import "./globals.css";
 import { NavBar } from "@/components/navbar";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { CommandPalette } from "@/components/CommandPalette";
+
+const unbounded = Unbounded({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const firaCode = Fira_Code({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
   title: "System Message Library",
@@ -36,7 +41,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="font-mono antialiased bg-background text-foreground">
+      <body className={`${unbounded.variable} ${firaCode.variable} font-sans antialiased bg-background text-foreground min-h-screen selection:bg-accent selection:text-black`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
@@ -45,7 +50,8 @@ export default function RootLayout({
         >
           <SidebarProvider defaultOpen={false}>
             <NavBar />
-            <main className="pt-14 sm:pt-16 pb-14 sm:pb-0 min-h-screen w-full">
+            <CommandPalette />
+            <main className="pt-14 sm:pt-16 pb-14 sm:pb-0 min-h-screen flex flex-col w-full">
               {children}
             </main>
           </SidebarProvider>

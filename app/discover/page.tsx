@@ -49,42 +49,46 @@ function DiscoverContent() {
   }, [loadPrompts]);
 
   return (
-    <div className="flex-1 overflow-auto bg-background">
-      <div className="max-w-6xl mx-auto p-6">
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold font-mono mb-2">Discover Prompts</h1>
-          <p className="text-muted-foreground font-mono">
-            Browse official and community-created system prompts
+    <div className="flex-1 min-h-[calc(100vh-64px)] bg-dots">
+      <div className="max-w-7xl mx-auto p-6 pt-24 pb-12">
+        <div className="mb-12 border-b-4 border-foreground pb-6">
+          <h1 className="text-5xl md:text-7xl font-sans font-black uppercase tracking-tighter leading-none mb-4">
+            Global
+            <br />
+            Registry
+          </h1>
+          <p className="text-xl font-mono font-bold opacity-80 uppercase tracking-widest text-accent">
+            Discover optimized instructions
           </p>
         </div>
 
-        <div className="sticky top-0 bg-background z-10 py-4 border-b border-border mb-6">
+        <div className="sticky top-16 bg-background/95 backdrop-blur z-40 py-6 border-b-4 border-foreground mb-8 shadow-sm">
           <div className="flex flex-col md:flex-row gap-4">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search prompts..."
-                className="pl-9 font-mono rounded-none"
+                placeholder="SEARCH REGISTRY..."
+                className="pl-12 font-sans font-bold uppercase tracking-wider text-base h-14 rounded-none border-2 border-foreground bg-background focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all"
               />
             </div>
             
-            <div className="flex gap-2">
+            <div className="flex gap-4">
               <Button
                 onClick={() => setTab("official")}
-                variant={tab === "official" ? "default" : "outline"}
-                className={`font-mono text-sm rounded-none ${
-                  tab === "official" ? "bg-accent text-accent-foreground" : ""
+                variant="outline"
+                className={`font-sans font-bold text-sm uppercase tracking-widest h-14 px-8 rounded-none border-2 border-foreground brutal-shadow-hover transition-all ${
+                  tab === "official" ? "bg-accent text-black hover:bg-accent/90" : "bg-background hover:bg-foreground hover:text-background"
                 }`}
               >
                 Official
               </Button>
               <Button
                 onClick={() => setTab("community")}
-                variant={tab === "community" ? "default" : "outline"}
-                className={`font-mono text-sm rounded-none ${
-                  tab === "community" ? "bg-accent text-accent-foreground" : ""
+                variant="outline"
+                className={`font-sans font-bold text-sm uppercase tracking-widest h-14 px-8 rounded-none border-2 border-foreground brutal-shadow-hover transition-all ${
+                  tab === "community" ? "bg-accent text-black hover:bg-accent/90" : "bg-background hover:bg-foreground hover:text-background"
                 }`}
               >
                 Community
@@ -94,9 +98,9 @@ function DiscoverContent() {
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as PromptCategory | "")}
-              className="h-10 px-3 border border-border bg-background font-mono text-sm rounded-none"
+              className="h-14 px-4 border-2 border-foreground bg-background font-sans font-bold text-sm uppercase tracking-widest rounded-none focus:outline-none focus:border-accent brutal-shadow-sm appearance-none cursor-pointer"
             >
-              <option value="">All Categories</option>
+              <option value="">ALL CATEGORIES</option>
               {CATEGORIES.map((cat) => (
                 <option key={cat.value} value={cat.value}>{cat.label}</option>
               ))}
@@ -105,35 +109,38 @@ function DiscoverContent() {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as "popular" | "newest" | "copies")}
-              className="h-10 px-3 border border-border bg-background font-mono text-sm rounded-none"
+              className="h-14 px-4 border-2 border-foreground bg-background font-sans font-bold text-sm uppercase tracking-widest rounded-none focus:outline-none focus:border-accent brutal-shadow-sm appearance-none cursor-pointer"
             >
-              <option value="popular">Most Liked</option>
-              <option value="copies">Most Copied</option>
-              <option value="newest">Newest</option>
+              <option value="popular">MOST LIKED</option>
+              <option value="copies">MOST COPIED</option>
+              <option value="newest">NEWEST</option>
             </select>
           </div>
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-accent" />
+          <div className="flex items-center justify-center py-32">
+            <Loader2 className="h-12 w-12 animate-spin text-accent" />
           </div>
         ) : prompts.length === 0 ? (
-          <div className="text-center py-16">
-            <p className="text-muted-foreground font-mono">
+          <div className="text-center py-32 border-4 border-dashed border-foreground/20">
+            <p className="text-muted-foreground font-sans font-bold text-2xl uppercase tracking-widest">
               {search
-                ? `No prompts found for "${search}". Try different keywords.`
+                ? `NO MATCHES FOR "${search}"`
                 : tab === "community"
-                ? "No community prompts yet. Be the first to publish one!"
-                : "No official prompts available."}
+                ? "NO COMMUNITY UPLOADS"
+                : "NO OFFICIAL PROTOCOLS"}
             </p>
           </div>
         ) : (
           <>
-            <p className="text-sm text-muted-foreground font-mono mb-4">
-              {total} prompt{total !== 1 ? "s" : ""} found
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="flex items-center gap-4 mb-8">
+              <span className="w-4 h-4 bg-accent inline-block border-2 border-foreground" />
+              <p className="text-sm font-mono font-bold uppercase tracking-widest">
+                {total} RECORDS FOUND
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {prompts.map((prompt) => (
                 <PromptCard key={prompt.id} prompt={prompt} />
               ))}
@@ -149,7 +156,7 @@ export default function DiscoverPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex-1 overflow-auto bg-background flex items-center justify-center min-h-[50vh]">
+        <div className="flex-1 min-h-[calc(100vh-64px)] bg-dots flex items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-accent" />
         </div>
       }

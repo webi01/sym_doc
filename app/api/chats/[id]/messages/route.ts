@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { getChatById, createMessage, getChatMessages } from "@/lib/chats-db";
 import { streamAIResponse } from "@/lib/ai";
+import { db } from "@/data/db";
 
 export async function POST(
   request: NextRequest,
@@ -25,6 +26,16 @@ export async function POST(
     return NextResponse.json({ error: "Chat not found" }, { status: 404 });
   }
 
+  // Fetch custom keys
+  const settingsCol = db.collection("user_settings");
+  const userSettings = await settingsCol.findOne({ userId: auth.user.id });
+  const customKeys = userSettings ? {
+    openaiKey: userSettings.openaiKey,
+    anthropicKey: userSettings.anthropicKey,
+    geminiKey: userSettings.geminiKey,
+    preferredModel: userSettings.preferredModel,
+  } : undefined;
+
   const userMessage = await createMessage(id, auth.user.id, "user", content);
 
   const recentMessages = await getChatMessages(id, 20);
@@ -41,7 +52,8 @@ export async function POST(
         for await (const chunk of streamAIResponse(
           chat.systemPromptSnapshot,
           conversationHistory,
-          content
+          content,
+          customKeys
         )) {
           assistantContent += chunk;
           controller.enqueue(encoder.encode(`data: ${JSON.stringify({ content: chunk })}\n\n`));

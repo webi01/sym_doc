@@ -13,7 +13,7 @@ interface PromptDetailActionsProps {
 
 export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActionsProps) {
   const [copied, setCopied] = useState(false);
-  const [liked, setLiked] = useState(false);
+  const [liked, setLiked] = useState(prompt.liked ?? false);
   const [likes, setLikes] = useState(prompt.likes);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState("");
@@ -31,20 +31,44 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
   };
 
   const handleLike = async () => {
-    if (liked) return;
-    setLiked(true);
-    setLikes((n) => n + 1);
+    if (!currentUserId) return;
+    const wasLiked = liked;
+    setLiked(!wasLiked);
+    setLikes((n) => wasLiked ? n - 1 : n + 1);
     try {
-      await fetch(`/api/prompts/${prompt.id}/like`, { method: "POST" });
+      const res = await fetch(`/api/prompts/${prompt.id}/like`, { method: "POST" });
+      if (res.ok) {
+        const data = await res.json();
+        setLiked(data.liked);
+        setLikes(data.likes);
+      } else {
+        setLiked(wasLiked);
+        setLikes((n) => wasLiked ? n + 1 : n - 1);
+      }
     } catch {
-      setLiked(false);
-      setLikes((n) => n - 1);
+      setLiked(wasLiked);
+      setLikes((n) => wasLiked ? n + 1 : n - 1);
     }
   };
 
-  const handleReportSubmit = () => {
-    setReportOpen(false);
-    setReportReason("");
+  const handleReportSubmit = async () => {
+    try {
+      const res = await fetch(`/api/prompts/${prompt.id}/report`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reason: reportReason }),
+      });
+      if (res.ok) {
+        alert("Thank you. Your report has been submitted for review.");
+      } else {
+        alert("Failed to submit report. Please try again.");
+      }
+    } catch {
+      alert("An error occurred. Please try again.");
+    } finally {
+      setReportOpen(false);
+      setReportReason("");
+    }
   };
 
   return (
@@ -69,12 +93,11 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
         {currentUserId ? (
           <Button
             variant="outline"
-            className="font-mono rounded-none"
+            className={`font-mono rounded-none transition-colors ${liked ? "border-destructive/30 text-destructive hover:bg-destructive/10" : ""}`}
             onClick={handleLike}
-            disabled={liked}
           >
-            <Heart className="w-4 h-4 mr-2" />
-            Like {likes > 0 && `(${likes})`}
+            <Heart className={`w-4 h-4 mr-2 ${liked ? "fill-current" : ""}`} />
+            {liked ? "Liked" : "Like"} {likes > 0 && `(${likes})`}
           </Button>
         ) : (
           <Link href="/signin">

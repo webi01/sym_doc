@@ -47,144 +47,142 @@ function SignInForm() {
   };
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
-     
+    <main className="min-h-screen bg-dots pt-24 pb-12 flex items-center justify-center font-sans">
+      <div className="w-full max-w-md px-6 z-10">
+        <Card className="bg-background border-4 border-foreground p-0 rounded-none brutal-shadow">
+          <div className="p-8 border-b-4 border-foreground bg-accent text-black">
+            <h1 className="text-4xl font-black uppercase tracking-tighter mb-2 leading-none">
+              Authenticate
+            </h1>
+            <p className="text-sm font-mono font-bold opacity-80 uppercase tracking-widest">
+              Access your protocols
+            </p>
+          </div>
 
-      <section className="py-16 px-4">
-        <div className="max-w-md mx-auto">
-          <Card className="border-border p-8 rounded-none">
-            <div className="mb-8">
-              <h1 className="text-3xl font-bold font-mono text-foreground mb-2">
-                sign in
-              </h1>
-              <p className="text-sm text-muted-foreground font-mono">
-                Sign in to access your prompts and chats
-              </p>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <label
-                  htmlFor="email"
-                  className="text-xs font-bold font-mono text-accent"
-                >
-                  email
-                </label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="rounded-none border-border bg-background font-mono text-sm h-10"
-                  disabled={loading}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label
-                  htmlFor="password"
-                  className="text-xs font-bold font-mono text-accent"
-                >
-                  password
-                </label>
-                <Input
-                  id="password"
-                  type="password"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="rounded-none border-border bg-background font-mono text-sm h-10"
-                  disabled={loading}
-                />
-              </div>
-
-              {error && (
-                <div className="p-3 bg-destructive/10 border border-destructive rounded-none">
-                  <p className="text-xs font-mono text-destructive">{error}</p>
-                </div>
-              )}
-
-              <Button
-                type="submit"
-                className="w-full bg-accent text-accent-foreground rounded-none hover:bg-accent/80 font-mono h-10"
-                disabled={loading}
+          <form onSubmit={handleSubmit} className="p-8 space-y-6">
+            <div className="space-y-2">
+              <label
+                htmlFor="email"
+                className="text-xs font-bold font-mono uppercase tracking-widest text-foreground flex items-center gap-2"
               >
-                {loading ? (
-                  <>
-                    <span className="inline-block animate-spin mr-2">⌛</span>
-                    Signing in...
-                  </>
-                ) : (
-                  <>
-                    <LogIn className="w-4 h-4 mr-2" />
-                    Sign In
-                  </>
-                )}
-              </Button>
-
-              <div className="relative my-6">
-                <span className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t border-border" />
-                </span>
-                <span className="relative flex justify-center text-xs font-mono text-muted-foreground bg-card px-2">
-                  or continue with
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="rounded-none border-border font-mono h-10 bg-transparent"
-                  disabled={loading}
-                  onClick={async () => {
-                    setLoading(true);
-                    setError("");
-                    await authClient.signIn.social({ provider: "google", callbackURL: redirectTo });
-                  }}
-                >
-                  Google
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="rounded-none border-border font-mono h-10 bg-transparent"
-                  disabled={loading}
-                  onClick={async () => {
-                    setLoading(true);
-                    setError("");
-                    await authClient.signIn.social({ provider: "github", callbackURL: redirectTo });
-                  }}
-                >
-                  GitHub
-                </Button>
-              </div>
-            </form>
-
-            <div className="mt-6 pt-6 border-t border-border">
-              <p className="text-xs text-muted-foreground font-mono text-center mb-4">
-                Don&apos;t have an account?
-              </p>
-              <Link href={signUpHref}>
-                <Button
-                  variant="outline"
-                  className="w-full rounded-none border-border font-mono h-10 bg-transparent"
-                >
-                  Create Account
-                </Button>
-              </Link>
+                <span className="w-2 h-2 bg-accent inline-block" />
+                Email
+              </label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="rounded-none border-2 border-foreground bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all placeholder:text-muted-foreground/50"
+                disabled={loading}
+              />
             </div>
-          </Card>
-        </div>
-      </section>
+
+            <div className="space-y-2">
+              <label
+                htmlFor="password"
+                className="text-xs font-bold font-mono uppercase tracking-widest text-foreground flex items-center gap-2"
+              >
+                <span className="w-2 h-2 bg-accent inline-block" />
+                Password
+              </label>
+              <Input
+                id="password"
+                type="password"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="rounded-none border-2 border-foreground bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all placeholder:text-muted-foreground/50"
+                disabled={loading}
+              />
+            </div>
+
+            {error && (
+              <div className="p-4 bg-destructive text-destructive-foreground border-2 border-foreground font-mono font-bold text-xs uppercase tracking-wider">
+                [ERROR]: {error}
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              className="w-full bg-foreground text-background border-2 border-foreground rounded-none hover:bg-accent hover:text-black font-sans font-black text-lg h-14 uppercase tracking-widest brutal-shadow-hover transition-all"
+              disabled={loading}
+            >
+              {loading ? (
+                <>
+                  <span className="inline-block animate-spin mr-3">⚙</span>
+                  PROCESSING...
+                </>
+              ) : (
+                <>
+                  <LogIn className="w-5 h-5 mr-3" />
+                  INITIATE LOGIN
+                </>
+              )}
+            </Button>
+
+            <div className="relative my-8">
+              <span className="absolute inset-0 flex items-center">
+                <span className="w-full border-t-2 border-foreground" />
+              </span>
+              <span className="relative flex justify-center text-xs font-mono font-bold uppercase tracking-widest text-foreground bg-background px-4 mx-auto w-fit">
+                EXTERNAL AUTH
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-none border-2 border-foreground font-sans font-bold uppercase h-12 bg-background hover:bg-foreground hover:text-background brutal-shadow-hover transition-all tracking-wider"
+                disabled={loading}
+                onClick={async () => {
+                  setLoading(true);
+                  setError("");
+                  await authClient.signIn.social({ provider: "google", callbackURL: redirectTo });
+                }}
+              >
+                Google
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-none border-2 border-foreground font-sans font-bold uppercase h-12 bg-background hover:bg-foreground hover:text-background brutal-shadow-hover transition-all tracking-wider"
+                disabled={loading}
+                onClick={async () => {
+                  setLoading(true);
+                  setError("");
+                  await authClient.signIn.social({ provider: "github", callbackURL: redirectTo });
+                }}
+              >
+                GitHub
+              </Button>
+            </div>
+          </form>
+
+          <div className="p-6 border-t-4 border-foreground bg-muted/30">
+            <p className="text-xs font-mono font-bold uppercase tracking-widest text-center mb-4 text-foreground/70">
+              UNAUTHORIZED USER?
+            </p>
+            <Link href={signUpHref}>
+              <Button
+                variant="outline"
+                className="w-full rounded-none border-2 border-foreground font-sans font-black text-sm h-12 bg-background hover:bg-accent hover:text-black hover:border-accent transition-all tracking-widest uppercase brutal-shadow-hover"
+              >
+                REQUEST ACCESS
+              </Button>
+            </Link>
+          </div>
+        </Card>
+      </div>
     </main>
   );
 }
 
 export default function SignInPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-background flex items-center justify-center font-mono">Loading...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-dots flex items-center justify-center font-mono font-bold uppercase tracking-widest text-accent text-xl">INITIALIZING...</div>}>
       <SignInForm />
     </Suspense>
   );

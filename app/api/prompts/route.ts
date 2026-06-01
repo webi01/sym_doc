@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
-import { getPrompts, createPrompt } from "@/lib/prompts-db";
+import { getPrompts, createPrompt, isPromptLikedByUser } from "@/lib/prompts-db";
 import { PromptCategory } from "@/types/prompt";
 
 export async function GET(request: NextRequest) {
@@ -12,20 +12,31 @@ export async function GET(request: NextRequest) {
   const page = parseInt(searchParams.get("page") || "1");
   const limit = parseInt(searchParams.get("limit") || "20");
 
+  const auth = await getAuth(request);
+  const currentUserId = auth?.user?.id;
+
   if (tab === "my") {
-    const auth = await getAuth(request);
-    if (!auth?.user) {
+    if (!currentUserId) {
       return NextResponse.json({ prompts: [], total: 0 });
     }
     const result = await getPrompts({
-      userId: auth.user.id,
+      userId: currentUserId,
       search,
       category: category || undefined,
       sort: sort || undefined,
       page,
       limit,
     });
-    return NextResponse.json(result);
+    
+    // Enrich with liked status
+    const enrichedPrompts = await Promise.all(
+      result.prompts.map(async (p) => ({
+        ...p,
+        liked: await isPromptLikedByUser(p.id, currentUserId),
+      }))
+    );
+
+    return NextResponse.json({ prompts: enrichedPrompts, total: result.total });
   }
 
   const result = await getPrompts({
@@ -37,7 +48,17 @@ export async function GET(request: NextRequest) {
     limit,
   });
 
-  return NextResponse.json(result);
+  // Enrich with liked status if user is logged in
+  const enrichedPrompts = currentUserId
+    ? await Promise.all(
+        result.prompts.map(async (p) => ({
+          ...p,
+          liked: await isPromptLikedByUser(p.id, currentUserId),
+        }))
+      )
+    : result.prompts.map((p) => ({ ...p, liked: false }));
+
+  return NextResponse.json({ prompts: enrichedPrompts, total: result.total });
 }
 
 export async function POST(request: NextRequest) {

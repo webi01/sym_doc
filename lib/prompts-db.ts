@@ -163,6 +163,16 @@ export async function toggleLike(id: string, userId: string): Promise<{ liked: b
   }
 }
 
+export async function isPromptLikedByUser(id: string, userId: string): Promise<boolean> {
+  const likesCollection = db.collection("prompt_likes");
+  try {
+    const existing = await likesCollection.findOne({ promptId: id, userId });
+    return !!existing;
+  } catch {
+    return false;
+  }
+}
+
 export async function incrementCopyCount(id: string): Promise<void> {
   await db.collection<PromptDocument>("prompts").updateOne(
     { _id: new ObjectId(id) },

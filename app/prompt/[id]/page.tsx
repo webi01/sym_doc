@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
-import { getPromptById } from "@/lib/prompts-db";
+import { getPromptById, isPromptLikedByUser } from "@/lib/prompts-db";
 import { auth } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
 import { Heart, Copy } from "lucide-react";
 import { CATEGORIES } from "@/types/prompt";
 import { PromptDetailActions } from "@/components/prompts/PromptDetailActions";
+import { PromptVariableForm } from "@/components/prompts/PromptVariableForm";
+import { PromptExportTabs } from "@/components/prompts/PromptExportTabs";
 
 interface PromptDetailPageProps {
   params: Promise<{ id: string }>;
@@ -13,61 +15,96 @@ interface PromptDetailPageProps {
 
 export default async function PromptDetailPage({ params }: PromptDetailPageProps) {
   const { id } = await params;
-  const prompt = await getPromptById(id);
+  const rawPrompt = await getPromptById(id);
   const session = await auth.api.getSession({ headers: await headers() });
   const currentUserId = session?.user?.id ?? null;
 
-  if (!prompt) {
+  if (!rawPrompt) {
     notFound();
   }
+
+  // Check if current user liked this prompt
+  let liked = false;
+  if (currentUserId) {
+    liked = await isPromptLikedByUser(id, currentUserId);
+  }
+  const prompt = { ...rawPrompt, liked };
 
   const categoryLabel = CATEGORIES.find((c) => c.value === prompt.category)?.label || prompt.category;
 
   return (
-    <div className="flex-1 overflow-auto bg-background">
-      <div className="max-w-4xl mx-auto p-6">
-        <div className="mb-6">
-          <div className="flex items-center gap-3 mb-2">
+    <div className="flex-1 min-h-[calc(100vh-64px)] bg-dots">
+      <div className="max-w-4xl mx-auto p-6 pt-24 pb-12">
+        <div className="mb-8 border-b-4 border-foreground pb-8">
+          <div className="flex items-center gap-3 mb-4">
             {prompt.isOfficial && (
-              <Badge variant="outline" className="font-mono border-accent text-accent">
-                Official
+              <Badge variant="outline" className="font-mono font-bold uppercase tracking-widest text-[10px] border-2 border-foreground text-background bg-foreground rounded-none px-3 py-1">
+                OFFICIAL PROTOCOL
               </Badge>
             )}
-            <Badge variant="outline" className="font-mono">
+            <Badge variant="outline" className="font-mono font-bold uppercase tracking-widest text-[10px] border-2 border-foreground text-foreground bg-background rounded-none px-3 py-1">
               {categoryLabel}
             </Badge>
           </div>
 
-          <h1 className="text-3xl font-bold font-mono mb-2">{prompt.title}</h1>
+          <h1 className="text-4xl md:text-6xl font-sans font-black uppercase tracking-tighter mb-4 leading-none text-foreground">
+            {prompt.title}
+          </h1>
 
-          <div className="flex items-center gap-4 text-sm text-muted-foreground font-mono">
-            <span>by {prompt.authorName}</span>
-            <span>·</span>
-            <span>{new Date(prompt.createdAt).toLocaleDateString()}</span>
-            <span>·</span>
-            <span className="flex items-center gap-1">
-              <Heart className="w-4 h-4" />
-              {prompt.likes}
+          <div className="flex flex-wrap items-center gap-4 text-xs font-mono font-bold uppercase tracking-widest text-foreground/70">
+            <span className="flex items-center gap-2">
+              <span className="w-2 h-2 bg-accent inline-block border border-foreground" />
+              AUTHOR: {prompt.authorName}
             </span>
-            <span>·</span>
-            <span className="flex items-center gap-1">
+            <span>{`//`}</span>
+            <span>{new Date(prompt.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '-')}</span>
+            <span>{`//`}</span>
+            <span className="flex items-center gap-2">
+              <Heart className="w-4 h-4" />
+              {prompt.likes} LIKES
+            </span>
+            <span>{`//`}</span>
+            <span className="flex items-center gap-2">
               <Copy className="w-4 h-4" />
-              {prompt.copyCount}
+              {prompt.copyCount} DEPLOYMENTS
             </span>
           </div>
         </div>
 
-        <div className="prose dark:prose-invert max-w-none mb-6">
+        <div className="mb-12">
           {prompt.description && (
-            <p className="text-muted-foreground font-mono mb-6">{prompt.description}</p>
+            <div className="bg-foreground text-background p-6 mb-8 brutal-shadow">
+              <p className="font-sans font-bold text-lg uppercase tracking-wider mb-2 text-accent">
+                Protocol Overview
+              </p>
+              <p className="font-mono text-base leading-relaxed opacity-90">
+                {prompt.description}
+              </p>
+            </div>
           )}
 
-          <pre className="bg-card border border-border p-4 rounded-none overflow-x-auto text-sm font-mono">
-            {prompt.content}
-          </pre>
+          <div className="bg-background border-4 border-foreground p-0 mb-8 brutal-shadow relative">
+            <div className="border-b-4 border-foreground bg-accent text-black p-4 flex justify-between items-center">
+              <span className="font-sans font-black text-lg uppercase tracking-widest">
+                SYSTEM_MESSAGE.TXT
+              </span>
+              <div className="flex gap-2">
+                <div className="w-4 h-4 border-2 border-black bg-white" />
+                <div className="w-4 h-4 border-2 border-black bg-black" />
+              </div>
+            </div>
+            <pre className="p-6 overflow-x-auto text-sm font-mono text-foreground leading-relaxed whitespace-pre-wrap">
+              {prompt.content}
+            </pre>
+          </div>
+
+          <PromptVariableForm content={prompt.content} />
+          <PromptExportTabs content={prompt.content} />
         </div>
 
-        <PromptDetailActions prompt={prompt} currentUserId={currentUserId} />
+        <div className="border-t-4 border-foreground pt-8">
+          <PromptDetailActions prompt={prompt} currentUserId={currentUserId} />
+        </div>
       </div>
     </div>
   );

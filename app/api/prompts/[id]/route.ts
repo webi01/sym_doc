@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
-import { getPromptById, updatePrompt, deletePrompt } from "@/lib/prompts-db";
+import { getPromptById, updatePrompt, deletePrompt, isPromptLikedByUser } from "@/lib/prompts-db";
 
 export async function GET(
   request: NextRequest,
@@ -13,7 +13,13 @@ export async function GET(
     return NextResponse.json({ error: "Prompt not found" }, { status: 404 });
   }
 
-  return NextResponse.json(prompt);
+  const auth = await getAuth(request);
+  let liked = false;
+  if (auth && auth.user) {
+    liked = await isPromptLikedByUser(id, auth.user.id);
+  }
+
+  return NextResponse.json({ ...prompt, liked });
 }
 
 export async function PATCH(

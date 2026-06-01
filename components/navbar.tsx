@@ -32,17 +32,20 @@ export function NavBar() {
   return (
     <>
       {/* ===== Desktop / Top Nav ===== */}
-      <nav className="hidden sm:flex fixed top-0 left-0 right-0 h-16 border-b border-border bg-background/80 backdrop-blur-md z-50">
-        <div className="mx-auto w-full  px-8 flex items-center justify-between">
+      <nav className="hidden sm:flex fixed top-0 left-0 right-0 h-16 border-b-2 border-border bg-background z-50">
+        <div className="mx-auto w-full px-6 flex items-center justify-between">
           {/* Logo */}
           <Link href="/">
             <div
               className={cn(
-                "font-bold text-lg text-accent font-mono cursor-pointer hover:opacity-80 transition-opacity",
+                "font-sans font-black text-2xl tracking-tighter uppercase text-foreground hover:text-accent transition-colors flex items-center gap-2",
                 pathname.includes("/docs") && "hidden",
               )}
             >
-              /SYMDOC
+              <div className="w-6 h-6 bg-accent border-2 border-foreground flex items-center justify-center">
+                <span className="text-black text-xs font-black leading-none">S</span>
+              </div>
+              SYMDOC
             </div>
           </Link>
 
@@ -56,25 +59,17 @@ export function NavBar() {
               }
 
               return (
-                <Link
+                  <Link
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "relative font-mono text-sm transition-colors duration-200",
+                    "relative font-mono font-bold text-sm tracking-widest uppercase transition-colors duration-200 px-2 py-1",
                     isActive
-                      ? "text-accent"
-                      : "text-muted-foreground hover:text-foreground",
+                      ? "text-accent bg-foreground"
+                      : "text-foreground hover:bg-foreground hover:text-background",
                   )}
                 >
                   {item.title}
-                  <span
-                    className={cn(
-                      "absolute -bottom-1 left-0 h-0.5 w-full bg-accent transition-all duration-300",
-                      isActive
-                        ? "opacity-100 scale-x-100"
-                        : "opacity-0 scale-x-0",
-                    )}
-                  />
                 </Link>
               );
             })}
@@ -100,14 +95,14 @@ export function NavBar() {
                 <Link href="/signin">
                   <Button
                     variant="outline"
-                    className="rounded-none border-border bg-transparent text-xs font-mono h-8"
+                    className="rounded-none border-2 border-foreground bg-transparent text-sm font-sans font-bold uppercase h-10 px-6 hover:bg-foreground hover:text-background transition-colors brutal-shadow-hover"
                   >
-                    login
+                    Log In
                   </Button>
                 </Link>
                 <Link href="/signup">
-                  <Button className="bg-accent text-accent-foreground rounded-none text-xs font-mono h-8">
-                    signup
+                  <Button className="rounded-none border-2 border-foreground bg-accent text-black text-sm font-sans font-bold uppercase h-10 px-6 hover:bg-white transition-colors brutal-shadow-hover">
+                    Deploy
                   </Button>
                 </Link>
                 <ThemeToggle />
@@ -118,15 +113,20 @@ export function NavBar() {
       </nav>
 
       {/* ===== Mobile Top Bar ===== */}
-      <div className={cn("sm:hidden fixed top-0 left-0 right-0 h-14 border-b border-border bg-background/80 backdrop-blur-md flex items-center justify-between z-50 px-4")}>
+      <div className={cn("sm:hidden fixed top-0 left-0 right-0 h-16 border-b-2 border-border bg-background flex items-center justify-between z-50 px-4")}>
         <button
           onClick={() => isMobile && toggleSidebar()}
-          className={cn("p-2 rounded-md hover:bg-accent/10 transition", !pathname.includes("/docs") && "hidden")}
+          className={cn("p-2 border-2 border-foreground hover:bg-foreground hover:text-background transition-colors", !pathname.includes("/docs") && "hidden")}
         >
           <Menu className="h-5 w-5" />
         </button>
 
-        <Link href="/" className="font-bold text-sm text-accent font-mono">/SYMDOC</Link>
+        <Link href="/" className="font-sans font-black text-xl uppercase tracking-tighter text-foreground flex items-center gap-1.5">
+          <div className="w-5 h-5 bg-accent border-2 border-foreground flex items-center justify-center">
+            <span className="text-black text-[10px] font-black leading-none">S</span>
+          </div>
+          SYMDOC
+        </Link>
         <div className="flex items-center gap-2">
           <ThemeToggle />
           {session?.user ? (
@@ -134,10 +134,10 @@ export function NavBar() {
           ) : (
             <>
               <Link href="/signin">
-                <Button variant="ghost" size="sm" className="text-xs font-mono h-8">login</Button>
+                <Button variant="outline" size="sm" className="rounded-none border-2 border-foreground bg-transparent text-xs font-sans font-bold uppercase h-8 px-3">Log in</Button>
               </Link>
               <Link href="/signup">
-                <Button size="sm" className="bg-accent text-accent-foreground text-xs font-mono h-8">signup</Button>
+                <Button size="sm" className="rounded-none border-2 border-foreground bg-accent text-black text-xs font-sans font-bold uppercase h-8 px-3 hidden xs:flex">Deploy</Button>
               </Link>
             </>
           )}
@@ -145,31 +145,23 @@ export function NavBar() {
       </div>
 
       {/* ===== Mobile Bottom Nav ===== */}
-      <nav className="sm:hidden fixed bottom-0 left-0 right-0 h-14 border-t border-border bg-background/80 backdrop-blur-md z-50">
+      <nav className="sm:hidden fixed bottom-0 left-0 right-0 h-16 border-t-2 border-border bg-background z-50">
         <div className="flex items-center justify-around h-full">
           {navItems.slice(0, 4).map((item) => {
             const isActive = pathname === item.href;
 
             return (
-              <Link
+                <Link
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex flex-col items-center justify-center text-xs font-mono transition-colors px-2 py-1",
+                  "flex flex-col items-center justify-center w-full h-full text-[10px] font-mono font-bold uppercase transition-colors",
                   isActive
-                    ? "text-accent"
-                    : "text-muted-foreground hover:text-foreground",
+                    ? "bg-foreground text-background"
+                    : "text-foreground hover:bg-accent hover:text-black",
                 )}
               >
                 <span>{item.title}</span>
-                <span
-                  className={cn(
-                    "mt-0.5 h-0.5 w-4 bg-accent transition-all duration-300",
-                    isActive
-                      ? "opacity-100 scale-x-100"
-                      : "opacity-0 scale-x-0",
-                  )}
-                />
               </Link>
             );
           })}

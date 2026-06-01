@@ -83,17 +83,23 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
       let assistantContent = "";
 
       if (reader) {
+        let buffer = "";
         while (true) {
           const { done, value } = await reader.read();
-          if (done) break;
+          if (done && !buffer) break;
 
-          const chunk = decoder.decode(value);
-          const lines = chunk.split("\n");
+          if (value) {
+            buffer += decoder.decode(value, { stream: true });
+          }
+
+          const lines = buffer.split("\n");
+          buffer = lines.pop() || "";
 
           for (const line of lines) {
-            if (line.startsWith("data: ")) {
+            const trimmedLine = line.trim();
+            if (trimmedLine.startsWith("data: ")) {
               try {
-                const data = JSON.parse(line.slice(6));
+                const data = JSON.parse(trimmedLine.slice(6));
                 if (data.error) {
                   throw new Error(data.error);
                 }
@@ -111,6 +117,8 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
               }
             }
           }
+
+          if (done) break;
         }
 
         const assistantMessage = {
@@ -159,18 +167,20 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
 
   if (!chat && !isGuest) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-background">
-        <div className="text-center max-w-md">
-          <Sparkles className="w-12 h-12 mx-auto mb-4 text-accent" />
-          <h2 className="text-xl font-bold font-mono mb-2">Chat Studio</h2>
-          <p className="text-sm text-muted-foreground font-mono mb-6">
-            Select a chat from the sidebar or start a new one to begin
+      <div className="flex-1 flex items-center justify-center bg-background bg-dots">
+        <div className="text-center max-w-md p-12 border-4 border-foreground bg-background brutal-shadow">
+          <Sparkles className="w-16 h-16 mx-auto mb-6 text-accent" />
+          <h2 className="text-3xl font-black font-sans uppercase tracking-tighter mb-4 text-foreground">
+            Chat Studio
+          </h2>
+          <p className="text-base text-foreground/80 font-mono font-bold uppercase tracking-widest mb-8">
+            Select a session or initialize a new sequence
           </p>
           <Button
             onClick={() => onNewChat?.()}
-            className="bg-accent text-accent-foreground font-mono rounded-none"
+            className="bg-accent text-black font-sans font-black text-lg h-14 px-8 uppercase tracking-widest rounded-none border-2 border-foreground brutal-shadow-hover hover:bg-white transition-all w-full"
           >
-            Start New Chat
+            INITIALIZE SEQUENCE
           </Button>
         </div>
       </div>
@@ -178,35 +188,39 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
   }
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-background min-w-0">
+    <div className="flex-1 flex flex-col h-full bg-background min-w-0 border-x-2 border-foreground relative">
       {isGuest && (
-        <div className="px-4 py-2 bg-accent/10 border-b border-accent/30 text-center">
-          <p className="text-xs font-mono text-foreground">
-            Sign in to save your chats and prompts.{" "}
-            <a href="/signin" className="underline text-accent hover:no-underline">Sign in</a>
+        <div className="px-4 py-3 bg-accent border-b-4 border-foreground text-center">
+          <p className="text-sm font-sans font-bold uppercase tracking-widest text-black">
+            UNAUTHORIZED GUEST MODE. {" "}
+            <a href="/signin" className="underline decoration-2 hover:bg-black hover:text-accent px-1 transition-colors">INITIATE LOGIN TO SAVE STATE</a>
           </p>
         </div>
       )}
-      <div className="md:hidden p-2 border-b border-border flex justify-between items-center">
-        <span className="text-sm font-mono truncate">{chat?.title ?? "New Chat"}</span>
-        <Button onClick={onTogglePrompt} size="sm" variant="outline" className="font-mono rounded-none">
-          <FileText className="w-4 h-4 mr-1" />
+      <div className="md:hidden p-4 border-b-4 border-foreground flex justify-between items-center bg-background">
+        <span className="text-lg font-sans font-black uppercase tracking-tighter truncate text-foreground">{chat?.title ?? "New Chat"}</span>
+        <Button onClick={onTogglePrompt} size="sm" variant="outline" className="font-sans font-bold uppercase tracking-widest text-xs h-10 border-2 border-foreground rounded-none bg-background hover:bg-foreground hover:text-background brutal-shadow-hover">
+          <FileText className="w-4 h-4 mr-2" />
           Prompt
         </Button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 bg-dots">
         {messages.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-muted-foreground">
-            <Sparkles className="h-12 w-12 mb-4 text-accent" />
-            <p className="text-sm font-mono mb-2">Start a conversation</p>
-            <p className="text-xs font-mono mb-6">or choose a starter prompt:</p>
-            <div className="space-y-2">
+          <div className="h-full flex flex-col items-center justify-center text-foreground">
+            <Sparkles className="h-16 w-16 mb-6 text-accent" />
+            <p className="text-2xl font-sans font-black uppercase tracking-tighter mb-4 text-center">
+              INITIATE COMMUNICATION
+            </p>
+            <p className="text-xs font-mono font-bold uppercase tracking-widest mb-8 opacity-70">
+              OR SELECT STANDARD PROTOCOL:
+            </p>
+            <div className="space-y-4 w-full max-w-lg">
               {STARTER_PROMPTS.map((prompt, i) => (
                 <button
                   key={i}
                   onClick={() => selectStarter(prompt)}
-                  className="block w-full max-w-sm p-3 text-left text-xs font-mono bg-muted/50 hover:bg-accent/10 border border-border hover:border-accent/50 rounded-none transition-colors"
+                  className="block w-full p-4 text-left text-sm font-mono font-bold text-foreground bg-background hover:bg-accent hover:text-black border-2 border-foreground brutal-shadow-hover transition-all"
                 >
                   {prompt}
                 </button>
@@ -216,12 +230,14 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
         ) : (
           <>
             {systemPrompt && messages.length < 3 && (
-              <div className="mb-4 p-3 bg-accent/10 border border-accent/30 rounded-lg">
-                <div className="flex items-center gap-2 mb-1">
-                  <Sparkles className="h-3 w-3 text-accent" />
-                  <span className="text-xs font-mono text-accent">System Prompt Active</span>
+              <div className="mb-6 p-4 bg-background border-4 border-foreground brutal-shadow">
+                <div className="flex items-center gap-2 mb-2 pb-2 border-b-2 border-foreground">
+                  <Sparkles className="h-4 w-4 text-accent" />
+                  <span className="text-xs font-sans font-black uppercase tracking-widest text-foreground">
+                    SYSTEM INSTRUCTION ACTIVE
+                  </span>
                 </div>
-                <p className="text-xs text-muted-foreground font-mono line-clamp-2">
+                <p className="text-sm text-foreground/80 font-mono font-bold">
                   {systemPrompt.slice(0, 150)}...
                 </p>
               </div>
@@ -229,40 +245,40 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
             {messages.map((msg, index) => (
               <div
                 key={msg.id + index}
-                className={`flex gap-3 ${msg.role === "user" ? "flex-row-reverse" : ""}`}
+                className={`flex gap-4 ${msg.role === "user" ? "flex-row-reverse" : ""}`}
               >
                 {msg.role !== "user" && (
-                  <div className="flex-shrink-0 w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center">
-                    <Bot className="h-4 w-4 text-accent" />
+                  <div className="flex-shrink-0 w-12 h-12 border-2 border-foreground bg-accent flex items-center justify-center">
+                    <Bot className="h-6 w-6 text-black" />
                   </div>
                 )}
                 <div
-                  className={`max-w-[75%] rounded-2xl px-4 py-3 ${
+                  className={`max-w-[85%] border-2 border-foreground p-4 brutal-shadow-sm ${
                     msg.role === "user"
-                      ? "bg-accent text-accent-foreground"
-                      : "bg-muted"
+                      ? "bg-foreground text-background"
+                      : "bg-background text-foreground"
                   }`}
                 >
-                  <div className="flex items-start gap-2">
-                    <div className={`text-sm whitespace-pre-wrap font-mono ${msg.role === "user" ? "text-accent-foreground" : ""}`}>
+                  <div className="flex items-start gap-4">
+                    <div className={`text-sm whitespace-pre-wrap font-mono ${msg.role === "user" ? "font-bold" : ""}`}>
                       {msg.content}
                     </div>
                     {msg.role !== "user" && msg.id !== "streaming" && (
                       <button
                         onClick={() => copyToClipboard(msg.content, msg.id)}
-                        className="flex-shrink-0 opacity-50 hover:opacity-100 transition-opacity"
+                        className="flex-shrink-0 border-2 border-foreground p-2 hover:bg-accent hover:text-black transition-colors bg-background text-foreground"
                         title="Copy"
                       >
                         {copiedId === msg.id ? (
-                          <Check className="h-3.5 w-3.5" />
+                          <Check className="h-4 w-4" />
                         ) : (
-                          <Copy className="h-3.5 w-3.5" />
+                          <Copy className="h-4 w-4" />
                         )}
                       </button>
                     )}
                   </div>
                   {msg.id !== "streaming" && (
-                    <p className={`text-xs mt-2 ${msg.role === "user" ? "text-accent-foreground/60" : "text-muted-foreground"}`}>
+                    <p className={`text-[10px] mt-4 pt-2 border-t font-mono font-bold uppercase tracking-widest ${msg.role === "user" ? "border-background/30 text-background/70" : "border-foreground/20 text-foreground/50"}`}>
                       {formatTime(msg.createdAt)}
                     </p>
                   )}
@@ -273,15 +289,15 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
         )}
 
         {isTyping && (
-          <div className="flex gap-3 justify-start">
-            <div className="flex-shrink-0 w-8 h-8 rounded-full bg-accent/20 flex items-center justify-center">
-              <Bot className="h-4 w-4 text-accent" />
+          <div className="flex gap-4 justify-start">
+            <div className="flex-shrink-0 w-12 h-12 border-2 border-foreground bg-accent flex items-center justify-center">
+              <Bot className="h-6 w-6 text-black" />
             </div>
-            <div className="bg-muted rounded-lg p-3">
-              <div className="flex gap-1">
-                <span className="w-2 h-2 bg-muted-foreground/40 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                <span className="w-2 h-2 bg-muted-foreground/40 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                <span className="w-2 h-2 bg-muted-foreground/40 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+            <div className="bg-background border-2 border-foreground p-4 brutal-shadow-sm flex items-center h-[56px]">
+              <div className="flex gap-2">
+                <span className="w-3 h-3 bg-foreground border border-background animate-bounce" style={{ animationDelay: "0ms" }} />
+                <span className="w-3 h-3 bg-foreground border border-background animate-bounce" style={{ animationDelay: "150ms" }} />
+                <span className="w-3 h-3 bg-foreground border border-background animate-bounce" style={{ animationDelay: "300ms" }} />
               </div>
             </div>
           </div>
@@ -290,15 +306,15 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="p-4 border-t border-border">
-        <div className="flex gap-2 items-end">
+      <div className="p-4 md:p-6 border-t-4 border-foreground bg-background">
+          <div className="flex gap-4 items-end max-w-4xl mx-auto w-full">
           <Textarea
             ref={textareaRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
-            placeholder="What would you like to build?"
-            className="flex-1 resize-none min-h-[44px] max-h-[200px] font-mono text-sm"
+            placeholder="INPUT COMMAND..."
+            className="flex-1 resize-none min-h-[56px] max-h-[200px] font-mono font-bold text-sm border-4 border-foreground rounded-none focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm p-4 uppercase"
             rows={1}
             disabled={isTyping}
           />
@@ -306,13 +322,13 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
             onClick={handleSend}
             size="icon"
             disabled={!input.trim() || isTyping}
-            className="rounded-none"
+            className="rounded-none border-4 border-foreground h-16 w-16 bg-accent text-black hover:bg-white brutal-shadow-hover transition-all flex-shrink-0"
           >
-            <Send className="h-4 w-4" />
+            <Send className="h-6 w-6" />
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground mt-2 text-center font-mono">
-          {!systemPrompt && "Tip: Ask me to generate a system prompt for your use case"}
+        <p className="text-[10px] text-foreground/50 mt-4 text-center font-mono font-bold uppercase tracking-widest">
+          {!systemPrompt && "SYSTEM TIP: REQUEST SYSTEM PROMPT GENERATION VIA AI"}
         </p>
       </div>
     </div>

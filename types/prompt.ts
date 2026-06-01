@@ -22,6 +22,7 @@ export interface Prompt {
   tags: string[];
   createdAt: number;
   updatedAt: number;
+  liked?: boolean;
 }
 
 export interface CreatePromptInput {
