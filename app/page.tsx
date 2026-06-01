@@ -34,18 +34,18 @@ export default function Home() {
               Build 0.1.0 // Auth: Ready
             </div>
             
-            <h1 className="text-6xl sm:text-7xl md:text-9xl font-sans font-black uppercase tracking-tighter leading-[0.85] text-foreground mix-blend-difference z-20 break-words">
+            <h1 className="text-6xl sm:text-7xl md:text-9xl font-sans font-black uppercase tracking-tighter leading-[0.85] text-foreground z-20 wrap-break-word">
               SYSTEM
               <br />
               PROMPT
             </h1>
-            
+
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mt-4">
-              <h2 className="text-4xl sm:text-5xl md:text-7xl font-sans font-black uppercase tracking-tighter text-transparent -webkit-text-stroke text-stroke leading-none">
+              <h2 className="text-4xl sm:text-5xl md:text-7xl font-sans font-black uppercase tracking-tighter text-stroke leading-none">
                 LIBRARY <br className="hidden md:block" />& STUDIO
               </h2>
               
-              <p className="text-base md:text-lg max-w-md border-l-4 border-accent pl-4 font-mono leading-relaxed bg-background/80 backdrop-blur p-4 border-2 border-foreground brutal-shadow-sm">
+              <p className="text-base md:text-lg max-w-md font-mono leading-relaxed bg-background/80 backdrop-blur p-4 border-t-2 border-r-2 border-b-2 border-l-4 border-foreground border-l-accent brutal-shadow-sm">
                 Generate, refine, and publish high-quality system prompts for AI agents.
                 Create with AI assistance, iterate in real-time, and share your best work with the community.
               </p>
@@ -148,7 +148,7 @@ export default function Home() {
             <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
               <TerminalSquare className="w-64 h-64" />
             </div>
-            <h3 className="font-sans font-black text-4xl uppercase tracking-tight mb-4 z-10 text-accent">
+            <h3 className="font-sans font-black text-4xl uppercase tracking-tight mb-4 z-10 text-background">
               Community Database
             </h3>
             <p className="font-mono text-lg max-w-xl z-10 leading-relaxed text-background/80">
@@ -167,7 +167,7 @@ export default function Home() {
                 <h2 className="text-4xl md:text-6xl font-sans font-black uppercase tracking-tighter text-foreground leading-none">
                   Featured
                 </h2>
-                <h2 className="text-4xl md:text-6xl font-sans font-black uppercase tracking-tighter text-transparent -webkit-text-stroke text-stroke leading-none">
+                <h2 className="text-4xl md:text-6xl font-sans font-black uppercase tracking-tighter text-stroke leading-none">
                   Protocols
                 </h2>
               </div>
@@ -195,7 +195,7 @@ export default function Home() {
                 <h2 className="text-4xl md:text-6xl font-sans font-black uppercase tracking-tighter text-foreground leading-none">
                   Community
                 </h2>
-                <h2 className="text-4xl md:text-6xl font-sans font-black uppercase tracking-tighter text-transparent -webkit-text-stroke text-stroke leading-none">
+                <h2 className="text-4xl md:text-6xl font-sans font-black uppercase tracking-tighter text-stroke leading-none">
                   Uploads
                 </h2>
               </div>

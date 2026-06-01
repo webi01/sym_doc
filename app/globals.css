@@ -119,7 +119,16 @@
   .brutal-shadow {
     box-shadow: 8px 8px 0px 0px var(--accent);
   }
-  
+
+  .brutal-shadow-sm {
+    box-shadow: 4px 4px 0px 0px var(--accent);
+  }
+
+  .brutal-shadow-sm-hover:hover {
+    box-shadow: 4px 4px 0px 0px var(--accent);
+    transform: translate(-1px, -1px);
+  }
+
   .brutal-shadow-hover:hover {
     box-shadow: 6px 6px 0px 0px var(--accent);
     transform: translate(-2px, -2px);
@@ -129,8 +138,15 @@
     box-shadow: 4px 4px 0px 0px var(--foreground);
   }
 
+  /* Text stroke uses foreground so it's always visible in both themes */
   .text-stroke {
-    -webkit-text-stroke: 1px var(--foreground);
+    -webkit-text-stroke: 1.5px var(--foreground);
+    color: transparent;
+  }
+
+  /* On accent backgrounds (CTA section etc.) stroke must be black */
+  .text-stroke-black {
+    -webkit-text-stroke: 1.5px #000000;
     color: transparent;
   }
 }

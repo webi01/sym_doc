@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
 import { authClient } from "@/lib/auth-client";
-import { Settings, Key, Save, Check, Loader2, Lock, Eye, EyeOff } from "lucide-react";
+import { Key, Save, Check, Loader2, Eye, EyeOff, Settings, Database, Cpu, Zap } from "lucide-react";
+import { toast } from "sonner";
 
 export default function SettingsPage() {
   const router = useRouter();
@@ -22,9 +22,7 @@ export default function SettingsPage() {
     preferredModel: "gemini-2.5-flash",
   });
 
-  const [showOpenai, setShowOpenai] = useState(false);
-  const [showAnthropic, setShowAnthropic] = useState(false);
-  const [showGemini, setShowGemini] = useState(false);
+  const [show, setShow] = useState({ openai: false, anthropic: false, gemini: false });
 
   useEffect(() => {
     if (authPending) return;
@@ -32,7 +30,6 @@ export default function SettingsPage() {
       router.push("/signin?redirect=/settings");
       return;
     }
-
     const fetchSettings = async () => {
       try {
         const res = await fetch("/api/user/settings");
@@ -51,7 +48,6 @@ export default function SettingsPage() {
         setLoading(false);
       }
     };
-
     fetchSettings();
   }, [session, authPending, router]);
 
@@ -59,23 +55,21 @@ export default function SettingsPage() {
     e.preventDefault();
     setSaving(true);
     setSuccess(false);
-
     try {
       const res = await fetch("/api/user/settings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
       });
-
       if (res.ok) {
         setSuccess(true);
+        toast.success("Settings saved");
         setTimeout(() => setSuccess(false), 3000);
       } else {
-        alert("Failed to save settings");
+        toast.error("Failed to save settings");
       }
-    } catch (err) {
-      console.error(err);
-      alert("Error saving settings");
+    } catch {
+      toast.error("Error saving settings");
     } finally {
       setSaving(false);
     }
@@ -83,196 +77,173 @@ export default function SettingsPage() {
 
   if (authPending || loading) {
     return (
-      <div className="flex items-center justify-center min-h-[calc(100vh-64px)]">
+      <div className="flex items-center justify-center min-h-[calc(100vh-64px)] bg-dots">
         <Loader2 className="w-8 h-8 animate-spin text-accent" />
       </div>
     );
   }
 
+  const keyFields = [
+    { id: "gemini", label: "Gemini API Key", placeholder: "AIzaSy...", field: "geminiKey" as const, showKey: "gemini" as const },
+    { id: "openai", label: "OpenAI API Key", placeholder: "sk-proj-...", field: "openaiKey" as const, showKey: "openai" as const },
+    { id: "anthropic", label: "Anthropic API Key", placeholder: "sk-ant-...", field: "anthropicKey" as const, showKey: "anthropic" as const },
+  ];
+
   return (
-    <div className="max-w-4xl mx-auto px-6 py-24 bg-background">
-      <div className="mb-10">
-        <div className="mb-4">
-          <code className="text-sm bg-accent/10 text-accent border border-accent px-3 py-1 rounded-none font-mono">
-            /settings
-          </code>
-        </div>
-        <h1 className="text-4xl font-bold font-mono text-foreground mb-2 flex items-center gap-3">
-          <Settings className="w-8 h-8 text-accent" />
-          Account Settings
-        </h1>
-        <p className="text-muted-foreground font-mono text-sm max-w-xl">
-          Configure your developer profile and personal LLM credentials.
-        </p>
-      </div>
+    <div className="flex-1 min-h-[calc(100vh-64px)] bg-dots">
+      <div className="max-w-5xl mx-auto p-6 pt-24 pb-12">
 
-      <div className="grid md:grid-cols-3 gap-8">
-        <div className="md:col-span-2 space-y-6">
-          <Card className="border-border p-6 rounded-none bg-card">
-            <h2 className="text-lg font-bold font-mono mb-4 text-accent border-b border-border pb-2 flex items-center gap-2">
-              <Lock className="w-4 h-4" />
-              API Provider Keys (BYOK)
-            </h2>
-            <p className="text-xs text-muted-foreground font-mono mb-6 leading-relaxed">
-              Bring Your Own Key (BYOK) allows you to use your personal OpenAI/Anthropic accounts.
-              We secure your keys in MongoDB and only use them for your active Chat sessions.
-              Keys are masked once saved.
-            </p>
-
-            <form onSubmit={handleSave} className="space-y-6">
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <label className="text-xs font-bold font-mono text-accent">
-                    gemini API key
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setShowGemini(!showGemini)}
-                    className="text-xs font-mono text-muted-foreground hover:text-foreground flex items-center gap-1"
-                  >
-                    {showGemini ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                    {showGemini ? "hide" : "show"}
-                  </button>
-                </div>
-                <Input
-                  type={showGemini ? "text" : "password"}
-                  placeholder="AIzaSy..."
-                  value={form.geminiKey}
-                  onChange={(e) => setForm((prev) => ({ ...prev, geminiKey: e.target.value }))}
-                  className="rounded-none border-border bg-background font-mono text-sm h-10"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <label className="text-xs font-bold font-mono text-accent">
-                    openai API key
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setShowOpenai(!showOpenai)}
-                    className="text-xs font-mono text-muted-foreground hover:text-foreground flex items-center gap-1"
-                  >
-                    {showOpenai ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                    {showOpenai ? "hide" : "show"}
-                  </button>
-                </div>
-                <Input
-                  type={showOpenai ? "text" : "password"}
-                  placeholder="sk-proj-..."
-                  value={form.openaiKey}
-                  onChange={(e) => setForm((prev) => ({ ...prev, openaiKey: e.target.value }))}
-                  className="rounded-none border-border bg-background font-mono text-sm h-10"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <label className="text-xs font-bold font-mono text-accent">
-                    anthropic API key
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setShowAnthropic(!showAnthropic)}
-                    className="text-xs font-mono text-muted-foreground hover:text-foreground flex items-center gap-1"
-                  >
-                    {showAnthropic ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                    {showAnthropic ? "hide" : "show"}
-                  </button>
-                </div>
-                <Input
-                  type={showAnthropic ? "text" : "password"}
-                  placeholder="sk-ant-..."
-                  value={form.anthropicKey}
-                  onChange={(e) => setForm((prev) => ({ ...prev, anthropicKey: e.target.value }))}
-                  className="rounded-none border-border bg-background font-mono text-sm h-10"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-xs font-bold font-mono text-accent block">
-                  preferred fallback model
-                </label>
-                <select
-                  value={form.preferredModel}
-                  onChange={(e) => setForm((prev) => ({ ...prev, preferredModel: e.target.value }))}
-                  className="w-full h-10 px-3 border border-border bg-background font-mono text-sm rounded-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                >
-                  <option value="gemini-2.5-flash">gemini-2.5-flash (Default Gemini)</option>
-                  <option value="gemini-2.5-pro">gemini-2.5-pro (Advanced Reasoning)</option>
-                  <option value="gpt-4o">gpt-4o (Default OpenAI)</option>
-                  <option value="gpt-4o-mini">gpt-4o-mini (Cost-Efficient)</option>
-                  <option value="claude-3-5-sonnet-20241022">claude-3-5-sonnet (Default Anthropic)</option>
-                  <option value="claude-3-5-haiku-20241022">claude-3-5-haiku</option>
-                </select>
-              </div>
-
-              <div className="flex items-center gap-4 pt-4">
-                <Button
-                  type="submit"
-                  className="bg-accent text-accent-foreground font-mono rounded-none hover:bg-accent/80 h-10 flex items-center gap-2"
-                  disabled={saving}
-                >
-                  {saving ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : success ? (
-                    <Check className="w-4 h-4" />
-                  ) : (
-                    <Save className="w-4 h-4" />
-                  )}
-                  {saving ? "Saving..." : success ? "Saved Successfully!" : "Save Settings"}
-                </Button>
-                {success && (
-                  <span className="text-xs text-green-500 font-mono animate-fade-in">
-                    Credentials updated.
-                  </span>
-                )}
-              </div>
-            </form>
-          </Card>
+        {/* Page header */}
+        <div className="mb-12 border-b-4 border-foreground pb-6">
+          <h1 className="text-5xl md:text-7xl font-sans font-black uppercase tracking-tighter leading-none mb-4">
+            Settings
+          </h1>
+          <p className="text-xl font-mono font-bold opacity-80 uppercase tracking-widest text-accent">
+            Configure your operator profile
+          </p>
         </div>
 
-        <div className="space-y-6">
-          <Card className="border-border p-6 rounded-none bg-card">
-            <h2 className="text-sm font-bold font-mono mb-4 text-accent border-b border-border pb-2">
-              User Profile
-            </h2>
-            <div className="space-y-4 text-sm font-mono">
-              <div>
-                <p className="text-[11px] text-muted-foreground uppercase">Name</p>
-                <p className="font-bold text-foreground truncate">{session?.user.name || "N/A"}</p>
+        <div className="grid md:grid-cols-3 gap-8">
+          {/* Main form */}
+          <div className="md:col-span-2 space-y-6">
+
+            {/* BYOK card */}
+            <div className="bg-background border-4 border-foreground brutal-shadow">
+              <div className="p-4 border-b-4 border-foreground bg-foreground text-background flex items-center gap-3">
+                <Key className="w-5 h-5 text-accent" />
+                <h2 className="font-black font-sans uppercase tracking-tighter text-lg">API Provider Keys (BYOK)</h2>
               </div>
-              <div>
-                <p className="text-[11px] text-muted-foreground uppercase">Email</p>
-                <p className="font-bold text-foreground truncate">{session?.user.email || "N/A"}</p>
-              </div>
-              <div className="pt-2 border-t border-border">
-                <p className="text-[10px] text-muted-foreground leading-relaxed">
-                  Authentication and user data are managed by Better Auth.
+              <div className="p-6">
+                <p className="text-xs font-mono font-bold uppercase tracking-widest text-foreground/60 mb-8 leading-relaxed border-l-4 border-accent pl-4">
+                  Bring your own keys. Stored securely and only used for your active chat sessions. Masked after save.
                 </p>
-              </div>
-            </div>
-          </Card>
 
-          <Card className="border-border p-6 rounded-none bg-card">
-            <h2 className="text-sm font-bold font-mono mb-3 text-accent border-b border-border pb-2">
-              System Health
-            </h2>
-            <div className="space-y-2 text-xs font-mono text-muted-foreground">
-              <div className="flex justify-between">
-                <span>Database:</span>
-                <span className="text-green-500">Connected</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Studio Node:</span>
-                <span>v2.0-Prod</span>
-              </div>
-              <div className="flex justify-between">
-                <span>BYOK Engine:</span>
-                <span className="text-accent font-bold">Enabled</span>
+                <form onSubmit={handleSave} className="space-y-6">
+                  {keyFields.map(({ id, label, placeholder, field, showKey }) => (
+                    <div key={id} className="space-y-2">
+                      <div className="flex justify-between items-center">
+                        <label className="text-xs font-black font-mono uppercase tracking-widest text-foreground flex items-center gap-2">
+                          <span className="w-2 h-2 bg-accent inline-block" />
+                          {label}
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => setShow((prev) => ({ ...prev, [showKey]: !prev[showKey] }))}
+                          className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/50 hover:text-accent flex items-center gap-1 transition-colors"
+                        >
+                          {show[showKey] ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          {show[showKey] ? "hide" : "show"}
+                        </button>
+                      </div>
+                      <Input
+                        type={show[showKey] ? "text" : "password"}
+                        placeholder={placeholder}
+                        value={form[field]}
+                        onChange={(e) => setForm((prev) => ({ ...prev, [field]: e.target.value }))}
+                        className="rounded-none border-2 border-foreground bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all"
+                      />
+                    </div>
+                  ))}
+
+                  {/* Model select */}
+                  <div className="space-y-2">
+                    <label className="text-xs font-black font-mono uppercase tracking-widest text-foreground flex items-center gap-2">
+                      <span className="w-2 h-2 bg-accent inline-block" />
+                      Preferred Fallback Model
+                    </label>
+                    <select
+                      value={form.preferredModel}
+                      onChange={(e) => setForm((prev) => ({ ...prev, preferredModel: e.target.value }))}
+                      className="w-full h-12 px-4 border-2 border-foreground bg-background font-mono font-bold text-sm rounded-none focus:outline-none focus:border-accent brutal-shadow-sm uppercase tracking-wide appearance-none cursor-pointer"
+                    >
+                      <option value="gemini-2.5-flash">GEMINI-2.5-FLASH (DEFAULT)</option>
+                      <option value="gemini-2.5-pro">GEMINI-2.5-PRO (ADVANCED)</option>
+                      <option value="gpt-4o">GPT-4O (OPENAI DEFAULT)</option>
+                      <option value="gpt-4o-mini">GPT-4O-MINI (COST-EFFICIENT)</option>
+                      <option value="claude-3-5-sonnet-20241022">CLAUDE-3.5-SONNET</option>
+                      <option value="claude-3-5-haiku-20241022">CLAUDE-3.5-HAIKU</option>
+                    </select>
+                  </div>
+
+                  <Button
+                    type="submit"
+                    disabled={saving}
+                    className={`w-full rounded-none border-2 border-foreground font-sans font-black uppercase tracking-widest text-lg h-14 brutal-shadow-hover transition-all ${
+                      success
+                        ? "bg-accent text-black border-foreground"
+                        : "bg-foreground text-background hover:bg-accent hover:text-black"
+                    }`}
+                  >
+                    {saving ? (
+                      <><Loader2 className="w-5 h-5 mr-3 animate-spin" />SAVING...</>
+                    ) : success ? (
+                      <><Check className="w-5 h-5 mr-3" />SAVED</>
+                    ) : (
+                      <><Save className="w-5 h-5 mr-3" />SAVE SETTINGS</>
+                    )}
+                  </Button>
+                </form>
               </div>
             </div>
-          </Card>
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-6">
+
+            {/* User profile */}
+            <div className="bg-background border-4 border-foreground brutal-shadow">
+              <div className="p-4 border-b-4 border-foreground bg-accent text-black flex items-center gap-3">
+                <Settings className="w-4 h-4" />
+                <h2 className="font-black font-sans uppercase tracking-tighter text-base">Operator Profile</h2>
+              </div>
+              <div className="p-5 space-y-4 font-mono">
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-widest text-foreground/50 mb-1">Name</p>
+                  <p className="font-bold text-foreground text-sm truncate">{session?.user.name || "—"}</p>
+                </div>
+                <div className="border-t-2 border-foreground/20 pt-4">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-foreground/50 mb-1">Email</p>
+                  <p className="font-bold text-foreground text-sm truncate">{session?.user.email || "—"}</p>
+                </div>
+                <div className="border-t-2 border-foreground/20 pt-4">
+                  <p className="text-[10px] font-mono text-foreground/40 leading-relaxed">
+                    Auth managed by Better Auth.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* System health */}
+            <div className="bg-background border-4 border-foreground brutal-shadow">
+              <div className="p-4 border-b-4 border-foreground bg-foreground text-background flex items-center gap-3">
+                <Cpu className="w-4 h-4 text-accent" />
+                <h2 className="font-black font-sans uppercase tracking-tighter text-base">System Status</h2>
+              </div>
+              <div className="p-5 space-y-3 font-mono text-xs">
+                <div className="flex justify-between items-center border-b-2 border-foreground/10 pb-3">
+                  <span className="font-bold uppercase tracking-widest text-foreground/70 flex items-center gap-2">
+                    <Database className="w-3.5 h-3.5" />
+                    Database
+                  </span>
+                  <span className="font-black uppercase tracking-widest text-accent border-2 border-accent px-2 py-0.5 text-[10px]">Online</span>
+                </div>
+                <div className="flex justify-between items-center border-b-2 border-foreground/10 pb-3">
+                  <span className="font-bold uppercase tracking-widest text-foreground/70 flex items-center gap-2">
+                    <Cpu className="w-3.5 h-3.5" />
+                    Studio Node
+                  </span>
+                  <span className="font-black uppercase tracking-widest text-foreground/60 text-[10px]">v2.0-Prod</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="font-bold uppercase tracking-widest text-foreground/70 flex items-center gap-2">
+                    <Zap className="w-3.5 h-3.5" />
+                    BYOK Engine
+                  </span>
+                  <span className="font-black uppercase tracking-widest text-accent border-2 border-accent px-2 py-0.5 text-[10px]">Enabled</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

@@ -161,7 +161,7 @@ function SignInForm() {
             </div>
           </form>
 
-          <div className="p-6 border-t-4 border-foreground bg-muted/30">
+          <div className="p-6 border-t-4 border-foreground bg-background">
             <p className="text-xs font-mono font-bold uppercase tracking-widest text-center mb-4 text-foreground/70">
               UNAUTHORIZED USER?
             </p>

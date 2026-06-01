@@ -74,7 +74,7 @@ export default async function PromptDetailPage({ params }: PromptDetailPageProps
         <div className="mb-12">
           {prompt.description && (
             <div className="bg-foreground text-background p-6 mb-8 brutal-shadow">
-              <p className="font-sans font-bold text-lg uppercase tracking-wider mb-2 text-accent">
+              <p className="font-sans font-bold text-lg uppercase tracking-wider mb-2 text-background">
                 Protocol Overview
               </p>
               <p className="font-mono text-base leading-relaxed opacity-90">

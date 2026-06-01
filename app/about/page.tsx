@@ -38,7 +38,7 @@ export default function About() {
           </div>
           <h1 className="text-6xl md:text-8xl font-sans font-black uppercase tracking-tighter text-foreground mb-8 leading-none">
             About The <br />
-            <span className="text-transparent -webkit-text-stroke text-stroke">Protocol Library</span>
+            <span className="text-stroke">Protocol Library</span>
           </h1>
           <p className="text-xl font-mono text-foreground/80 mb-10 max-w-3xl leading-relaxed border-l-4 border-accent pl-6 bg-background/80 backdrop-blur p-6 border-y-2 border-r-2 border-foreground brutal-shadow-sm">
             Our objective is to arm engineers with high-performance, production-ready system message templates that ensure AI behavior is constrained, secure, and precise.
@@ -81,25 +81,25 @@ export default function About() {
             <Zap className="w-96 h-96 text-background" />
           </div>
           
-          <h2 className="text-4xl md:text-6xl font-black font-sans uppercase tracking-tighter mb-12 text-accent relative z-10">
+          <h2 className="text-4xl md:text-6xl font-black font-sans uppercase tracking-tighter mb-12 text-background relative z-10">
             Operational Flow
           </h2>
           <div className="grid md:grid-cols-3 gap-8 relative z-10">
             <div className="p-6 border-2 border-background/20 bg-background/5 hover:bg-accent hover:text-black hover:border-black transition-colors group">
               <p className="font-mono text-base font-bold">
-                <span className="text-accent group-hover:text-black text-2xl block mb-4 border-b-2 border-current pb-2">01. BROWSE</span>
+                <span className="text-background group-hover:text-black text-2xl block mb-4 border-b-2 border-current pb-2 font-black">01. BROWSE</span>
                 Access the registry in Discover or initialize the Chat Studio.
               </p>
             </div>
             <div className="p-6 border-2 border-background/20 bg-background/5 hover:bg-accent hover:text-black hover:border-black transition-colors group">
               <p className="font-mono text-base font-bold">
-                <span className="text-accent group-hover:text-black text-2xl block mb-4 border-b-2 border-current pb-2">02. REFINE</span>
+                <span className="text-background group-hover:text-black text-2xl block mb-4 border-b-2 border-current pb-2 font-black">02. REFINE</span>
                 Analyze details or mutate instructions directly in Chat.
               </p>
             </div>
             <div className="p-6 border-2 border-background/20 bg-background/5 hover:bg-accent hover:text-black hover:border-black transition-colors group">
               <p className="font-mono text-base font-bold">
-                <span className="text-accent group-hover:text-black text-2xl block mb-4 border-b-2 border-current pb-2">03. DEPLOY</span>
+                <span className="text-background group-hover:text-black text-2xl block mb-4 border-b-2 border-current pb-2 font-black">03. DEPLOY</span>
                 Export the final payload and compile into your architecture.
               </p>
             </div>

@@ -3,8 +3,8 @@
 import { useState, useEffect } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Copy, Check, Eye, EyeOff, Sliders } from "lucide-react";
+import { toast } from "sonner";
 
 interface PromptVariableFormProps {
   content: string;
@@ -17,26 +17,18 @@ export function PromptVariableForm({ content }: PromptVariableFormProps) {
   const [showPreview, setShowPreview] = useState(false);
 
   useEffect(() => {
-    // Regex to match {{variable_name}}
     const regex = /\{\{([^}]+)\}\}/g;
     const matches: string[] = [];
     let match;
-    
     while ((match = regex.exec(content)) !== null) {
-      if (!matches.includes(match[1])) {
-        matches.push(match[1]);
-      }
+      if (!matches.includes(match[1])) matches.push(match[1]);
     }
-
-    setVariables(prev => {
-      if (prev.join(',') !== matches.join(',')) {
-        // Initialize empty values asynchronously to avoid cascading sync warnings
+    setVariables((prev) => {
+      if (prev.join(",") !== matches.join(",")) {
         setTimeout(() => {
-          const initialValues: Record<string, string> = {};
-          matches.forEach((v) => {
-            initialValues[v] = "";
-          });
-          setValues(initialValues);
+          const initial: Record<string, string> = {};
+          matches.forEach((v) => { initial[v] = ""; });
+          setValues(initial);
         }, 0);
         return matches;
       }
@@ -44,85 +36,86 @@ export function PromptVariableForm({ content }: PromptVariableFormProps) {
     });
   }, [content]);
 
-  if (variables.length === 0) {
-    return null;
-  }
-
-  const handleInputChange = (variable: string, val: string) => {
-    setValues((prev) => ({ ...prev, [variable]: val }));
-  };
+  if (variables.length === 0) return null;
 
   const getFilledPrompt = () => {
     let filled = content;
     variables.forEach((v) => {
-      const val = values[v] || `{{${v}}}`;
-      // Replace all occurrences of {{v}}
-      filled = filled.split(`{{${v}}}`).join(val);
+      filled = filled.split(`{{${v}}}`).join(values[v] || `{{${v}}}`);
     });
     return filled;
   };
 
   const handleCopy = async () => {
-    const filled = getFilledPrompt();
-    await navigator.clipboard.writeText(filled);
+    await navigator.clipboard.writeText(getFilledPrompt());
     setCopied(true);
+    toast.success("Filled prompt copied");
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
-    <Card className="border-accent/30 bg-accent/5 p-6 rounded-none space-y-6 mt-6">
-      <div className="flex items-center justify-between border-b border-accent/20 pb-3">
-        <h3 className="font-bold font-mono text-sm text-accent flex items-center gap-2">
+    <div className="border-4 border-foreground bg-background brutal-shadow mt-6">
+      {/* Header */}
+      <div className="p-4 border-b-4 border-foreground bg-accent text-black flex items-center justify-between">
+        <div className="flex items-center gap-2">
           <Sliders className="w-4 h-4" />
-          Template Variables Detected ({variables.length})
-        </h3>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setShowPreview(!showPreview)}
-          className="text-xs font-mono text-accent hover:bg-accent/10 hover:text-accent rounded-none h-7"
-        >
-          {showPreview ? <EyeOff className="w-3.5 h-3.5 mr-1" /> : <Eye className="w-3.5 h-3.5 mr-1" />}
-          {showPreview ? "Hide Preview" : "Show Preview"}
-        </Button>
-      </div>
-
-      <div className="grid sm:grid-cols-2 gap-4">
-        {variables.map((v) => (
-          <div key={v} className="space-y-1.5">
-            <label className="text-[11px] font-bold font-mono text-accent uppercase">
-              {v.replace(/[-_]/g, " ")}
-            </label>
-            <Input
-              value={values[v] || ""}
-              onChange={(e) => handleInputChange(v, e.target.value)}
-              placeholder={`Enter value for ${v}`}
-              className="rounded-none border-border bg-background/50 font-mono text-xs h-9 focus-visible:ring-accent focus-visible:border-accent"
-            />
-          </div>
-        ))}
-      </div>
-
-      {showPreview && (
-        <div className="space-y-2 animate-fade-in">
-          <label className="text-[11px] font-bold font-mono text-accent uppercase block">
-            Filled Prompt Preview
-          </label>
-          <pre className="bg-background border border-border p-4 rounded-none overflow-x-auto text-xs font-mono text-muted-foreground whitespace-pre-wrap max-h-48">
-            {getFilledPrompt()}
-          </pre>
+          <span className="font-black font-sans uppercase tracking-tighter text-base">
+            Template Variables ({variables.length})
+          </span>
         </div>
-      )}
-
-      <div className="flex justify-end pt-2">
-        <Button
-          onClick={handleCopy}
-          className="bg-accent text-accent-foreground font-mono text-xs rounded-none hover:bg-accent/80 h-9"
+        <button
+          onClick={() => setShowPreview(!showPreview)}
+          className="flex items-center gap-1.5 text-[10px] font-mono font-black uppercase tracking-widest border-2 border-black px-2 py-1 hover:bg-black hover:text-accent transition-colors"
         >
-          {copied ? <Check className="w-3.5 h-3.5 mr-1.5 animate-in fade-in" /> : <Copy className="w-3.5 h-3.5 mr-1.5" />}
-          {copied ? "Copied Filled Prompt!" : "Copy Filled Prompt"}
-        </Button>
+          {showPreview ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+          {showPreview ? "Hide Preview" : "Show Preview"}
+        </button>
       </div>
-    </Card>
+
+      {/* Variable inputs */}
+      <div className="p-6 space-y-6">
+        <div className="grid sm:grid-cols-2 gap-4">
+          {variables.map((v) => (
+            <div key={v} className="space-y-2">
+              <label className="text-[10px] font-black font-mono uppercase tracking-widest text-foreground flex items-center gap-2">
+                <span className="w-2 h-2 bg-accent inline-block" />
+                {v.replace(/[-_]/g, " ")}
+              </label>
+              <Input
+                value={values[v] || ""}
+                onChange={(e) => setValues((prev) => ({ ...prev, [v]: e.target.value }))}
+                placeholder={`Enter ${v}`}
+                className="rounded-none border-2 border-foreground bg-background font-mono font-bold text-xs h-10 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all"
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Preview */}
+        {showPreview && (
+          <div className="space-y-2">
+            <p className="text-[10px] font-black font-mono uppercase tracking-widest text-foreground/60">
+              Filled Prompt Preview
+            </p>
+            <pre className="bg-black text-green-400 border-2 border-foreground p-4 overflow-x-auto text-xs font-mono whitespace-pre-wrap max-h-48 leading-relaxed">
+              {getFilledPrompt()}
+            </pre>
+          </div>
+        )}
+
+        <div className="flex justify-end pt-2 border-t-2 border-foreground">
+          <Button
+            onClick={handleCopy}
+            className={`rounded-none border-2 border-foreground font-sans font-black uppercase tracking-widest h-11 px-6 brutal-shadow-hover transition-all ${
+              copied
+                ? "bg-accent text-black"
+                : "bg-foreground text-background hover:bg-accent hover:text-black"
+            }`}
+          >
+            {copied ? <><Check className="w-4 h-4 mr-2" />Copied!</> : <><Copy className="w-4 h-4 mr-2" />Copy Filled Prompt</>}
+          </Button>
+        </div>
+      </div>
+    </div>
   );
 }
