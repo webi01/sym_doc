@@ -54,9 +54,19 @@ export function CommandPalette() {
     { icon: SunMoon, title: "Toggle Light/Dark Theme", action: () => setTheme(theme === "dark" ? "light" : "dark"), category: "Preferences" },
   ];
 
-  const filteredItems = items.filter((item) =>
-    item.title.toLowerCase().includes(query.toLowerCase())
-  );
+  const filteredItems = query
+    ? items.filter((item) => {
+        const title = item.title.toLowerCase();
+        const q = query.toLowerCase();
+        // exact substring first, then fuzzy (all chars in order)
+        if (title.includes(q)) return true;
+        let qi = 0;
+        for (let i = 0; i < title.length && qi < q.length; i++) {
+          if (title[i] === q[qi]) qi++;
+        }
+        return qi === q.length;
+      })
+    : items;
 
   useEffect(() => {
     setSelectedIndex(0);
@@ -83,12 +93,12 @@ export function CommandPalette() {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-background/90 backdrop-blur-sm z-[150] flex items-start justify-center p-4 pt-[15vh]">
+    <div className="fixed inset-0 bg-background/90 backdrop-blur-sm z-150 flex items-start justify-center p-4 pt-[15vh]">
       <div className="bg-background border-4 border-foreground rounded-none w-full max-w-lg brutal-shadow flex flex-col max-h-[60vh] overflow-hidden animate-in fade-in zoom-in-95 duration-100">
         <div className="p-4 border-b-4 border-foreground bg-accent flex items-center justify-between text-black">
           <div className="flex items-center gap-2">
             <Terminal className="w-5 h-5" />
-            <span className="font-black font-sans uppercase tracking-tighter text-base">Terminal Command Dispatch</span>
+            <span className="font-black font-sans uppercase tracking-tighter text-base">Quick Navigate</span>
           </div>
           <button 
             onClick={() => setIsOpen(false)} 

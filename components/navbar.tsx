@@ -78,13 +78,11 @@ export function NavBar() {
           {/* Right side */}
           <div className="flex items-center gap-3">
             {isPending ? (
-              <span className="text-xs font-mono text-muted-foreground">
-                Loading...
-              </span>
-            ) : error ? (
-              <span className="text-xs font-mono text-red-500">
-                Error
-              </span>
+              <>
+                <div className="h-6 w-16 bg-foreground/10 animate-pulse" />
+                <div className="h-8 w-8 bg-foreground/10 animate-pulse" />
+                <ThemeToggle />
+              </>
             ) : session?.user ? (
               <>
                 <ThemeToggle />

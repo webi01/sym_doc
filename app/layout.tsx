@@ -6,6 +6,7 @@ import "./globals.css";
 import { NavBar } from "@/components/navbar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { CommandPalette } from "@/components/CommandPalette";
+import { Toaster } from "sonner";
 
 const unbounded = Unbounded({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const firaCode = Fira_Code({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
@@ -51,6 +52,17 @@ export default function RootLayout({
           <SidebarProvider defaultOpen={false}>
             <NavBar />
             <CommandPalette />
+            <Toaster
+              position="bottom-right"
+              toastOptions={{
+                classNames: {
+                  toast: "!rounded-none !border-2 !border-foreground !font-mono !font-bold !text-xs !uppercase !tracking-widest !bg-background !text-foreground brutal-shadow",
+                  success: "!border-foreground",
+                  error: "!border-destructive !text-destructive",
+                  info: "!border-foreground",
+                },
+              }}
+            />
             <main className="pt-14 sm:pt-16 pb-14 sm:pb-0 min-h-screen flex flex-col w-full">
               {children}
             </main>

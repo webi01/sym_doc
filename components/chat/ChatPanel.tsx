@@ -1,10 +1,12 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { Chat } from "@/types/chat";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, Copy, Check, Sparkles, FileText } from "lucide-react";
+import { Send, Bot, Copy, Check, Sparkles, FileText, User, RotateCcw, ChevronDown } from "lucide-react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 interface Message {
   role: "user" | "assistant";
@@ -26,23 +28,104 @@ interface ChatPanelProps {
 const STARTER_PROMPTS = [
   "Help me create a system prompt for a customer support agent",
   "Generate a coding assistant prompt with strict formatting rules",
-  "Refine this prompt to be more concise",
+  "Refine this prompt to be more concise and effective",
 ];
+
+function MarkdownMessage({ content }: { content: string }) {
+  return (
+    <ReactMarkdown
+      remarkPlugins={[remarkGfm]}
+      components={{
+        p: ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed">{children}</p>,
+        strong: ({ children }) => <strong className="font-black">{children}</strong>,
+        em: ({ children }) => <em className="italic">{children}</em>,
+        code: ({ children, className }) => {
+          const isBlock = className?.includes("language-");
+          if (isBlock) {
+            return (
+              <code className="block bg-black/80 text-green-400 font-mono text-xs p-3 mt-2 mb-2 overflow-x-auto border border-foreground/20 leading-relaxed">
+                {children}
+              </code>
+            );
+          }
+          return (
+            <code className="bg-foreground/10 text-accent font-mono text-xs px-1.5 py-0.5 border border-foreground/20 rounded-none">
+              {children}
+            </code>
+          );
+        },
+        pre: ({ children }) => <pre className="not-prose my-2">{children}</pre>,
+        ul: ({ children }) => <ul className="list-disc list-inside space-y-1 mb-2 pl-2">{children}</ul>,
+        ol: ({ children }) => <ol className="list-decimal list-inside space-y-1 mb-2 pl-2">{children}</ol>,
+        li: ({ children }) => <li className="leading-relaxed">{children}</li>,
+        blockquote: ({ children }) => (
+          <blockquote className="border-l-4 border-accent pl-4 italic text-foreground/70 my-2">
+            {children}
+          </blockquote>
+        ),
+        h1: ({ children }) => <h1 className="font-black font-sans text-xl uppercase tracking-tighter mb-2 mt-3">{children}</h1>,
+        h2: ({ children }) => <h2 className="font-black font-sans text-lg uppercase tracking-tighter mb-2 mt-3">{children}</h2>,
+        h3: ({ children }) => <h3 className="font-black font-sans text-base uppercase tracking-tight mb-1 mt-2">{children}</h3>,
+        a: ({ children, href }) => (
+          <a href={href} target="_blank" rel="noopener noreferrer" className="text-accent underline decoration-2 hover:decoration-wavy">
+            {children}
+          </a>
+        ),
+        table: ({ children }) => (
+          <div className="overflow-x-auto my-2">
+            <table className="border-2 border-foreground text-xs font-mono w-full">{children}</table>
+          </div>
+        ),
+        th: ({ children }) => <th className="border border-foreground px-3 py-2 bg-foreground text-background font-black uppercase tracking-widest text-left">{children}</th>,
+        td: ({ children }) => <td className="border border-foreground px-3 py-2">{children}</td>,
+        hr: () => <hr className="border-foreground/30 my-3" />,
+      }}
+    >
+      {content}
+    </ReactMarkdown>
+  );
+}
+
+function StreamingCursor() {
+  return (
+    <span className="inline-block w-2 h-4 bg-accent ml-0.5 align-middle animate-pulse" />
+  );
+}
 
 export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onTogglePrompt, isGuest, onNewChat }: ChatPanelProps) {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showScrollBtn, setShowScrollBtn] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
+  const scrollToBottom = useCallback((behavior: ScrollBehavior = "smooth") => {
+    messagesEndRef.current?.scrollIntoView({ behavior });
+  }, []);
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, [messages, scrollToBottom]);
+
+  const handleScroll = () => {
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    const distFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    setShowScrollBtn(distFromBottom > 200);
+  };
+
+  const autoResize = () => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight, 200) + "px";
+  };
+
+  useEffect(() => {
+    autoResize();
+  }, [input]);
 
   const handleSend = async () => {
     if (!input.trim() || isTyping) return;
@@ -60,9 +143,7 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
     setIsTyping(true);
 
     const conversationHistory = messages.map((m) => ({ role: m.role, content: m.content }));
-    const url = isGuest
-      ? "/api/guest/stream"
-      : `/api/chats/${chat!.id}/messages`;
+    const url = isGuest ? "/api/guest/stream" : `/api/chats/${chat!.id}/messages`;
     const body = isGuest
       ? { systemPrompt, messages: conversationHistory, content: userMessage.content }
       : { content: userMessage.content };
@@ -74,9 +155,7 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
         body: JSON.stringify(body),
       });
 
-      if (!response.ok) {
-        throw new Error("Failed to send message");
-      }
+      if (!response.ok) throw new Error("Failed to send message");
 
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
@@ -88,9 +167,7 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
           const { done, value } = await reader.read();
           if (done && !buffer) break;
 
-          if (value) {
-            buffer += decoder.decode(value, { stream: true });
-          }
+          if (value) buffer += decoder.decode(value, { stream: true });
 
           const lines = buffer.split("\n");
           buffer = lines.pop() || "";
@@ -100,9 +177,7 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
             if (trimmedLine.startsWith("data: ")) {
               try {
                 const data = JSON.parse(trimmedLine.slice(6));
-                if (data.error) {
-                  throw new Error(data.error);
-                }
+                if (data.error) throw new Error(data.error);
                 if (data.content) {
                   assistantContent += data.content;
                   onSendMessage({
@@ -121,17 +196,14 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
           if (done) break;
         }
 
-        const assistantMessage = {
+        onSendMessage({
           role: "assistant" as const,
           content: assistantContent,
           id: crypto.randomUUID(),
           createdAt: Date.now(),
-        };
-
-        onSendMessage(assistantMessage);
+        });
       }
-    } catch (error) {
-      console.error("Failed to send message:", error);
+    } catch {
       onSendMessage({
         role: "assistant",
         content: "Sorry, I encountered an error. Please try again.",
@@ -156,9 +228,8 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const formatTime = (timestamp: number) => {
-    return new Date(timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  };
+  const formatTime = (timestamp: number) =>
+    new Date(timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
   const selectStarter = (prompt: string) => {
     setInput(prompt);
@@ -187,148 +258,220 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
     );
   }
 
+  const lastAssistantIndex = messages.reduce((acc, msg, i) => msg.role === "assistant" ? i : acc, -1);
+
   return (
     <div className="flex-1 flex flex-col h-full bg-background min-w-0 border-x-2 border-foreground relative">
+      {/* Guest banner */}
       {isGuest && (
         <div className="px-4 py-3 bg-accent border-b-4 border-foreground text-center">
           <p className="text-sm font-sans font-bold uppercase tracking-widest text-black">
-            UNAUTHORIZED GUEST MODE. {" "}
-            <a href="/signin" className="underline decoration-2 hover:bg-black hover:text-accent px-1 transition-colors">INITIATE LOGIN TO SAVE STATE</a>
+            GUEST MODE —{" "}
+            <a href="/signin" className="underline decoration-2 hover:bg-black hover:text-accent px-1 transition-colors">
+              SIGN IN TO SAVE CHATS
+            </a>
           </p>
         </div>
       )}
+
+      {/* Mobile header */}
       <div className="md:hidden p-4 border-b-4 border-foreground flex justify-between items-center bg-background">
-        <span className="text-lg font-sans font-black uppercase tracking-tighter truncate text-foreground">{chat?.title ?? "New Chat"}</span>
-        <Button onClick={onTogglePrompt} size="sm" variant="outline" className="font-sans font-bold uppercase tracking-widest text-xs h-10 border-2 border-foreground rounded-none bg-background hover:bg-foreground hover:text-background brutal-shadow-hover">
+        <span className="text-lg font-sans font-black uppercase tracking-tighter truncate text-foreground">
+          {chat?.title ?? "New Chat"}
+        </span>
+        <Button
+          onClick={onTogglePrompt}
+          size="sm"
+          variant="outline"
+          className="font-sans font-bold uppercase tracking-widest text-xs h-10 border-2 border-foreground rounded-none bg-background hover:bg-foreground hover:text-background brutal-shadow-hover"
+        >
           <FileText className="w-4 h-4 mr-2" />
           Prompt
         </Button>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 md:p-8 space-y-6 bg-dots">
+      {/* Messages area */}
+      <div
+        ref={messagesContainerRef}
+        onScroll={handleScroll}
+        className="flex-1 overflow-y-auto p-4 md:p-6 bg-dots"
+      >
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-foreground">
-            <Sparkles className="h-16 w-16 mb-6 text-accent" />
-            <p className="text-2xl font-sans font-black uppercase tracking-tighter mb-4 text-center">
-              INITIATE COMMUNICATION
+            <div className="w-20 h-20 border-4 border-foreground bg-accent flex items-center justify-center mb-6 brutal-shadow">
+              <Sparkles className="h-10 w-10 text-black" />
+            </div>
+            <p className="text-2xl font-sans font-black uppercase tracking-tighter mb-2 text-center">
+              Ready to assist
             </p>
-            <p className="text-xs font-mono font-bold uppercase tracking-widest mb-8 opacity-70">
-              OR SELECT STANDARD PROTOCOL:
+            <p className="text-xs font-mono font-bold uppercase tracking-widest mb-10 opacity-50 text-center">
+              {systemPrompt ? "System prompt active — start the conversation" : "Try one of these starters:"}
             </p>
-            <div className="space-y-4 w-full max-w-lg">
+            <div className="space-y-3 w-full max-w-lg">
               {STARTER_PROMPTS.map((prompt, i) => (
                 <button
                   key={i}
                   onClick={() => selectStarter(prompt)}
-                  className="block w-full p-4 text-left text-sm font-mono font-bold text-foreground bg-background hover:bg-accent hover:text-black border-2 border-foreground brutal-shadow-hover transition-all"
+                  className="block w-full p-4 text-left text-sm font-mono font-bold text-foreground bg-background hover:bg-accent hover:text-black border-2 border-foreground brutal-shadow-hover transition-all group"
                 >
+                  <span className="text-accent group-hover:text-black mr-2 font-black">{i + 1}.</span>
                   {prompt}
                 </button>
               ))}
             </div>
           </div>
         ) : (
-          <>
+          <div className="max-w-3xl mx-auto space-y-6 py-2">
             {systemPrompt && messages.length < 3 && (
-              <div className="mb-6 p-4 bg-background border-4 border-foreground brutal-shadow">
-                <div className="flex items-center gap-2 mb-2 pb-2 border-b-2 border-foreground">
-                  <Sparkles className="h-4 w-4 text-accent" />
-                  <span className="text-xs font-sans font-black uppercase tracking-widest text-foreground">
-                    SYSTEM INSTRUCTION ACTIVE
+              <div className="p-4 bg-accent/10 border-2 border-accent/40 flex items-start gap-3">
+                <Sparkles className="h-4 w-4 text-accent mt-0.5 flex-shrink-0" />
+                <div>
+                  <span className="text-[10px] font-sans font-black uppercase tracking-widest text-accent block mb-1">
+                    System prompt active
                   </span>
+                  <p className="text-xs text-foreground/60 font-mono">
+                    {systemPrompt.slice(0, 120)}{systemPrompt.length > 120 ? "…" : ""}
+                  </p>
                 </div>
-                <p className="text-sm text-foreground/80 font-mono font-bold">
-                  {systemPrompt.slice(0, 150)}...
-                </p>
               </div>
             )}
-            {messages.map((msg, index) => (
-              <div
-                key={msg.id + index}
-                className={`flex gap-4 ${msg.role === "user" ? "flex-row-reverse" : ""}`}
-              >
-                {msg.role !== "user" && (
-                  <div className="flex-shrink-0 w-12 h-12 border-2 border-foreground bg-accent flex items-center justify-center">
-                    <Bot className="h-6 w-6 text-black" />
+
+            {messages.map((msg, index) => {
+              const isStreaming = msg.id === "streaming";
+              const isLastAssistant = index === lastAssistantIndex;
+              const isUser = msg.role === "user";
+
+              return (
+                <div key={msg.id + index} className={`flex gap-3 ${isUser ? "flex-row-reverse" : "flex-row"}`}>
+                  {/* Avatar */}
+                  <div className={`shrink-0 w-9 h-9 border-2 border-foreground flex items-center justify-center mt-1 ${isUser ? "bg-foreground" : "bg-accent"}`}>
+                    {isUser
+                      ? <User className="h-4 w-4 text-background" />
+                      : <Bot className="h-4 w-4 text-black" />
+                    }
                   </div>
-                )}
-                <div
-                  className={`max-w-[85%] border-2 border-foreground p-4 brutal-shadow-sm ${
-                    msg.role === "user"
-                      ? "bg-foreground text-background"
-                      : "bg-background text-foreground"
-                  }`}
-                >
-                  <div className="flex items-start gap-4">
-                    <div className={`text-sm whitespace-pre-wrap font-mono ${msg.role === "user" ? "font-bold" : ""}`}>
-                      {msg.content}
+
+                  {/* Bubble */}
+                  <div className={`group relative max-w-[80%] min-w-0 ${isUser ? "items-end" : "items-start"} flex flex-col`}>
+                    <div
+                      className={`border-2 border-foreground px-4 py-3 brutal-shadow-sm text-sm leading-relaxed ${
+                        isUser
+                          ? "bg-foreground text-background font-mono font-bold"
+                          : "bg-background text-foreground"
+                      }`}
+                    >
+                      {isUser ? (
+                        <p className="whitespace-pre-wrap">{msg.content}</p>
+                      ) : (
+                        <div className="font-mono prose-sm">
+                          <MarkdownMessage content={msg.content} />
+                          {isStreaming && <StreamingCursor />}
+                        </div>
+                      )}
                     </div>
-                    {msg.role !== "user" && msg.id !== "streaming" && (
-                      <button
-                        onClick={() => copyToClipboard(msg.content, msg.id)}
-                        className="flex-shrink-0 border-2 border-foreground p-2 hover:bg-accent hover:text-black transition-colors bg-background text-foreground"
-                        title="Copy"
-                      >
-                        {copiedId === msg.id ? (
-                          <Check className="h-4 w-4" />
-                        ) : (
-                          <Copy className="h-4 w-4" />
-                        )}
-                      </button>
-                    )}
+
+                    {/* Footer row */}
+                    <div className={`flex items-center gap-2 mt-1.5 px-1 ${isUser ? "flex-row-reverse" : "flex-row"}`}>
+                      {!isStreaming && (
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/40">
+                          {formatTime(msg.createdAt)}
+                        </span>
+                      )}
+
+                      {/* Copy button — assistant only, visible on hover */}
+                      {!isUser && !isStreaming && (
+                        <button
+                          onClick={() => copyToClipboard(msg.content, msg.id)}
+                          className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/50 hover:text-accent"
+                          title="Copy response"
+                        >
+                          {copiedId === msg.id ? (
+                            <><Check className="h-3 w-3" /> Copied</>
+                          ) : (
+                            <><Copy className="h-3 w-3" /> Copy</>
+                          )}
+                        </button>
+                      )}
+
+                      {/* Retry for last assistant message */}
+                      {!isUser && !isStreaming && isLastAssistant && !isTyping && (
+                        <button
+                          onClick={() => {
+                            const lastUserMsg = [...messages].reverse().find(m => m.role === "user");
+                            if (lastUserMsg) {
+                              setInput(lastUserMsg.content);
+                              textareaRef.current?.focus();
+                            }
+                          }}
+                          className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/50 hover:text-accent"
+                          title="Retry"
+                        >
+                          <RotateCcw className="h-3 w-3" /> Retry
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  {msg.id !== "streaming" && (
-                    <p className={`text-[10px] mt-4 pt-2 border-t font-mono font-bold uppercase tracking-widest ${msg.role === "user" ? "border-background/30 text-background/70" : "border-foreground/20 text-foreground/50"}`}>
-                      {formatTime(msg.createdAt)}
-                    </p>
-                  )}
+                </div>
+              );
+            })}
+
+            {/* Typing indicator */}
+            {isTyping && (
+              <div className="flex gap-3">
+                <div className="shrink-0 w-9 h-9 border-2 border-foreground bg-accent flex items-center justify-center mt-1">
+                  <Bot className="h-4 w-4 text-black" />
+                </div>
+                <div className="border-2 border-foreground px-4 py-3 bg-background brutal-shadow-sm flex items-center gap-1.5 h-11.5">
+                  <span className="w-2 h-2 bg-accent animate-bounce rounded-none" style={{ animationDelay: "0ms" }} />
+                  <span className="w-2 h-2 bg-foreground animate-bounce rounded-none" style={{ animationDelay: "150ms" }} />
+                  <span className="w-2 h-2 bg-accent animate-bounce rounded-none" style={{ animationDelay: "300ms" }} />
                 </div>
               </div>
-            ))}
-          </>
-        )}
-
-        {isTyping && (
-          <div className="flex gap-4 justify-start">
-            <div className="flex-shrink-0 w-12 h-12 border-2 border-foreground bg-accent flex items-center justify-center">
-              <Bot className="h-6 w-6 text-black" />
-            </div>
-            <div className="bg-background border-2 border-foreground p-4 brutal-shadow-sm flex items-center h-[56px]">
-              <div className="flex gap-2">
-                <span className="w-3 h-3 bg-foreground border border-background animate-bounce" style={{ animationDelay: "0ms" }} />
-                <span className="w-3 h-3 bg-foreground border border-background animate-bounce" style={{ animationDelay: "150ms" }} />
-                <span className="w-3 h-3 bg-foreground border border-background animate-bounce" style={{ animationDelay: "300ms" }} />
-              </div>
-            </div>
+            )}
           </div>
         )}
-
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="p-4 md:p-6 border-t-4 border-foreground bg-background">
-          <div className="flex gap-4 items-end max-w-4xl mx-auto w-full">
-          <Textarea
-            ref={textareaRef}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="INPUT COMMAND..."
-            className="flex-1 resize-none min-h-[56px] max-h-[200px] font-mono font-bold text-sm border-4 border-foreground rounded-none focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm p-4 uppercase"
-            rows={1}
-            disabled={isTyping}
-          />
+      {/* Scroll to bottom button */}
+      {showScrollBtn && (
+        <button
+          onClick={() => scrollToBottom("smooth")}
+          className="absolute bottom-24 right-6 w-10 h-10 border-2 border-foreground bg-background hover:bg-accent hover:text-black transition-all brutal-shadow flex items-center justify-center z-10"
+        >
+          <ChevronDown className="h-5 w-5" />
+        </button>
+      )}
+
+      {/* Input area */}
+      <div className="p-4 md:p-5 border-t-4 border-foreground bg-background">
+        <div className="flex gap-3 items-end max-w-3xl mx-auto w-full">
+          <div className="flex-1 relative">
+            <Textarea
+              ref={textareaRef}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Message… (Enter to send, Shift+Enter for new line)"
+              className="w-full resize-none min-h-13 max-h-50 font-mono font-bold text-sm border-2 border-foreground rounded-none focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm px-4 py-3 overflow-y-auto transition-all"
+              rows={1}
+              disabled={isTyping}
+              style={{ height: "52px" }}
+            />
+          </div>
           <Button
             onClick={handleSend}
             size="icon"
             disabled={!input.trim() || isTyping}
-            className="rounded-none border-4 border-foreground h-16 w-16 bg-accent text-black hover:bg-white brutal-shadow-hover transition-all flex-shrink-0"
+            className="rounded-none border-2 border-foreground h-13 w-13 bg-accent text-black hover:bg-foreground hover:text-background brutal-shadow-hover transition-all shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            <Send className="h-6 w-6" />
+            <Send className="h-5 w-5" />
           </Button>
         </div>
-        <p className="text-[10px] text-foreground/50 mt-4 text-center font-mono font-bold uppercase tracking-widest">
-          {!systemPrompt && "SYSTEM TIP: REQUEST SYSTEM PROMPT GENERATION VIA AI"}
+        <p className="text-[10px] text-foreground/30 mt-2 text-center font-mono font-bold uppercase tracking-widest">
+          {systemPrompt
+            ? `System prompt active · ${systemPrompt.length} chars`
+            : "No system prompt — set one in the right panel"}
         </p>
       </div>
     </div>

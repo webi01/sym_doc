@@ -2,22 +2,38 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Code2, Copy, Check, Terminal, Cpu } from "lucide-react";
+import { Code2, Copy, Check, Terminal } from "lucide-react";
+import { toast } from "sonner";
 
 interface PromptExportTabsProps {
   content: string;
 }
 
+const TABS = ["gemini", "vercel", "openai", "langchain"] as const;
+type Tab = typeof TABS[number];
+
+const TAB_LABELS: Record<Tab, string> = {
+  gemini: "Gemini SDK (JS)",
+  vercel: "Vercel AI SDK (TS)",
+  openai: "OpenAI (Python)",
+  langchain: "LangChain (Python)",
+};
+
+const INSTALL: Record<Tab, string> = {
+  gemini: "bun add @google/genai",
+  vercel: "bun add ai @ai-sdk/google",
+  openai: "pip install openai",
+  langchain: "pip install langchain-google-genai langchain-core",
+};
+
 export function PromptExportTabs({ content }: PromptExportTabsProps) {
-  const [activeTab, setActiveTab] = useState<"gemini" | "vercel" | "openai" | "langchain">("gemini");
+  const [activeTab, setActiveTab] = useState<Tab>("gemini");
   const [copied, setCopied] = useState(false);
 
-  // Escaping prompt content for triple quotes in Python / template literals in JS
   const escapedJS = content.replace(/`/g, "\\`").replace(/\${/g, "\\${");
   const escapedPython = content.replace(/"""/g, '\\"\\"\\"');
 
-  const snippets = {
+  const snippets: Record<Tab, string> = {
     gemini: `import { GoogleGenAI } from '@google/genai';
 
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
@@ -26,7 +42,7 @@ const response = await ai.models.generateContent({
   model: 'gemini-2.5-flash',
   contents: 'Hello!',
   config: {
-    systemInstruction: \`\n${escapedJS}\n\`
+    systemInstruction: \`${escapedJS}\`
   }
 });
 
@@ -37,7 +53,7 @@ import { google } from '@ai-sdk/google';
 
 const { text } = await generateText({
   model: google('gemini-2.5-flash'),
-  system: \`\n${escapedJS}\n\`,
+  system: \`${escapedJS}\`,
   prompt: 'Hello!',
 });`,
 
@@ -73,63 +89,67 @@ print(response.content)`,
   const handleCopy = async () => {
     await navigator.clipboard.writeText(snippets[activeTab]);
     setCopied(true);
+    toast.success("Code snippet copied");
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const tabLabels = {
-    gemini: "Gemini SDK (JS)",
-    vercel: "Vercel AI SDK (TS)",
-    openai: "OpenAI SDK (Python)",
-    langchain: "LangChain (Python)",
+  const handleTabChange = (tab: Tab) => {
+    setActiveTab(tab);
+    setCopied(false);
   };
 
   return (
-    <Card className="border-border bg-card p-6 rounded-none space-y-4 mt-6">
-      <div className="flex items-center justify-between border-b border-border pb-3">
-        <h3 className="font-bold font-mono text-sm text-accent flex items-center gap-2">
-          <Code2 className="w-4 h-4" />
-          Integration Boilerplate Boilerroom
-        </h3>
+    <div className="border-4 border-foreground bg-background brutal-shadow mt-6">
+      {/* Header */}
+      <div className="p-4 border-b-4 border-foreground bg-foreground text-background flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <Code2 className="w-4 h-4 text-accent" />
+          <span className="font-black font-sans uppercase tracking-tighter text-base">Integration Snippets</span>
+        </div>
         <Button
           onClick={handleCopy}
-          variant="outline"
           size="sm"
-          className="font-mono text-xs rounded-none h-8 border-border"
+          variant="outline"
+          className="rounded-none border-2 border-background font-mono font-bold text-[10px] uppercase tracking-widest h-8 px-3 bg-transparent text-background hover:bg-background hover:text-foreground transition-all"
         >
-          {copied ? <Check className="w-3.5 h-3.5 mr-1.5 text-green-500 animate-in fade-in" /> : <Copy className="w-3.5 h-3.5 mr-1.5" />}
-          {copied ? "Copied Snippet!" : "Copy Code"}
+          {copied
+            ? <><Check className="w-3 h-3 mr-1.5" />Copied</>
+            : <><Copy className="w-3 h-3 mr-1.5" />Copy Code</>
+          }
         </Button>
       </div>
 
-      <div className="flex flex-wrap gap-1 bg-muted/30 p-1 border border-border rounded-none">
-        {(["gemini", "vercel", "openai", "langchain"] as const).map((tab) => (
+      {/* Tabs */}
+      <div className="flex border-b-2 border-foreground divide-x-2 divide-foreground">
+        {TABS.map((tab) => (
           <button
             key={tab}
-            onClick={() => {
-              setActiveTab(tab);
-              setCopied(false);
-            }}
-            className={`flex-1 py-1.5 px-3 font-mono text-xs text-center border transition-all ${
+            onClick={() => handleTabChange(tab)}
+            className={`flex-1 py-3 px-2 font-mono font-bold text-[10px] uppercase tracking-widest transition-all text-center ${
               activeTab === tab
-                ? "bg-accent border-accent text-accent-foreground font-bold"
-                : "bg-transparent border-transparent text-muted-foreground hover:text-foreground"
+                ? "bg-accent text-black"
+                : "bg-background text-foreground/60 hover:text-foreground hover:bg-foreground/5"
             }`}
           >
-            {tabLabels[tab]}
+            {TAB_LABELS[tab]}
           </button>
         ))}
       </div>
 
-      <div className="relative">
-        <pre className="bg-muted/45 border border-border p-4 rounded-none overflow-x-auto text-xs font-mono whitespace-pre max-h-[300px] leading-relaxed">
+      {/* Code block */}
+      <div className="bg-black">
+        <pre className="p-5 overflow-x-auto text-xs font-mono leading-relaxed max-h-72 text-green-400 whitespace-pre">
           {snippets[activeTab]}
         </pre>
       </div>
 
-      <div className="flex items-center gap-2 text-[10px] text-muted-foreground font-mono">
-        <Terminal className="w-3.5 h-3.5 text-accent" />
-        <span>Installs: {activeTab === "gemini" ? "npm i @google/genai" : activeTab === "vercel" ? "npm i ai @ai-sdk/google" : activeTab === "openai" ? "pip install openai" : "pip install langchain-google-genai langchain-core"}</span>
+      {/* Install hint */}
+      <div className="px-4 py-3 border-t-2 border-foreground bg-background flex items-center gap-2">
+        <Terminal className="w-3.5 h-3.5 text-accent shrink-0" />
+        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-muted-foreground">
+          {INSTALL[activeTab]}
+        </span>
       </div>
-    </Card>
+    </div>
   );
 }
