@@ -323,10 +323,10 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
         ) : (
           <div className="max-w-3xl mx-auto space-y-6 py-2">
             {systemPrompt && messages.length < 3 && (
-              <div className="p-4 bg-accent/10 border-2 border-accent/40 flex items-start gap-3">
-                <Sparkles className="h-4 w-4 text-accent mt-0.5 flex-shrink-0" />
+              <div className="p-4 bg-foreground/5 border-2 border-foreground/20 flex items-start gap-3">
+                <Sparkles className="h-4 w-4 text-foreground/60 mt-0.5 shrink-0" />
                 <div>
-                  <span className="text-[10px] font-sans font-black uppercase tracking-widest text-accent block mb-1">
+                  <span className="text-[10px] font-sans font-black uppercase tracking-widest text-foreground block mb-1">
                     System prompt active
                   </span>
                   <p className="text-xs text-foreground/60 font-mono">

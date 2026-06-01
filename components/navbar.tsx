@@ -65,7 +65,7 @@ export function NavBar() {
                   className={cn(
                     "relative font-mono font-bold text-sm tracking-widest uppercase transition-colors duration-200 px-2 py-1",
                     isActive
-                      ? "text-accent bg-foreground"
+                      ? "bg-accent text-black"
                       : "text-foreground hover:bg-foreground hover:text-background",
                   )}
                 >

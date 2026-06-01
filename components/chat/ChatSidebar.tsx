@@ -98,7 +98,7 @@ export function ChatSidebar({
                     onChange={(e) => setEditTitle(e.target.value)}
                     onBlur={() => saveEdit(chat.id)}
                     onKeyDown={(e) => e.key === "Enter" && saveEdit(chat.id)}
-                    className={`w-full border-b-2 border-accent outline-none font-sans font-black uppercase tracking-tighter text-sm pb-1 ${currentChatId === chat.id ? "bg-foreground text-background" : "bg-transparent text-foreground"}`}
+                    className={`w-full border-b-2 outline-none font-sans font-black uppercase tracking-tighter text-sm pb-1 ${currentChatId === chat.id ? "bg-foreground text-background border-background" : "bg-transparent text-foreground border-foreground"}`}
                     autoFocus
                   />
                 ) : (

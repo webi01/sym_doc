@@ -161,7 +161,7 @@ export function CommandPalette() {
             <span>↵ to select</span>
             <span>esc to close</span>
           </div>
-          <span className="font-bold text-accent tracking-widest uppercase">SYMDOC OS</span>
+          <span className="font-bold text-foreground/60 tracking-widest uppercase">SYMDOC OS</span>
         </div>
       </div>
     </div>

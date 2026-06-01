@@ -112,7 +112,7 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
             onClick={handleLike}
             className={`rounded-none border-2 font-sans font-black uppercase tracking-widest h-12 px-6 brutal-shadow-hover transition-all ${
               liked
-                ? "border-accent text-accent bg-accent/10 hover:bg-accent/20"
+                ? "border-accent bg-accent text-black hover:bg-accent/90"
                 : "border-foreground bg-background hover:bg-foreground hover:text-background"
             }`}
           >

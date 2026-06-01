@@ -118,7 +118,7 @@ export function PromptCard({ prompt, showActions, onEdit, onDelete, onDuplicate,
                 {prompt.category}
               </Badge>
               {showActions && (
-                <Badge variant="outline" className={`text-[10px] font-mono font-bold uppercase tracking-wider rounded-none px-2 py-0.5 border-2 ${prompt.isPublic ? "border-accent text-accent bg-accent/10" : "border-foreground/40 text-foreground/50 bg-background"}`}>
+                <Badge variant="outline" className={`text-[10px] font-mono font-bold uppercase tracking-wider rounded-none px-2 py-0.5 border-2 ${prompt.isPublic ? "border-accent bg-accent text-black" : "border-foreground/40 text-foreground/50 bg-background"}`}>
                   {prompt.isPublic ? <><Globe className="w-2.5 h-2.5 inline mr-1" />Public</> : <><Lock className="w-2.5 h-2.5 inline mr-1" />Draft</>}
                 </Badge>
               )}

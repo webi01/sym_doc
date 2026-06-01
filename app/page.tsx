@@ -107,7 +107,7 @@ export default function Home() {
           </div>
           
           <div className="p-8 md:p-12 hover:bg-accent/10 transition-colors group">
-            <div className="h-16 w-16 border-2 border-foreground bg-background flex items-center justify-center mb-8 group-hover:bg-accent group-hover:brutal-shadow transition-all">
+            <div className="h-16 w-16 border-2 border-foreground bg-background flex items-center justify-center mb-8 group-hover:bg-accent transition-all">
               <Zap className="w-8 h-8 text-foreground group-hover:text-black" />
             </div>
             <h3 className="font-sans font-bold text-2xl uppercase tracking-tight mb-4 border-b-2 border-foreground pb-2 inline-block">
@@ -119,7 +119,7 @@ export default function Home() {
           </div>
 
           <div className="p-8 md:p-12 hover:bg-accent/10 transition-colors group">
-            <div className="h-16 w-16 border-2 border-foreground bg-background flex items-center justify-center mb-8 group-hover:bg-accent group-hover:brutal-shadow transition-all">
+            <div className="h-16 w-16 border-2 border-foreground bg-background flex items-center justify-center mb-8 group-hover:bg-accent transition-all">
               <RefreshCw className="w-8 h-8 text-foreground group-hover:text-black" />
             </div>
             <h3 className="font-sans font-bold text-2xl uppercase tracking-tight mb-4 border-b-2 border-foreground pb-2 inline-block">
@@ -133,7 +133,7 @@ export default function Home() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 divide-y-2 md:divide-y-0 md:divide-x-2 divide-foreground w-full">
            <div className="p-8 md:p-12 hover:bg-accent/10 transition-colors group">
-            <div className="h-16 w-16 border-2 border-foreground bg-background flex items-center justify-center mb-8 group-hover:bg-accent group-hover:brutal-shadow transition-all">
+            <div className="h-16 w-16 border-2 border-foreground bg-background flex items-center justify-center mb-8 group-hover:bg-accent transition-all">
               <Copy className="w-8 h-8 text-foreground group-hover:text-black" />
             </div>
             <h3 className="font-sans font-bold text-2xl uppercase tracking-tight mb-4 border-b-2 border-foreground pb-2 inline-block">
@@ -241,7 +241,7 @@ export default function Home() {
       <footer className="bg-foreground text-background py-12 border-t-2 border-foreground">
         <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
           <div className="flex flex-col gap-2">
-            <div className="font-sans font-black text-2xl tracking-tighter text-accent">
+            <div className="font-sans font-black text-2xl tracking-tighter text-background">
               SYMDOC //
             </div>
             <p className="text-sm font-mono opacity-60">

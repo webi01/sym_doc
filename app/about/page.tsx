@@ -61,8 +61,8 @@ export default function About() {
               className="bg-background border-4 border-foreground p-0 rounded-none hover:bg-accent group transition-all cursor-pointer flex flex-col brutal-shadow-hover"
             >
               <div className="p-8 flex-1 flex flex-col">
-                <div className="w-16 h-16 border-4 border-foreground flex items-center justify-center bg-background mb-8 group-hover:rotate-12 transition-transform">
-                  <feature.icon className="w-8 h-8 text-foreground" />
+                <div className="w-16 h-16 border-4 border-foreground flex items-center justify-center bg-background mb-8 group-hover:rotate-12 group-hover:border-black transition-all">
+                  <feature.icon className="w-8 h-8 text-foreground group-hover:text-black" />
                 </div>
                 <h3 className="font-black font-sans text-foreground text-2xl uppercase tracking-tighter mb-4 group-hover:text-black">
                   {feature.name}
