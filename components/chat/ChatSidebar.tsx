@@ -14,6 +14,8 @@ interface ChatSidebarProps {
   onRenameChat: (id: string, title: string) => void;
   isLoading: boolean;
   isGuest?: boolean;
+  isMobileOpen?: boolean;
+  onMobileClose?: () => void;
 }
 
 export function ChatSidebar({
@@ -25,6 +27,8 @@ export function ChatSidebar({
   onRenameChat,
   isLoading,
   isGuest,
+  isMobileOpen,
+  onMobileClose,
 }: ChatSidebarProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
@@ -55,16 +59,24 @@ export function ChatSidebar({
     setEditingId(null);
   };
 
-  return (
-    <aside className="w-[300px] border-r-4 border-foreground bg-background hidden md:flex flex-col z-10">
-      <div className="p-4 border-b-4 border-foreground bg-dots">
+  const sidebarContent = (
+    <>
+      <div className="p-4 border-b-4 border-foreground bg-dots flex items-center gap-2">
         <Button
           onClick={onNewChat}
-          className="w-full bg-accent text-black hover:bg-white font-sans font-black text-sm uppercase tracking-widest rounded-none border-2 border-foreground brutal-shadow-hover transition-all h-12"
+          className="flex-1 bg-accent text-black hover:bg-white font-sans font-black text-sm uppercase tracking-widest rounded-none border-2 border-foreground brutal-shadow-hover transition-all h-11"
         >
           <Plus className="w-5 h-5 mr-2" />
           Initialize Session
         </Button>
+        {onMobileClose && (
+          <button
+            onClick={onMobileClose}
+            className="md:hidden p-2 border-2 border-foreground hover:bg-foreground hover:text-background transition-colors h-11 w-11 flex items-center justify-center shrink-0"
+          >
+            <span className="text-lg leading-none">&times;</span>
+          </button>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto p-4 space-y-2">
@@ -102,7 +114,7 @@ export function ChatSidebar({
                     autoFocus
                   />
                 ) : (
-                  <div 
+                  <div
                     onClick={() => onSelectChat(chat.id)}
                     className="flex items-center justify-between"
                   >
@@ -110,7 +122,7 @@ export function ChatSidebar({
                       <MessageSquare className={`w-4 h-4 shrink-0 ${currentChatId === chat.id ? "text-background/70" : "text-foreground/50"}`} />
                       <span className="text-sm font-sans font-black uppercase tracking-tighter truncate">{chat.title}</span>
                     </div>
-                    
+
                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       <button
                         onClick={(e) => {
@@ -126,7 +138,7 @@ export function ChatSidebar({
                 )}
 
                 {menuOpenId === chat.id && !editingId && (
-                  <div className="absolute right-0 top-10 z-[100] bg-background border-4 border-foreground rounded-none py-0 min-w-[140px] flex flex-col divide-y-2 divide-foreground brutal-shadow">
+                  <div className="absolute right-0 top-10 z-100 bg-background border-4 border-foreground rounded-none py-0 min-w-35 flex flex-col divide-y-2 divide-foreground brutal-shadow">
                     <button
                       onClick={() => startEditing(chat)}
                       className="w-full px-4 py-3 text-left text-xs font-mono font-bold uppercase tracking-wide hover:bg-accent hover:text-black flex items-center gap-3 transition-colors text-foreground"
@@ -157,6 +169,28 @@ export function ChatSidebar({
           </div>
         )}
       </div>
-    </aside>
+    </>
+  );
+
+  return (
+    <>
+      {/* Desktop sidebar */}
+      <aside className="w-75 border-r-4 border-foreground bg-background hidden md:flex flex-col z-10 shrink-0">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile drawer overlay */}
+      {isMobileOpen && (
+        <div className="fixed inset-x-0 top-14 bottom-14 z-50 md:hidden">
+          <div
+            className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+            onClick={onMobileClose}
+          />
+          <aside className="absolute left-0 top-0 bottom-0 w-4/5 max-w-xs border-r-4 border-foreground bg-background flex flex-col brutal-shadow">
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+    </>
   );
 }

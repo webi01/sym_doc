@@ -150,60 +150,60 @@ export default function MyPromptsPage() {
   ];
 
   return (
-    <div className="flex-1 min-h-[calc(100vh-64px)] bg-dots">
-      <div className="max-w-7xl mx-auto p-6 pt-24 pb-12">
-        <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-12 border-b-4 border-foreground pb-6">
+    <div className="flex-1 min-h-[calc(100vh-56px)] bg-dots">
+      <div className="max-w-7xl mx-auto p-4 sm:p-6 pt-8 sm:pt-12 pb-12">
+        <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between mb-8 border-b-4 border-foreground pb-6">
           <div>
-            <h1 className="text-5xl md:text-7xl font-sans font-black uppercase tracking-tighter leading-none mb-4">
+            <h1 className="text-4xl sm:text-5xl md:text-7xl font-sans font-black uppercase tracking-tighter leading-none mb-3">
               My Prompts
             </h1>
-            <p className="text-xl font-mono font-bold opacity-80 uppercase tracking-widest text-accent">
+            <p className="text-base sm:text-xl font-mono font-bold opacity-80 uppercase tracking-widest text-accent">
               Personal instruction registry
             </p>
           </div>
-          <Link href="/chat">
-            <Button className="rounded-none border-2 border-foreground bg-accent text-black hover:bg-white brutal-shadow-hover transition-all font-sans font-bold uppercase tracking-wider text-lg h-14 px-8 mt-6 md:mt-0">
-              <Plus className="w-5 h-5 mr-2" />
+          <Link href="/chat" className="mt-4 sm:mt-0">
+            <Button className="rounded-none border-2 border-foreground bg-accent text-black hover:bg-white brutal-shadow-hover transition-all font-sans font-bold uppercase tracking-wider text-base sm:text-lg h-12 sm:h-14 px-6 sm:px-8">
+              <Plus className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
               NEW PROTOCOL
             </Button>
           </Link>
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <div className="grid grid-cols-3 gap-3 sm:gap-6 mb-8">
           {[
             { label: "Total Prompts", value: stats.total, accent: false },
             { label: "Total Likes", value: stats.totalLikes, accent: true },
             { label: "Total Copies", value: stats.totalCopies, accent: false },
           ].map(({ label, value, accent }) => (
-            <div key={label} className="bg-background border-4 border-foreground p-6 brutal-shadow">
-              <p className="text-xs font-mono font-bold uppercase tracking-widest text-muted-foreground mb-2">{label}</p>
-              <p className={`text-5xl font-sans font-black ${accent ? "text-accent" : ""}`}>
-                {loading ? <span className="inline-block h-12 w-16 bg-foreground/10 animate-pulse align-middle" /> : value}
+            <div key={label} className="bg-background border-4 border-foreground p-3 sm:p-6 brutal-shadow">
+              <p className="text-[9px] sm:text-xs font-mono font-bold uppercase tracking-widest text-muted-foreground mb-1 sm:mb-2 leading-tight">{label}</p>
+              <p className={`text-3xl sm:text-5xl font-sans font-black ${accent ? "text-accent" : ""}`}>
+                {loading ? <span className="inline-block h-8 sm:h-12 w-12 sm:w-16 bg-foreground/10 animate-pulse align-middle" /> : value}
               </p>
             </div>
           ))}
         </div>
 
         {/* Sticky filter bar */}
-        <div className="sticky top-16 bg-background/95 backdrop-blur z-40 py-6 border-b-4 border-foreground mb-8">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="relative flex-1">
+        <div className="sticky top-14 bg-background/95 backdrop-blur z-40 py-4 border-b-4 border-foreground mb-8">
+          <div className="flex flex-col gap-3">
+            <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="SEARCH YOUR PROMPTS..."
-                className="pl-12 font-sans font-bold uppercase tracking-wider text-base h-14 rounded-none border-2 border-foreground bg-background focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all"
+                className="pl-12 font-sans font-bold uppercase tracking-wider text-sm sm:text-base h-11 sm:h-14 rounded-none border-2 border-foreground bg-background focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all"
               />
             </div>
-            <div className="flex gap-4">
+            <div className="flex gap-2">
               {filterButtons.map(({ label, value }) => (
                 <Button
                   key={value}
                   onClick={() => setFilter(value)}
                   variant="outline"
-                  className={`font-sans font-bold text-sm uppercase tracking-widest h-14 px-8 rounded-none border-2 border-foreground brutal-shadow-hover transition-all ${
+                  className={`flex-1 font-sans font-bold text-xs sm:text-sm uppercase tracking-widest h-10 sm:h-12 px-2 sm:px-6 rounded-none border-2 border-foreground brutal-shadow-hover transition-all ${
                     filter === value ? "bg-accent text-black hover:bg-accent/90" : "bg-background hover:bg-foreground hover:text-background"
                   }`}
                 >

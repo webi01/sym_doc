@@ -33,7 +33,7 @@ function ChatContent() {
   // ChatLayout, so it receives stable isGuest and initialPrompt on first render.
   if (isLoading || isGuest === null) {
     return (
-      <div className="flex items-center justify-center h-[calc(100dvh-64px)]">
+      <div className="flex items-center justify-center h-[calc(100dvh-56px)]">
         <p className="text-muted-foreground font-mono">Loading...</p>
       </div>
     );
@@ -52,7 +52,7 @@ export default function ChatPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex items-center justify-center h-[calc(100dvh-64px)]">
+        <div className="flex items-center justify-center h-[calc(100dvh-56px)]">
           <p className="text-muted-foreground font-mono">Loading...</p>
         </div>
       }

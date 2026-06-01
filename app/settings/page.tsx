@@ -77,7 +77,7 @@ export default function SettingsPage() {
 
   if (authPending || loading) {
     return (
-      <div className="flex items-center justify-center min-h-[calc(100vh-64px)] bg-dots">
+      <div className="flex items-center justify-center min-h-[calc(100vh-56px)] bg-dots">
         <Loader2 className="w-8 h-8 animate-spin text-accent" />
       </div>
     );
@@ -90,28 +90,28 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="flex-1 min-h-[calc(100vh-64px)] bg-dots">
-      <div className="max-w-5xl mx-auto p-6 pt-24 pb-12">
+    <div className="flex-1 min-h-[calc(100vh-56px)] bg-dots">
+      <div className="max-w-5xl mx-auto p-4 sm:p-6 pt-8 sm:pt-12 pb-12">
 
         {/* Page header */}
-        <div className="mb-12 border-b-4 border-foreground pb-6">
-          <h1 className="text-5xl md:text-7xl font-sans font-black uppercase tracking-tighter leading-none mb-4">
+        <div className="mb-8 border-b-4 border-foreground pb-6">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-sans font-black uppercase tracking-tighter leading-none mb-3">
             Settings
           </h1>
-          <p className="text-xl font-mono font-bold opacity-80 uppercase tracking-widest text-accent">
+          <p className="text-base sm:text-xl font-mono font-bold opacity-80 uppercase tracking-widest text-accent">
             Configure your operator profile
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-3 gap-6 sm:gap-8">
           {/* Main form */}
           <div className="md:col-span-2 space-y-6">
 
             {/* BYOK card */}
             <div className="bg-background border-4 border-foreground brutal-shadow">
-              <div className="p-4 border-b-4 border-foreground bg-foreground text-background flex items-center gap-3">
-                <Key className="w-5 h-5 text-accent" />
-                <h2 className="font-black font-sans uppercase tracking-tighter text-lg">API Provider Keys (BYOK)</h2>
+              <div className="p-4 border-b-4 border-foreground bg-foreground text-background flex items-start gap-3">
+                <Key className="w-5 h-5 text-accent shrink-0 mt-0.5" />
+                <h2 className="font-black font-sans uppercase tracking-tighter text-base sm:text-lg leading-tight">API Provider Keys (BYOK)</h2>
               </div>
               <div className="p-6">
                 <p className="text-xs font-mono font-bold uppercase tracking-widest text-foreground/60 mb-8 leading-relaxed border-l-4 border-accent pl-4">

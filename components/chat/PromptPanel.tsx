@@ -509,7 +509,7 @@ export function PromptPanel({
 
   if (isMobileOpen) {
     return (
-      <div className="fixed inset-0 z-40 md:hidden">
+      <div className="fixed inset-x-0 top-14 bottom-14 z-40 md:hidden">
         <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onMobileClose} />
         <div className="absolute right-0 top-0 bottom-0 w-full max-w-sm brutal-shadow">
           {panelContent}

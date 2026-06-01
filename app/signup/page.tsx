@@ -65,8 +65,8 @@ function SignUpForm() {
   const signInHref = redirectTo !== "/chat" ? `/signin?redirect=${encodeURIComponent(redirectTo)}` : "/signin";
 
   return (
-    <main className="min-h-screen bg-dots pt-24 pb-12 flex items-center justify-center font-sans">
-      <div className="w-full max-w-md px-6 z-10">
+    <main className="min-h-screen bg-dots pt-8 sm:pt-16 pb-16 sm:pb-12 flex items-center justify-center font-sans">
+      <div className="w-full max-w-md px-4 sm:px-6 z-10">
         <Card className="bg-background border-4 border-foreground p-0 rounded-none brutal-shadow">
           <div className="p-8 border-b-4 border-foreground bg-accent text-black">
             <h1 className="text-4xl font-black uppercase tracking-tighter mb-2 leading-none">

@@ -33,67 +33,67 @@ export default async function PromptDetailPage({ params }: PromptDetailPageProps
   const categoryLabel = CATEGORIES.find((c) => c.value === prompt.category)?.label || prompt.category;
 
   return (
-    <div className="flex-1 min-h-[calc(100vh-64px)] bg-dots">
-      <div className="max-w-4xl mx-auto p-6 pt-24 pb-12">
-        <div className="mb-8 border-b-4 border-foreground pb-8">
-          <div className="flex items-center gap-3 mb-4">
+    <div className="flex-1 min-h-[calc(100vh-56px)] bg-dots">
+      <div className="max-w-4xl mx-auto p-4 sm:p-6 pt-8 sm:pt-12 pb-12">
+        <div className="mb-6 sm:mb-8 border-b-4 border-foreground pb-6 sm:pb-8">
+          <div className="flex flex-wrap items-center gap-2 mb-3 sm:mb-4">
             {prompt.isOfficial && (
-              <Badge variant="outline" className="font-mono font-bold uppercase tracking-widest text-[10px] border-2 border-foreground text-background bg-foreground rounded-none px-3 py-1">
+              <Badge variant="outline" className="font-mono font-bold uppercase tracking-widest text-[10px] border-2 border-foreground text-background bg-foreground rounded-none px-2 sm:px-3 py-1">
                 OFFICIAL PROTOCOL
               </Badge>
             )}
-            <Badge variant="outline" className="font-mono font-bold uppercase tracking-widest text-[10px] border-2 border-foreground text-foreground bg-background rounded-none px-3 py-1">
+            <Badge variant="outline" className="font-mono font-bold uppercase tracking-widest text-[10px] border-2 border-foreground text-foreground bg-background rounded-none px-2 sm:px-3 py-1">
               {categoryLabel}
             </Badge>
           </div>
 
-          <h1 className="text-4xl md:text-6xl font-sans font-black uppercase tracking-tighter mb-4 leading-none text-foreground">
+          <h1 className="text-3xl sm:text-4xl md:text-6xl font-sans font-black uppercase tracking-tighter mb-4 leading-none text-foreground wrap-break-word">
             {prompt.title}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs font-mono font-bold uppercase tracking-widest text-foreground/70">
-            <span className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-accent inline-block border border-foreground" />
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-[10px] sm:text-xs font-mono font-bold uppercase tracking-widest text-foreground/70">
+            <span className="flex items-center gap-1.5">
+              <span className="w-2 h-2 bg-accent inline-block border border-foreground shrink-0" />
               AUTHOR: {prompt.authorName}
             </span>
-            <span>{`//`}</span>
+            <span className="hidden sm:inline">{`//`}</span>
             <span>{new Date(prompt.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: '2-digit', day: '2-digit' }).replace(/\//g, '-')}</span>
-            <span>{`//`}</span>
-            <span className="flex items-center gap-2">
-              <Heart className="w-4 h-4" />
+            <span className="hidden sm:inline">{`//`}</span>
+            <span className="flex items-center gap-1.5">
+              <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               {prompt.likes} LIKES
             </span>
-            <span>{`//`}</span>
-            <span className="flex items-center gap-2">
-              <Copy className="w-4 h-4" />
+            <span className="hidden sm:inline">{`//`}</span>
+            <span className="flex items-center gap-1.5">
+              <Copy className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               {prompt.copyCount} DEPLOYMENTS
             </span>
           </div>
         </div>
 
-        <div className="mb-12">
+        <div className="mb-8 sm:mb-12">
           {prompt.description && (
-            <div className="bg-foreground text-background p-6 mb-8 brutal-shadow">
-              <p className="font-sans font-bold text-lg uppercase tracking-wider mb-2 text-background">
+            <div className="bg-foreground text-background p-4 sm:p-6 mb-6 sm:mb-8 brutal-shadow">
+              <p className="font-sans font-bold text-base sm:text-lg uppercase tracking-wider mb-2 text-background">
                 Protocol Overview
               </p>
-              <p className="font-mono text-base leading-relaxed opacity-90">
+              <p className="font-mono text-sm sm:text-base leading-relaxed opacity-90">
                 {prompt.description}
               </p>
             </div>
           )}
 
-          <div className="bg-background border-4 border-foreground p-0 mb-8 brutal-shadow relative">
-            <div className="border-b-4 border-foreground bg-accent text-black p-4 flex justify-between items-center">
-              <span className="font-sans font-black text-lg uppercase tracking-widest">
+          <div className="bg-background border-4 border-foreground p-0 mb-6 sm:mb-8 brutal-shadow relative">
+            <div className="border-b-4 border-foreground bg-accent text-black p-3 sm:p-4 flex justify-between items-center">
+              <span className="font-sans font-black text-sm sm:text-lg uppercase tracking-widest truncate">
                 SYSTEM_MESSAGE.TXT
               </span>
-              <div className="flex gap-2">
-                <div className="w-4 h-4 border-2 border-black bg-white" />
-                <div className="w-4 h-4 border-2 border-black bg-black" />
+              <div className="flex gap-2 shrink-0 ml-2">
+                <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-black bg-white" />
+                <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-black bg-black" />
               </div>
             </div>
-            <pre className="p-6 overflow-x-auto text-sm font-mono text-foreground leading-relaxed whitespace-pre-wrap">
+            <pre className="p-4 sm:p-6 overflow-x-auto text-xs sm:text-sm font-mono text-foreground leading-relaxed whitespace-pre-wrap">
               {prompt.content}
             </pre>
           </div>
@@ -102,7 +102,7 @@ export default async function PromptDetailPage({ params }: PromptDetailPageProps
           <PromptExportTabs content={prompt.content} />
         </div>
 
-        <div className="border-t-4 border-foreground pt-8">
+        <div className="border-t-4 border-foreground pt-6 sm:pt-8">
           <PromptDetailActions prompt={prompt} currentUserId={currentUserId} />
         </div>
       </div>

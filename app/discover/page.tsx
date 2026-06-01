@@ -85,65 +85,67 @@ function DiscoverContent() {
   }, [loadPrompts]);
 
   return (
-    <div className="flex-1 min-h-[calc(100vh-64px)] bg-dots">
-      <div className="max-w-7xl mx-auto p-6 pt-24 pb-12">
-        <div className="mb-12 border-b-4 border-foreground pb-6">
-          <h1 className="text-5xl md:text-7xl font-sans font-black uppercase tracking-tighter leading-none mb-4">
+    <div className="flex-1 min-h-[calc(100vh-56px)] bg-dots">
+      <div className="max-w-7xl mx-auto p-4 sm:p-6 pt-8 sm:pt-12 pb-12">
+        <div className="mb-8 border-b-4 border-foreground pb-6">
+          <h1 className="text-4xl sm:text-5xl md:text-7xl font-sans font-black uppercase tracking-tighter leading-none mb-3">
             Global<br />Registry
           </h1>
-          <p className="text-xl font-mono font-bold opacity-80 uppercase tracking-widest text-accent">
+          <p className="text-base sm:text-xl font-mono font-bold opacity-80 uppercase tracking-widest text-accent">
             Discover optimized instructions
           </p>
         </div>
 
         {/* Sticky filter bar */}
-        <div className="sticky top-16 bg-background/95 backdrop-blur z-40 py-6 border-b-4 border-foreground mb-8">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="relative flex-1">
+        <div className="sticky top-14 bg-background/95 backdrop-blur z-40 py-4 border-b-4 border-foreground mb-8">
+          <div className="flex flex-col gap-3">
+            {/* Search — full width always */}
+            <div className="relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="SEARCH REGISTRY..."
-                className="pl-12 font-sans font-bold uppercase tracking-wider text-base h-14 rounded-none border-2 border-foreground bg-background focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all"
+                className="pl-12 font-sans font-bold uppercase tracking-wider text-base h-12 rounded-none border-2 border-foreground bg-background focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all"
               />
             </div>
 
-            <div className="flex gap-4">
+            {/* Filters row — wraps on mobile */}
+            <div className="flex flex-wrap gap-2 md:gap-3">
               {(["official", "community"] as const).map((t) => (
                 <Button
                   key={t}
                   onClick={() => setTab(t)}
                   variant="outline"
-                  className={`font-sans font-bold text-sm uppercase tracking-widest h-14 px-8 rounded-none border-2 border-foreground brutal-shadow-hover transition-all ${
+                  className={`font-sans font-bold text-xs md:text-sm uppercase tracking-widest h-10 md:h-12 px-4 md:px-6 rounded-none border-2 border-foreground brutal-shadow-hover transition-all flex-1 sm:flex-none ${
                     tab === t ? "bg-accent text-black hover:bg-accent/90" : "bg-background hover:bg-foreground hover:text-background"
                   }`}
                 >
                   {t === "official" ? "Official" : "Community"}
                 </Button>
               ))}
+
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value as PromptCategory | "")}
+                className="h-10 md:h-12 px-3 border-2 border-foreground bg-background font-sans font-bold text-xs md:text-sm uppercase tracking-widest rounded-none focus:outline-none focus:border-accent brutal-shadow-sm appearance-none cursor-pointer flex-1 sm:flex-none min-w-0"
+              >
+                <option value="">ALL CATEGORIES</option>
+                {CATEGORIES.map((cat) => (
+                  <option key={cat.value} value={cat.value}>{cat.label}</option>
+                ))}
+              </select>
+
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as "popular" | "newest" | "copies")}
+                className="h-10 md:h-12 px-3 border-2 border-foreground bg-background font-sans font-bold text-xs md:text-sm uppercase tracking-widest rounded-none focus:outline-none focus:border-accent brutal-shadow-sm appearance-none cursor-pointer flex-1 sm:flex-none min-w-0"
+              >
+                <option value="popular">MOST LIKED</option>
+                <option value="copies">MOST COPIED</option>
+                <option value="newest">NEWEST</option>
+              </select>
             </div>
-
-            <select
-              value={category}
-              onChange={(e) => setCategory(e.target.value as PromptCategory | "")}
-              className="h-14 px-4 border-2 border-foreground bg-background font-sans font-bold text-sm uppercase tracking-widest rounded-none focus:outline-none focus:border-accent brutal-shadow-sm appearance-none cursor-pointer"
-            >
-              <option value="">ALL CATEGORIES</option>
-              {CATEGORIES.map((cat) => (
-                <option key={cat.value} value={cat.value}>{cat.label}</option>
-              ))}
-            </select>
-
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as "popular" | "newest" | "copies")}
-              className="h-14 px-4 border-2 border-foreground bg-background font-sans font-bold text-sm uppercase tracking-widest rounded-none focus:outline-none focus:border-accent brutal-shadow-sm appearance-none cursor-pointer"
-            >
-              <option value="popular">MOST LIKED</option>
-              <option value="copies">MOST COPIED</option>
-              <option value="newest">NEWEST</option>
-            </select>
           </div>
         </div>
 
@@ -185,7 +187,7 @@ export default function DiscoverPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex-1 min-h-[calc(100vh-64px)] bg-dots flex items-center justify-center">
+        <div className="flex-1 min-h-[calc(100vh-56px)] bg-dots flex items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-accent" />
         </div>
       }

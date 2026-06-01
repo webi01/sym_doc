@@ -21,6 +21,7 @@ export function ChatLayout({ initialMessages, initialPrompt, isGuest }: ChatLayo
   const [systemPrompt, setSystemPrompt] = useState(initialPrompt?.content || "");
   const [isLoading, setIsLoading] = useState(!isGuest);
   const [isMobilePromptOpen, setIsMobilePromptOpen] = useState(false);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   useEffect(() => {
     if (isGuest) {
@@ -164,24 +165,27 @@ export function ChatLayout({ initialMessages, initialPrompt, isGuest }: ChatLayo
   };
 
   return (
-    <div className="flex h-[calc(100dvh-64px)] w-full bg-background">
+    <div className="flex h-[calc(100dvh-56px)] w-full bg-background overflow-hidden">
       <ChatSidebar
         chats={chats}
         currentChatId={currentChat?.id || null}
-        onSelectChat={selectChat}
-        onNewChat={() => createNewChat()}
+        onSelectChat={(id) => { selectChat(id); setIsMobileSidebarOpen(false); }}
+        onNewChat={() => { createNewChat(); setIsMobileSidebarOpen(false); }}
         onDeleteChat={deleteChat}
         onRenameChat={renameChat}
         isLoading={isLoading}
         isGuest={isGuest}
+        isMobileOpen={isMobileSidebarOpen}
+        onMobileClose={() => setIsMobileSidebarOpen(false)}
       />
-      
+
       <ChatPanel
         chat={currentChat}
         messages={messages}
         onSendMessage={addMessage}
         systemPrompt={systemPrompt}
         onTogglePrompt={() => setIsMobilePromptOpen(!isMobilePromptOpen)}
+        onToggleSidebar={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
         isGuest={isGuest}
         onNewChat={isGuest ? undefined : () => createNewChat()}
       />

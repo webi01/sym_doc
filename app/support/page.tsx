@@ -8,7 +8,7 @@ import { AboutSupportSection } from "@/components/about/AboutSupportSection";
 
 export default function SupportPage() {
   return (
-    <div className="flex-1 overflow-auto bg-background py-24 max-w-4xl mx-auto px-6">
+    <div className="flex-1 overflow-auto bg-background py-8 sm:py-16 max-w-4xl mx-auto px-4 sm:px-6">
       <main className="space-y-12">
         {/* Header */}
         <div>

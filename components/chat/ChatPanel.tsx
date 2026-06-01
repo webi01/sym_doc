@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { Chat } from "@/types/chat";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, Copy, Check, Sparkles, FileText, User, RotateCcw, ChevronDown } from "lucide-react";
+import { Send, Bot, Copy, Check, Sparkles, FileText, User, RotateCcw, ChevronDown, Menu } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -21,6 +21,7 @@ interface ChatPanelProps {
   onSendMessage: (message: { role: "user" | "assistant"; content: string; id: string; createdAt: number }) => void;
   systemPrompt: string;
   onTogglePrompt: () => void;
+  onToggleSidebar?: () => void;
   isGuest?: boolean;
   onNewChat?: () => void;
 }
@@ -120,7 +121,7 @@ function StreamingCursor() {
   );
 }
 
-export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onTogglePrompt, isGuest, onNewChat }: ChatPanelProps) {
+export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onTogglePrompt, onToggleSidebar, isGuest, onNewChat }: ChatPanelProps) {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -266,18 +267,18 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
 
   if (!chat && !isGuest) {
     return (
-      <div className="flex-1 flex items-center justify-center bg-background bg-dots">
-        <div className="text-center max-w-md p-12 border-4 border-foreground bg-background brutal-shadow">
-          <Sparkles className="w-16 h-16 mx-auto mb-6 text-accent" />
-          <h2 className="text-3xl font-black font-sans uppercase tracking-tighter mb-4 text-foreground">
+      <div className="flex-1 flex items-center justify-center bg-background bg-dots p-4">
+        <div className="text-center w-full max-w-sm sm:max-w-md p-6 sm:p-12 border-4 border-foreground bg-background brutal-shadow">
+          <Sparkles className="w-10 h-10 sm:w-16 sm:h-16 mx-auto mb-4 sm:mb-6 text-accent" />
+          <h2 className="text-2xl sm:text-3xl font-black font-sans uppercase tracking-tighter mb-3 sm:mb-4 text-foreground">
             Chat Studio
           </h2>
-          <p className="text-base text-foreground/80 font-mono font-bold uppercase tracking-widest mb-8">
+          <p className="text-sm sm:text-base text-foreground/80 font-mono font-bold uppercase tracking-widest mb-6 sm:mb-8">
             Select a session or initialize a new sequence
           </p>
           <Button
             onClick={() => onNewChat?.()}
-            className="bg-accent text-black font-sans font-black text-lg h-14 px-8 uppercase tracking-widest rounded-none border-2 border-foreground brutal-shadow-hover hover:bg-white transition-all w-full"
+            className="bg-accent text-black font-sans font-black text-base sm:text-lg h-12 sm:h-14 px-6 sm:px-8 uppercase tracking-widest rounded-none border-2 border-foreground brutal-shadow-hover hover:bg-white transition-all w-full"
           >
             INITIALIZE SEQUENCE
           </Button>
@@ -303,17 +304,28 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
       )}
 
       {/* Mobile header */}
-      <div className="md:hidden p-4 border-b-4 border-foreground flex justify-between items-center bg-background">
-        <span className="text-lg font-sans font-black uppercase tracking-tighter truncate text-foreground">
+      <div className="md:hidden px-3 py-2 border-b-4 border-foreground flex items-center gap-2 bg-background">
+        {!isGuest && (
+          <Button
+            onClick={onToggleSidebar}
+            size="sm"
+            variant="outline"
+            className="font-sans font-bold uppercase tracking-widest text-xs h-9 w-9 p-0 border-2 border-foreground rounded-none bg-background hover:bg-foreground hover:text-background brutal-shadow-hover shrink-0"
+            aria-label="Open sessions"
+          >
+            <Menu className="w-4 h-4" />
+          </Button>
+        )}
+        <span className="text-sm font-sans font-black uppercase tracking-tighter truncate text-foreground flex-1 min-w-0">
           {chat?.title ?? "New Chat"}
         </span>
         <Button
           onClick={onTogglePrompt}
           size="sm"
           variant="outline"
-          className="font-sans font-bold uppercase tracking-widest text-xs h-10 border-2 border-foreground rounded-none bg-background hover:bg-foreground hover:text-background brutal-shadow-hover"
+          className="font-sans font-bold uppercase tracking-widest text-xs h-9 border-2 border-foreground rounded-none bg-background hover:bg-foreground hover:text-background brutal-shadow-hover shrink-0"
         >
-          <FileText className="w-4 h-4 mr-2" />
+          <FileText className="w-4 h-4 mr-1.5" />
           Prompt
         </Button>
       </div>
@@ -325,14 +337,14 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
         className="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-6 bg-dots"
       >
         {messages.length === 0 ? (
-          <div className="h-full flex flex-col items-center justify-center text-foreground">
-            <div className="w-20 h-20 border-4 border-foreground bg-accent flex items-center justify-center mb-6 brutal-shadow">
-              <Sparkles className="h-10 w-10 text-black" />
+          <div className="min-h-full flex flex-col items-center justify-center text-foreground py-8 px-2">
+            <div className="w-14 h-14 sm:w-20 sm:h-20 border-4 border-foreground bg-accent flex items-center justify-center mb-4 sm:mb-6 brutal-shadow shrink-0">
+              <Sparkles className="h-7 w-7 sm:h-10 sm:w-10 text-black" />
             </div>
-            <p className="text-2xl font-sans font-black uppercase tracking-tighter mb-2 text-center">
+            <p className="text-xl sm:text-2xl font-sans font-black uppercase tracking-tighter mb-2 text-center">
               Ready to assist
             </p>
-            <p className="text-xs font-mono font-bold uppercase tracking-widest mb-10 opacity-50 text-center">
+            <p className="text-xs font-mono font-bold uppercase tracking-widest mb-6 sm:mb-10 opacity-50 text-center">
               {systemPrompt ? "System prompt active — start the conversation" : "Try one of these starters:"}
             </p>
             <div className="space-y-3 w-full max-w-lg">
@@ -340,7 +352,7 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
                 <button
                   key={i}
                   onClick={() => selectStarter(prompt)}
-                  className="block w-full p-4 text-left text-sm font-mono font-bold text-foreground bg-background hover:bg-accent hover:text-black border-2 border-foreground brutal-shadow-hover transition-all group"
+                  className="block w-full p-3 sm:p-4 text-left text-sm font-mono font-bold text-foreground bg-background hover:bg-accent hover:text-black border-2 border-foreground brutal-shadow-hover transition-all group"
                 >
                   <span className="text-accent group-hover:text-black mr-2 font-black">{i + 1}.</span>
                   {prompt}

@@ -63,7 +63,7 @@ export default function RootLayout({
                 },
               }}
             />
-            <main className="pt-14 sm:pt-16 pb-14 sm:pb-0 min-h-screen flex flex-col w-full">
+            <main className="pt-14 pb-14 sm:pb-0 min-h-screen flex flex-col w-full">
               {children}
             </main>
           </SidebarProvider>
