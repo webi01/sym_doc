@@ -260,66 +260,68 @@ export function PromptPanel({
   };
 
   const panelContent = (
-    <div className="flex flex-col h-full bg-background border-l-2 border-foreground relative">
-      <div className="p-4 border-b-4 border-foreground bg-accent flex items-center justify-between">
-        <div>
-          <h2 className="font-black font-sans uppercase tracking-tighter text-black text-lg">System Protocol</h2>
-          {loadedPrompt && (
-            <p className="text-[10px] text-black/70 font-mono font-bold uppercase tracking-widest">
-              LOADED: {loadedPrompt.title}
-            </p>
-          )}
-        </div>
-        <div className="flex gap-2">
-          <Button
-            onClick={handleAIRefine}
-            size="sm"
-            variant="outline"
-            className="font-mono font-bold text-[10px] uppercase tracking-wider rounded-none border-2 border-foreground bg-background text-foreground hover:bg-foreground hover:text-background brutal-shadow-hover transition-all px-2 h-8"
-            disabled={!localPrompt.trim() || refining}
-          >
-            {refining ? <Loader2 className="w-3 h-3 mr-1 animate-spin" /> : <Sparkles className="w-3 h-3 mr-1" />}
-            REFINE
-          </Button>
-          <Button
-            onClick={openLoadModal}
-            size="sm"
-            variant="outline"
-            className="font-mono font-bold text-[10px] uppercase tracking-wider rounded-none border-2 border-foreground bg-background text-foreground hover:bg-foreground hover:text-background brutal-shadow-hover transition-all px-2 h-8"
-          >
-            <Upload className="w-3 h-3 mr-1" />
-            LOAD
-          </Button>
-          <Button
-            onClick={() => setShowSaveModal(true)}
-            size="sm"
-            variant="outline"
-            className="font-mono font-bold text-[10px] uppercase tracking-wider rounded-none border-2 border-foreground bg-background text-foreground hover:bg-foreground hover:text-background brutal-shadow-hover transition-all px-2 h-8"
-            disabled={!localPrompt.trim()}
-          >
-            <Save className="w-3 h-3 mr-1" />
-            SAVE
-          </Button>
-        </div>
+    <div className="flex flex-col h-full bg-background border-l-2 border-foreground relative overflow-hidden">
+      {/* Header — title + loaded prompt name only */}
+      <div className="px-4 pt-4 pb-3 border-b-2 border-foreground bg-accent shrink-0">
+        <h2 className="font-black font-sans uppercase tracking-tighter text-black text-lg leading-none">System Protocol</h2>
+        {loadedPrompt && (
+          <p className="text-[10px] text-black/70 font-mono font-bold uppercase tracking-widest mt-1 truncate">
+            LOADED: {loadedPrompt.title}
+          </p>
+        )}
       </div>
 
-      <div className="flex-1 p-4 bg-dots flex flex-col gap-4">
+      {/* Action buttons row */}
+      <div className="flex gap-2 px-4 py-3 border-b-4 border-foreground bg-accent shrink-0">
+        <Button
+          onClick={handleAIRefine}
+          size="sm"
+          variant="outline"
+          disabled={!localPrompt.trim() || refining}
+          className="flex-1 font-mono font-bold text-[10px] uppercase tracking-wider rounded-none border-2 border-foreground bg-background text-foreground hover:bg-foreground hover:text-background brutal-shadow-hover transition-all h-9"
+        >
+          {refining ? <Loader2 className="w-3 h-3 mr-1.5 animate-spin" /> : <Sparkles className="w-3 h-3 mr-1.5" />}
+          REFINE
+        </Button>
+        <Button
+          onClick={openLoadModal}
+          size="sm"
+          variant="outline"
+          className="flex-1 font-mono font-bold text-[10px] uppercase tracking-wider rounded-none border-2 border-foreground bg-background text-foreground hover:bg-foreground hover:text-background brutal-shadow-hover transition-all h-9"
+        >
+          <Upload className="w-3 h-3 mr-1.5" />
+          LOAD
+        </Button>
+        <Button
+          onClick={() => setShowSaveModal(true)}
+          size="sm"
+          variant="outline"
+          disabled={!localPrompt.trim()}
+          className="flex-1 font-mono font-bold text-[10px] uppercase tracking-wider rounded-none border-2 border-foreground bg-background text-foreground hover:bg-foreground hover:text-background brutal-shadow-hover transition-all h-9"
+        >
+          <Save className="w-3 h-3 mr-1.5" />
+          SAVE
+        </Button>
+      </div>
+
+      {/* Scrollable body — textarea + variables + diff */}
+      <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-4 p-4 bg-dots">
         <Textarea
           value={localPrompt}
           onChange={(e) => setLocalPrompt(e.target.value)}
           placeholder="INPUT SYSTEM PARAMETERS..."
-          className="flex-1 min-h-[200px] resize-none font-mono font-bold text-sm bg-background border-4 border-foreground brutal-shadow p-4 focus-visible:ring-0 focus-visible:border-accent"
+          className="flex-1 min-h-48 resize-none font-mono font-bold text-sm bg-background border-4 border-foreground brutal-shadow p-4 focus-visible:ring-0 focus-visible:border-accent"
         />
 
         {variables.length > 0 && (
-          <div className="border-4 border-foreground bg-accent/20 brutal-shadow p-4 space-y-4">
-            <div className="flex items-center justify-between border-b-2 border-foreground pb-2 bg-accent text-black p-2 -mx-4 -mt-4">
-              <span className="text-xs font-black font-sans uppercase tracking-widest flex items-center gap-2">
-                <Sliders className="w-4 h-4" />
-                Template Parameters Detected ({variables.length})
+          <div className="border-4 border-foreground bg-accent/20 brutal-shadow shrink-0">
+            <div className="flex items-center gap-2 bg-accent text-black px-3 py-2 border-b-2 border-foreground">
+              <Sliders className="w-3.5 h-3.5 shrink-0" />
+              <span className="text-[10px] font-black font-sans uppercase tracking-widest">
+                Variables ({variables.length})
               </span>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-48 overflow-y-auto">
+            <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
               {variables.map((v) => (
                 <div key={v} className="space-y-1">
                   <span className="text-[10px] font-black font-mono uppercase tracking-widest text-foreground block">
@@ -328,7 +330,7 @@ export function PromptPanel({
                   <Input
                     value={variableValues[v] || ""}
                     onChange={(e) => setVariableValues((prev) => ({ ...prev, [v]: e.target.value }))}
-                    placeholder={`Enter value for ${v}`}
+                    placeholder={`Enter ${v}`}
                     className="rounded-none border-2 border-foreground bg-background font-mono text-xs h-8 px-2 font-bold focus-visible:ring-0 brutal-shadow-sm"
                   />
                 </div>
@@ -336,41 +338,42 @@ export function PromptPanel({
             </div>
           </div>
         )}
-      </div>
 
-      <div className="p-4 border-t-4 border-foreground bg-background space-y-4">
         {preRefinedPrompt && preRefinedPrompt !== localPrompt && (
-          <div className="flex justify-between items-center bg-accent/20 border-2 border-foreground p-2 brutal-shadow-sm">
-            <span className="text-[9px] font-mono font-black text-foreground uppercase tracking-widest">
-              AI Refinement Applied
-            </span>
-            <Button
-              onClick={() => setShowDiff(!showDiff)}
-              variant="outline"
-              size="sm"
-              className="font-mono text-[9px] uppercase tracking-wider border-2 border-foreground h-6 rounded-none font-bold bg-background brutal-shadow-sm-hover hover:bg-foreground hover:text-background transition-all px-2"
-            >
-              {showDiff ? "Hide Changes" : "View Changes"}
-            </Button>
+          <div className="shrink-0 space-y-2">
+            <div className="flex justify-between items-center bg-accent/20 border-2 border-foreground p-2 brutal-shadow-sm">
+              <span className="text-[9px] font-mono font-black text-foreground uppercase tracking-widest">
+                AI Refinement Applied
+              </span>
+              <Button
+                onClick={() => setShowDiff(!showDiff)}
+                variant="outline"
+                size="sm"
+                className="font-mono text-[9px] uppercase tracking-wider border-2 border-foreground h-6 rounded-none font-bold bg-background hover:bg-foreground hover:text-background transition-all px-2"
+              >
+                {showDiff ? "Hide Changes" : "View Changes"}
+              </Button>
+            </div>
+            {showDiff && renderDiff()}
           </div>
         )}
+      </div>
 
-        {showDiff && renderDiff()}
-
-        <div className="flex items-center justify-between border-2 border-foreground p-2">
+      {/* Footer — stats + copy + clear, always visible */}
+      <div className="shrink-0 border-t-4 border-foreground bg-background p-4 space-y-3">
+        <div className="flex items-center justify-between border-2 border-foreground px-3 py-2">
           <span className={`text-[10px] font-mono font-bold uppercase tracking-widest ${isNearLimit ? "text-destructive" : "text-foreground"}`}>
             CHARS: {charCount.toLocaleString()} / {charLimit.toLocaleString()}
           </span>
-          <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/70">
-            TOKENS: {(charCount / 4).toLocaleString()}
+          <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/60">
+            TOKENS: {Math.round(charCount / 4).toLocaleString()}
           </span>
         </div>
-
         <div className="flex gap-2">
           <Button
             onClick={handleCopy}
-            className="flex-1 bg-foreground text-background font-sans font-black uppercase tracking-widest text-sm rounded-none border-2 border-foreground brutal-shadow-hover hover:bg-accent hover:text-black transition-all h-12"
             disabled={!localPrompt.trim()}
+            className="flex-1 bg-foreground text-background font-sans font-black uppercase tracking-widest text-sm rounded-none border-2 border-foreground brutal-shadow-hover hover:bg-accent hover:text-black transition-all h-12"
           >
             {copied ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
             {copied ? "COPIED" : "COPY PAYLOAD"}
@@ -378,8 +381,8 @@ export function PromptPanel({
           <Button
             onClick={handleClear}
             variant="outline"
-            className="font-sans font-black rounded-none border-2 border-foreground bg-background hover:bg-destructive hover:text-destructive-foreground brutal-shadow-hover transition-all w-12 h-12 p-0"
             disabled={!localPrompt.trim()}
+            className="font-sans font-black rounded-none border-2 border-foreground bg-background hover:bg-destructive hover:text-destructive-foreground brutal-shadow-hover transition-all w-12 h-12 p-0"
           >
             <Trash2 className="w-5 h-5" />
           </Button>
@@ -388,7 +391,7 @@ export function PromptPanel({
 
       {/* SAVE MODAL */}
       {showSaveModal && (
-        <div className="fixed inset-0 bg-background/90 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-background/90 backdrop-blur-sm z-100 flex items-center justify-center p-4">
           <div className="bg-background border-4 border-foreground rounded-none w-full max-w-md brutal-shadow">
             <div className="p-4 border-b-4 border-foreground flex items-center justify-between bg-accent text-black">
               <h3 className="font-black font-sans uppercase tracking-tighter text-xl">Save Protocol</h3>
@@ -455,7 +458,7 @@ export function PromptPanel({
 
       {/* LOAD MODAL */}
       {showLoadModal && (
-        <div className="fixed inset-0 bg-background/90 backdrop-blur-sm z-[100] flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-background/90 backdrop-blur-sm z-100 flex items-center justify-center p-4">
           <div className="bg-background border-4 border-foreground rounded-none w-full max-w-md max-h-[80vh] flex flex-col brutal-shadow">
             <div className="p-4 border-b-4 border-foreground flex items-center justify-between bg-accent text-black">
               <h3 className="font-black font-sans uppercase tracking-tighter text-xl">Load Protocol</h3>
@@ -516,7 +519,7 @@ export function PromptPanel({
   }
 
   return (
-    <aside className="w-[420px] border-l-4 border-foreground hidden md:flex flex-col bg-background z-10">
+    <aside className="w-95 shrink-0 border-l-4 border-foreground hidden md:block bg-background z-10 overflow-hidden">
       {panelContent}
     </aside>
   );

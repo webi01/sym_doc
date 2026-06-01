@@ -31,54 +31,82 @@ const STARTER_PROMPTS = [
   "Refine this prompt to be more concise and effective",
 ];
 
+function CodeBlock({ children, className }: { children: React.ReactNode; className?: string }) {
+  const [copied, setCopied] = useState(false);
+  const language = className?.replace("language-", "") ?? "text";
+
+  const handleCopy = async () => {
+    const text = typeof children === "string" ? children : String(children);
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  return (
+    <div className="my-3 border-2 border-foreground/30 overflow-hidden">
+      <div className="flex items-center justify-between px-3 py-1.5 bg-foreground/10 border-b border-foreground/20">
+        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/50">{language}</span>
+        <button
+          onClick={handleCopy}
+          className="flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/50 hover:text-accent transition-colors"
+        >
+          {copied ? <><Check className="h-3 w-3" /> Copied</> : <><Copy className="h-3 w-3" /> Copy</>}
+        </button>
+      </div>
+      <pre className="overflow-x-auto p-4 bg-black/85 m-0">
+        <code className="text-green-400 font-mono text-xs leading-relaxed whitespace-pre">{children}</code>
+      </pre>
+    </div>
+  );
+}
+
 function MarkdownMessage({ content }: { content: string }) {
   return (
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
       components={{
-        p: ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed">{children}</p>,
+        p: ({ children }) => <p className="mb-3 last:mb-0 leading-relaxed">{children}</p>,
         strong: ({ children }) => <strong className="font-black">{children}</strong>,
         em: ({ children }) => <em className="italic">{children}</em>,
+        // pre wraps code blocks — delegate entirely to CodeBlock
+        pre: ({ children }) => <>{children}</>,
         code: ({ children, className }) => {
-          const isBlock = className?.includes("language-");
+          const isBlock = !!className?.includes("language-");
           if (isBlock) {
-            return (
-              <code className="block bg-black/80 text-green-400 font-mono text-xs p-3 mt-2 mb-2 overflow-x-auto border border-foreground/20 leading-relaxed">
-                {children}
-              </code>
-            );
+            return <CodeBlock className={className}>{children}</CodeBlock>;
           }
           return (
-            <code className="bg-foreground/10 text-accent font-mono text-xs px-1.5 py-0.5 border border-foreground/20 rounded-none">
+            <code className="bg-foreground/10 text-accent font-mono text-xs px-1.5 py-0.5 border border-foreground/20 wrap-break-word">
               {children}
             </code>
           );
         },
-        pre: ({ children }) => <pre className="not-prose my-2">{children}</pre>,
-        ul: ({ children }) => <ul className="list-disc list-inside space-y-1 mb-2 pl-2">{children}</ul>,
-        ol: ({ children }) => <ol className="list-decimal list-inside space-y-1 mb-2 pl-2">{children}</ol>,
+        ul: ({ children }) => <ul className="list-disc pl-5 space-y-1 mb-3">{children}</ul>,
+        ol: ({ children }) => <ol className="list-decimal pl-5 space-y-1 mb-3">{children}</ol>,
         li: ({ children }) => <li className="leading-relaxed">{children}</li>,
         blockquote: ({ children }) => (
-          <blockquote className="border-l-4 border-accent pl-4 italic text-foreground/70 my-2">
+          <blockquote className="border-l-4 border-accent pl-4 italic text-foreground/70 my-3">
             {children}
           </blockquote>
         ),
-        h1: ({ children }) => <h1 className="font-black font-sans text-xl uppercase tracking-tighter mb-2 mt-3">{children}</h1>,
-        h2: ({ children }) => <h2 className="font-black font-sans text-lg uppercase tracking-tighter mb-2 mt-3">{children}</h2>,
-        h3: ({ children }) => <h3 className="font-black font-sans text-base uppercase tracking-tight mb-1 mt-2">{children}</h3>,
+        h1: ({ children }) => <h1 className="font-black font-sans text-xl uppercase tracking-tighter mb-2 mt-4 first:mt-0">{children}</h1>,
+        h2: ({ children }) => <h2 className="font-black font-sans text-lg uppercase tracking-tighter mb-2 mt-4 first:mt-0">{children}</h2>,
+        h3: ({ children }) => <h3 className="font-black font-sans text-base uppercase tracking-tight mb-1 mt-3 first:mt-0">{children}</h3>,
         a: ({ children, href }) => (
-          <a href={href} target="_blank" rel="noopener noreferrer" className="text-accent underline decoration-2 hover:decoration-wavy">
+          <a href={href} target="_blank" rel="noopener noreferrer" className="text-accent underline decoration-2 hover:decoration-wavy wrap-break-word">
             {children}
           </a>
         ),
         table: ({ children }) => (
-          <div className="overflow-x-auto my-2">
-            <table className="border-2 border-foreground text-xs font-mono w-full">{children}</table>
+          <div className="overflow-x-auto my-3 border-2 border-foreground">
+            <table className="text-xs font-mono w-max min-w-full">{children}</table>
           </div>
         ),
-        th: ({ children }) => <th className="border border-foreground px-3 py-2 bg-foreground text-background font-black uppercase tracking-widest text-left">{children}</th>,
+        thead: ({ children }) => <thead>{children}</thead>,
+        tbody: ({ children }) => <tbody>{children}</tbody>,
+        th: ({ children }) => <th className="border border-foreground px-3 py-2 bg-foreground text-background font-black uppercase tracking-widest text-left whitespace-nowrap">{children}</th>,
         td: ({ children }) => <td className="border border-foreground px-3 py-2">{children}</td>,
-        hr: () => <hr className="border-foreground/30 my-3" />,
+        hr: () => <hr className="border-foreground/30 my-4" />,
       }}
     >
       {content}
@@ -294,7 +322,7 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
       <div
         ref={messagesContainerRef}
         onScroll={handleScroll}
-        className="flex-1 overflow-y-auto p-4 md:p-6 bg-dots"
+        className="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-6 bg-dots"
       >
         {messages.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-foreground">
@@ -321,7 +349,7 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
             </div>
           </div>
         ) : (
-          <div className="max-w-3xl mx-auto space-y-6 py-2">
+          <div className="max-w-4xl mx-auto space-y-6 py-2">
             {systemPrompt && messages.length < 3 && (
               <div className="p-4 bg-foreground/5 border-2 border-foreground/20 flex items-start gap-3">
                 <Sparkles className="h-4 w-4 text-foreground/60 mt-0.5 shrink-0" />
@@ -342,7 +370,7 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
               const isUser = msg.role === "user";
 
               return (
-                <div key={msg.id + index} className={`flex gap-3 ${isUser ? "flex-row-reverse" : "flex-row"}`}>
+                <div key={msg.id + index} className={`flex gap-3 ${isUser ? "flex-row-reverse pl-12 md:pl-24" : "flex-row pr-12 md:pr-24"}`}>
                   {/* Avatar */}
                   <div className={`shrink-0 w-9 h-9 border-2 border-foreground flex items-center justify-center mt-1 ${isUser ? "bg-foreground" : "bg-accent"}`}>
                     {isUser
@@ -352,48 +380,50 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
                   </div>
 
                   {/* Bubble */}
-                  <div className={`group relative max-w-[80%] min-w-0 ${isUser ? "items-end" : "items-start"} flex flex-col`}>
+                  <div className={`group relative min-w-0 flex flex-col ${isUser ? "items-end" : "items-start flex-1"}`}>
                     <div
-                      className={`border-2 border-foreground px-4 py-3 brutal-shadow-sm text-sm leading-relaxed ${
+                      className={`border-2 border-foreground px-4 py-3 brutal-shadow-sm text-sm leading-relaxed w-full ${
                         isUser
                           ? "bg-foreground text-background font-mono font-bold"
                           : "bg-background text-foreground"
                       }`}
                     >
                       {isUser ? (
-                        <p className="whitespace-pre-wrap">{msg.content}</p>
+                        <p className="whitespace-pre-wrap wrap-break-word">{msg.content}</p>
                       ) : (
-                        <div className="font-mono prose-sm">
+                        <div className="font-mono prose-sm min-w-0">
                           <MarkdownMessage content={msg.content} />
                           {isStreaming && <StreamingCursor />}
                         </div>
                       )}
                     </div>
 
-                    {/* Footer row */}
-                    <div className={`flex items-center gap-2 mt-1.5 px-1 ${isUser ? "flex-row-reverse" : "flex-row"}`}>
+                    {/* Footer row — always visible */}
+                    <div className={`flex items-center gap-3 mt-2 px-1 ${isUser ? "flex-row-reverse" : "flex-row"}`}>
                       {!isStreaming && (
-                        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/40">
+                        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/35">
                           {formatTime(msg.createdAt)}
                         </span>
                       )}
 
-                      {/* Copy button — assistant only, visible on hover */}
+                      {/* Copy — assistant only */}
                       {!isUser && !isStreaming && (
                         <button
                           onClick={() => copyToClipboard(msg.content, msg.id)}
-                          className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/50 hover:text-accent"
+                          className={`flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest px-2 py-1 border transition-all ${
+                            copiedId === msg.id
+                              ? "border-accent bg-accent text-black"
+                              : "border-foreground/30 bg-foreground/5 text-foreground/60 hover:border-accent hover:text-accent hover:bg-accent/10"
+                          }`}
                           title="Copy response"
                         >
-                          {copiedId === msg.id ? (
-                            <><Check className="h-3 w-3" /> Copied</>
-                          ) : (
-                            <><Copy className="h-3 w-3" /> Copy</>
-                          )}
+                          {copiedId === msg.id
+                            ? <><Check className="h-3 w-3" /> Copied</>
+                            : <><Copy className="h-3 w-3" /> Copy</>}
                         </button>
                       )}
 
-                      {/* Retry for last assistant message */}
+                      {/* Retry — last assistant message only */}
                       {!isUser && !isStreaming && isLastAssistant && !isTyping && (
                         <button
                           onClick={() => {
@@ -403,7 +433,7 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
                               textareaRef.current?.focus();
                             }
                           }}
-                          className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/50 hover:text-accent"
+                          className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest px-2 py-1 border border-foreground/30 bg-foreground/5 text-foreground/60 hover:border-foreground hover:text-foreground hover:bg-foreground/10 transition-all"
                           title="Retry"
                         >
                           <RotateCcw className="h-3 w-3" /> Retry
