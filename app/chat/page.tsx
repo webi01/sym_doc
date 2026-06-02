@@ -8,14 +8,12 @@ import type { Prompt } from "@/types/prompt";
 
 function ChatContent() {
   const searchParams = useSearchParams();
-  const { data: session } = authClient.useSession();
+  const { data: session, isPending: authPending } = authClient.useSession();
   const promptId = searchParams.get("promptId");
   const [initialPrompt, setInitialPrompt] = useState<Prompt | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // session is undefined while loading, null/object once resolved
-  const sessionLoaded = session !== undefined;
-  const isGuest = sessionLoaded ? !session?.user : null;
+  const isGuest = authPending ? null : !session?.user;
 
   useEffect(() => {
     if (!promptId) {
@@ -24,7 +22,9 @@ function ChatContent() {
     }
     fetch(`/api/prompts/${promptId}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((prompt) => { if (prompt) setInitialPrompt(prompt); })
+      .then((prompt) => {
+        if (prompt) setInitialPrompt(prompt);
+      })
       .catch(() => {})
       .finally(() => setIsLoading(false));
   }, [promptId]);

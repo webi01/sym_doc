@@ -1,6 +1,11 @@
 import { ObjectId } from "mongodb";
 import { db } from "@/data/db";
-import { Prompt, PromptCategory, CreatePromptInput, UpdatePromptInput } from "@/types/prompt";
+import {
+  Prompt,
+  PromptCategory,
+  CreatePromptInput,
+  UpdatePromptInput,
+} from "@/types/prompt";
 
 interface PromptDocument extends Omit<Prompt, "id"> {
   _id: ObjectId;
@@ -86,7 +91,9 @@ export async function getPromptById(id: string): Promise<Prompt | null> {
   }
 }
 
-export async function createPrompt(input: CreatePromptInput & { authorId: string; authorName: string }): Promise<Prompt> {
+export async function createPrompt(
+  input: CreatePromptInput & { authorId: string; authorName: string },
+): Promise<Prompt> {
   const collection = db.collection<PromptDocument>("prompts");
 
   const now = Date.now();
@@ -102,27 +109,36 @@ export async function createPrompt(input: CreatePromptInput & { authorId: string
     likes: 0,
     copyCount: 0,
     tags: input.tags || [],
+    resultImageUrl: input.resultImageUrl,
+    resultImageAlt: input.resultImageAlt,
     createdAt: now,
     updatedAt: now,
   };
 
   const result = await collection.insertOne(promptDoc as PromptDocument);
-  
+
   return {
     ...promptDoc,
     id: result.insertedId.toString(),
   };
 }
 
-export async function updatePrompt(id: string, authorId: string, input: UpdatePromptInput): Promise<Prompt | null> {
+export async function updatePrompt(
+  id: string,
+  authorId: string,
+  input: UpdatePromptInput,
+): Promise<Prompt | null> {
   const collection = db.collection<PromptDocument>("prompts");
 
-  const updateData: Partial<Omit<PromptDocument, "_id">> = { ...input, updatedAt: Date.now() };
+  const updateData: Partial<Omit<PromptDocument, "_id">> = {
+    ...input,
+    updatedAt: Date.now(),
+  };
 
   const result = await collection.findOneAndUpdate(
     { _id: new ObjectId(id), authorId },
     { $set: updateData },
-    { returnDocument: "after" }
+    { returnDocument: "after" },
   );
 
   if (!result) return null;
@@ -132,38 +148,52 @@ export async function updatePrompt(id: string, authorId: string, input: UpdatePr
   };
 }
 
-export async function deletePrompt(id: string, authorId: string): Promise<boolean> {
+export async function deletePrompt(
+  id: string,
+  authorId: string,
+): Promise<boolean> {
   const collection = db.collection<PromptDocument>("prompts");
 
-  const result = await collection.deleteOne({ _id: new ObjectId(id), authorId });
+  const result = await collection.deleteOne({
+    _id: new ObjectId(id),
+    authorId,
+  });
   return result.deletedCount > 0;
 }
 
-export async function toggleLike(id: string, userId: string): Promise<{ liked: boolean; likes: number }> {
+export async function toggleLike(
+  id: string,
+  userId: string,
+): Promise<{ liked: boolean; likes: number }> {
   const likesCollection = db.collection("prompt_likes");
 
   const existing = await likesCollection.findOne({ promptId: id, userId });
 
   if (existing) {
     await likesCollection.deleteOne({ promptId: id, userId });
-    await db.collection<PromptDocument>("prompts").updateOne(
-      { _id: new ObjectId(id) },
-      { $inc: { likes: -1 } }
-    );
+    await db
+      .collection<PromptDocument>("prompts")
+      .updateOne({ _id: new ObjectId(id) }, { $inc: { likes: -1 } });
     const prompt = await getPromptById(id);
     return { liked: false, likes: prompt?.likes || 0 };
   } else {
-    await likesCollection.insertOne({ promptId: id, userId, createdAt: new Date() });
-    await db.collection<PromptDocument>("prompts").updateOne(
-      { _id: new ObjectId(id) },
-      { $inc: { likes: 1 } }
-    );
+    await likesCollection.insertOne({
+      promptId: id,
+      userId,
+      createdAt: new Date(),
+    });
+    await db
+      .collection<PromptDocument>("prompts")
+      .updateOne({ _id: new ObjectId(id) }, { $inc: { likes: 1 } });
     const prompt = await getPromptById(id);
     return { liked: true, likes: prompt?.likes || 0 };
   }
 }
 
-export async function isPromptLikedByUser(id: string, userId: string): Promise<boolean> {
+export async function isPromptLikedByUser(
+  id: string,
+  userId: string,
+): Promise<boolean> {
   const likesCollection = db.collection("prompt_likes");
   try {
     const existing = await likesCollection.findOne({ promptId: id, userId });
@@ -174,26 +204,29 @@ export async function isPromptLikedByUser(id: string, userId: string): Promise<b
 }
 
 export async function incrementCopyCount(id: string): Promise<void> {
-  await db.collection<PromptDocument>("prompts").updateOne(
-    { _id: new ObjectId(id) },
-    { $inc: { copyCount: 1 } }
-  );
+  await db
+    .collection<PromptDocument>("prompts")
+    .updateOne({ _id: new ObjectId(id) }, { $inc: { copyCount: 1 } });
 }
 
-export async function getUserPromptStats(userId: string): Promise<{ total: number; totalLikes: number; totalCopies: number }> {
+export async function getUserPromptStats(
+  userId: string,
+): Promise<{ total: number; totalLikes: number; totalCopies: number }> {
   const collection = db.collection<PromptDocument>("prompts");
 
-  const result = await collection.aggregate([
-    { $match: { authorId: userId } },
-    {
-      $group: {
-        _id: null,
-        total: { $sum: 1 },
-        totalLikes: { $sum: "$likes" },
-        totalCopies: { $sum: "$copyCount" },
+  const result = await collection
+    .aggregate([
+      { $match: { authorId: userId } },
+      {
+        $group: {
+          _id: null,
+          total: { $sum: 1 },
+          totalLikes: { $sum: "$likes" },
+          totalCopies: { $sum: "$copyCount" },
+        },
       },
-    },
-  ]).toArray();
+    ])
+    .toArray();
 
   if (result.length === 0) {
     return { total: 0, totalLikes: 0, totalCopies: 0 };

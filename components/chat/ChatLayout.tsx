@@ -8,17 +8,30 @@ import { ChatPanel } from "./ChatPanel";
 import { PromptPanel } from "./PromptPanel";
 
 interface ChatLayoutProps {
-  initialMessages?: { role: "user" | "assistant"; content: string; id: string; createdAt: number }[];
+  initialMessages?: {
+    role: "user" | "assistant";
+    content: string;
+    id: string;
+    createdAt: number;
+  }[];
   initialPrompt?: Prompt | null;
   isGuest?: boolean;
 }
 
-export function ChatLayout({ initialMessages, initialPrompt, isGuest }: ChatLayoutProps) {
+export function ChatLayout({
+  initialMessages,
+  initialPrompt,
+  isGuest,
+}: ChatLayoutProps) {
   const [chats, setChats] = useState<Chat[]>([]);
   const [currentChat, setCurrentChat] = useState<Chat | null>(null);
   const [messages, setMessages] = useState(initialMessages || []);
-  const [loadedPrompt, setLoadedPrompt] = useState<Prompt | null>(initialPrompt || null);
-  const [systemPrompt, setSystemPrompt] = useState(initialPrompt?.content || "");
+  const [loadedPrompt, setLoadedPrompt] = useState<Prompt | null>(
+    initialPrompt || null,
+  );
+  const [systemPrompt, setSystemPrompt] = useState(
+    initialPrompt?.content || "",
+  );
   const [isLoading, setIsLoading] = useState(!isGuest);
   const [isMobilePromptOpen, setIsMobilePromptOpen] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -29,34 +42,42 @@ export function ChatLayout({ initialMessages, initialPrompt, isGuest }: ChatLayo
       return;
     }
     const init = async () => {
-      await loadChats();
+      const loadedChats = await loadChats();
       if (initialPrompt) {
         await createNewChat(initialPrompt);
+      } else if (loadedChats.length > 0) {
+        await selectChat(loadedChats[0].id);
       }
     };
     init();
-  // Run once on mount. isGuest and initialPrompt are stable because the parent
-  // (chat/page.tsx) waits for session + prompt to resolve before mounting this.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // Run once on mount. isGuest and initialPrompt are stable because the parent
+    // (chat/page.tsx) waits for session + prompt to resolve before mounting this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const loadChats = async () => {
+  const loadChats = async (): Promise<Chat[]> => {
     try {
       const response = await fetch("/api/chats");
       if (response.ok) {
-        const data = await response.json();
+        const data: Chat[] = await response.json();
         setChats(data);
+        return data;
       }
     } catch (error) {
       console.error("Failed to load chats:", error);
     } finally {
       setIsLoading(false);
     }
+    return [];
   };
 
   const createNewChat = async (promptToLoad?: Prompt) => {
     try {
-      const body: { title?: string; loadedPromptId?: string; systemPromptSnapshot?: string } = {};
+      const body: {
+        title?: string;
+        loadedPromptId?: string;
+        systemPromptSnapshot?: string;
+      } = {};
 
       if (promptToLoad) {
         body.title = `Refining: ${promptToLoad.title}`;
@@ -99,22 +120,41 @@ export function ChatLayout({ initialMessages, initialPrompt, isGuest }: ChatLayo
   };
 
   const deleteChat = async (chatId: string) => {
+    const previousChats = chats;
+    const previousCurrentChat = currentChat;
+    const previousMessages = messages;
+    const previousSystemPrompt = systemPrompt;
+    const previousLoadedPrompt = loadedPrompt;
+    const remainingChats = previousChats.filter((c) => c.id !== chatId);
+
+    setChats(remainingChats);
+
+    if (currentChat?.id === chatId) {
+      if (remainingChats.length > 0) {
+        await selectChat(remainingChats[0].id);
+      } else {
+        setCurrentChat(null);
+        setMessages([]);
+        setSystemPrompt("");
+        setLoadedPrompt(null);
+      }
+    }
+
     try {
-      const response = await fetch(`/api/chats/${chatId}`, { method: "DELETE" });
-      if (response.ok) {
-        setChats((prev) => prev.filter((c) => c.id !== chatId));
-        if (currentChat?.id === chatId) {
-          const remaining = chats.filter((c) => c.id !== chatId);
-          if (remaining.length > 0) {
-            selectChat(remaining[0].id);
-          } else {
-            setCurrentChat(null);
-            setMessages([]);
-          }
-        }
+      const response = await fetch(`/api/chats/${chatId}`, {
+        method: "DELETE",
+      });
+
+      if (!response.ok) {
+        throw new Error("Delete request failed");
       }
     } catch (error) {
       console.error("Failed to delete chat:", error);
+      setChats(previousChats);
+      setCurrentChat(previousCurrentChat);
+      setMessages(previousMessages);
+      setSystemPrompt(previousSystemPrompt);
+      setLoadedPrompt(previousLoadedPrompt);
     }
   };
 
@@ -127,10 +167,12 @@ export function ChatLayout({ initialMessages, initialPrompt, isGuest }: ChatLayo
       });
       if (response.ok) {
         setChats((prev) =>
-          prev.map((c) => (c.id === chatId ? { ...c, title: newTitle } : c))
+          prev.map((c) => (c.id === chatId ? { ...c, title: newTitle } : c)),
         );
         if (currentChat?.id === chatId) {
-          setCurrentChat((prev) => (prev ? { ...prev, title: newTitle } : null));
+          setCurrentChat((prev) =>
+            prev ? { ...prev, title: newTitle } : null,
+          );
         }
       }
     } catch (error) {
@@ -153,7 +195,12 @@ export function ChatLayout({ initialMessages, initialPrompt, isGuest }: ChatLayo
     }
   };
 
-  const addMessage = (message: { role: "user" | "assistant"; content: string; id: string; createdAt: number }) => {
+  const addMessage = (message: {
+    role: "user" | "assistant";
+    content: string;
+    id: string;
+    createdAt: number;
+  }) => {
     setMessages((prev) => {
       if (message.id === "streaming") {
         const withoutStreaming = prev.filter((m) => m.id !== "streaming");
@@ -169,8 +216,14 @@ export function ChatLayout({ initialMessages, initialPrompt, isGuest }: ChatLayo
       <ChatSidebar
         chats={chats}
         currentChatId={currentChat?.id || null}
-        onSelectChat={(id) => { selectChat(id); setIsMobileSidebarOpen(false); }}
-        onNewChat={() => { createNewChat(); setIsMobileSidebarOpen(false); }}
+        onSelectChat={(id) => {
+          selectChat(id);
+          setIsMobileSidebarOpen(false);
+        }}
+        onNewChat={() => {
+          createNewChat();
+          setIsMobileSidebarOpen(false);
+        }}
         onDeleteChat={deleteChat}
         onRenameChat={renameChat}
         isLoading={isLoading}
@@ -200,7 +253,7 @@ export function ChatLayout({ initialMessages, initialPrompt, isGuest }: ChatLayo
           }
         }}
       />
-      
+
       <PromptPanel
         systemPrompt={systemPrompt}
         onChange={updateSystemPrompt}
@@ -217,9 +270,9 @@ export function ChatLayout({ initialMessages, initialPrompt, isGuest }: ChatLayo
                 await fetch(`/api/chats/${currentChat.id}`, {
                   method: "PATCH",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ 
-                    loadedPromptId: prompt.id, 
-                    systemPromptSnapshot: prompt.content 
+                  body: JSON.stringify({
+                    loadedPromptId: prompt.id,
+                    systemPromptSnapshot: prompt.content,
                   }),
                 });
               }
@@ -230,7 +283,9 @@ export function ChatLayout({ initialMessages, initialPrompt, isGuest }: ChatLayo
         }}
         onCopy={async () => {
           if (loadedPrompt) {
-            await fetch(`/api/prompts/${loadedPrompt.id}/copy`, { method: "POST" });
+            await fetch(`/api/prompts/${loadedPrompt.id}/copy`, {
+              method: "POST",
+            });
           }
         }}
         isMobileOpen={isMobilePromptOpen}

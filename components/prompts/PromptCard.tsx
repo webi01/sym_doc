@@ -5,7 +5,18 @@ import { Prompt } from "@/types/prompt";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Heart, Copy, Check, MoreVertical, Edit, Trash2, MessageSquare, Globe, Lock } from "lucide-react";
+import {
+  Heart,
+  Copy,
+  Check,
+  MoreVertical,
+  Edit,
+  Trash2,
+  MessageSquare,
+  Globe,
+  Lock,
+  Image as ImageIcon,
+} from "lucide-react";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
@@ -19,7 +30,14 @@ interface PromptCardProps {
   onTogglePublic?: (prompt: Prompt) => void;
 }
 
-export function PromptCard({ prompt, showActions, onEdit, onDelete, onDuplicate, onTogglePublic }: PromptCardProps) {
+export function PromptCard({
+  prompt,
+  showActions,
+  onEdit,
+  onDelete,
+  onDuplicate,
+  onTogglePublic,
+}: PromptCardProps) {
   const { data: session } = authClient.useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -41,25 +59,29 @@ export function PromptCard({ prompt, showActions, onEdit, onDelete, onDuplicate,
 
   const handleLike = async () => {
     if (!session?.user) {
-      toast("Sign in to like prompts", { description: "Create a free account to save your favorites." });
+      toast("Sign in to like prompts", {
+        description: "Create a free account to save your favorites.",
+      });
       return;
     }
     const wasLiked = liked;
     setLiked(!wasLiked);
-    setLikes((prev) => wasLiked ? prev - 1 : prev + 1);
+    setLikes((prev) => (wasLiked ? prev - 1 : prev + 1));
     try {
-      const response = await fetch(`/api/prompts/${prompt.id}/like`, { method: "POST" });
+      const response = await fetch(`/api/prompts/${prompt.id}/like`, {
+        method: "POST",
+      });
       if (response.ok) {
         const data = await response.json();
         setLiked(data.liked);
         setLikes(data.likes);
       } else {
         setLiked(wasLiked);
-        setLikes((prev) => wasLiked ? prev + 1 : prev - 1);
+        setLikes((prev) => (wasLiked ? prev + 1 : prev - 1));
       }
     } catch {
       setLiked(wasLiked);
-      setLikes((prev) => wasLiked ? prev + 1 : prev - 1);
+      setLikes((prev) => (wasLiked ? prev + 1 : prev - 1));
     }
   };
 
@@ -79,9 +101,12 @@ export function PromptCard({ prompt, showActions, onEdit, onDelete, onDuplicate,
       {confirmDelete && (
         <div className="absolute inset-0 z-20 bg-destructive/95 border-2 border-destructive flex flex-col items-center justify-center gap-4 p-6">
           <p className="text-white font-sans font-black uppercase tracking-tight text-center text-lg leading-tight">
-            Delete<br />"{prompt.title}"?
+            Delete
+            <br />"{prompt.title}"?
           </p>
-          <p className="text-white/70 font-mono text-xs uppercase tracking-widest text-center">This cannot be undone.</p>
+          <p className="text-white/70 font-mono text-xs uppercase tracking-widest text-center">
+            This cannot be undone.
+          </p>
           <div className="flex gap-3 w-full">
             <Button
               onClick={() => setConfirmDelete(false)}
@@ -91,7 +116,10 @@ export function PromptCard({ prompt, showActions, onEdit, onDelete, onDuplicate,
               Cancel
             </Button>
             <Button
-              onClick={() => { onDelete?.(prompt.id); setConfirmDelete(false); }}
+              onClick={() => {
+                onDelete?.(prompt.id);
+                setConfirmDelete(false);
+              }}
               className="flex-1 rounded-none border-2 border-white bg-white text-destructive hover:bg-white/90 font-sans font-black uppercase tracking-widest h-11"
             >
               Delete
@@ -110,16 +138,35 @@ export function PromptCard({ prompt, showActions, onEdit, onDelete, onDuplicate,
             </Link>
             <div className="flex items-center gap-2 mt-2 flex-wrap">
               {prompt.isOfficial && (
-                <Badge variant="outline" className="text-[10px] font-mono font-bold uppercase tracking-wider border-2 border-foreground text-background bg-foreground rounded-none px-2 py-0.5">
+                <Badge
+                  variant="outline"
+                  className="text-[10px] font-mono font-bold uppercase tracking-wider border-2 border-foreground text-background bg-foreground rounded-none px-2 py-0.5"
+                >
                   OFFICIAL
                 </Badge>
               )}
-              <Badge variant="outline" className="text-[10px] font-mono font-bold uppercase tracking-wider rounded-none px-2 py-0.5 border-2 border-foreground bg-background text-foreground">
+              <Badge
+                variant="outline"
+                className="text-[10px] font-mono font-bold uppercase tracking-wider rounded-none px-2 py-0.5 border-2 border-foreground bg-background text-foreground"
+              >
                 {prompt.category}
               </Badge>
               {showActions && (
-                <Badge variant="outline" className={`text-[10px] font-mono font-bold uppercase tracking-wider rounded-none px-2 py-0.5 border-2 ${prompt.isPublic ? "border-accent bg-accent text-black" : "border-foreground/40 text-foreground/50 bg-background"}`}>
-                  {prompt.isPublic ? <><Globe className="w-2.5 h-2.5 inline mr-1" />Public</> : <><Lock className="w-2.5 h-2.5 inline mr-1" />Draft</>}
+                <Badge
+                  variant="outline"
+                  className={`text-[10px] font-mono font-bold uppercase tracking-wider rounded-none px-2 py-0.5 border-2 ${prompt.isPublic ? "border-accent bg-accent text-black" : "border-foreground/40 text-foreground/50 bg-background"}`}
+                >
+                  {prompt.isPublic ? (
+                    <>
+                      <Globe className="w-2.5 h-2.5 inline mr-1" />
+                      Public
+                    </>
+                  ) : (
+                    <>
+                      <Lock className="w-2.5 h-2.5 inline mr-1" />
+                      Draft
+                    </>
+                  )}
                 </Badge>
               )}
             </div>
@@ -135,7 +182,10 @@ export function PromptCard({ prompt, showActions, onEdit, onDelete, onDuplicate,
               </button>
               {menuOpen && (
                 <>
-                  <div className="fixed inset-0 z-5" onClick={() => setMenuOpen(false)} />
+                  <div
+                    className="fixed inset-0 z-5"
+                    onClick={() => setMenuOpen(false)}
+                  />
                   <div className="absolute right-0 top-10 z-10 bg-background border-2 border-foreground rounded-none brutal-shadow py-0 min-w-40 overflow-hidden flex flex-col divide-y-2 divide-foreground">
                     <Link
                       href={`/chat?promptId=${prompt.id}`}
@@ -147,7 +197,10 @@ export function PromptCard({ prompt, showActions, onEdit, onDelete, onDuplicate,
                     </Link>
                     {onEdit && (
                       <button
-                        onClick={() => { onEdit(prompt); setMenuOpen(false); }}
+                        onClick={() => {
+                          onEdit(prompt);
+                          setMenuOpen(false);
+                        }}
                         className="w-full px-4 py-3 text-left text-xs font-mono font-bold uppercase tracking-wide hover:bg-accent hover:text-black flex items-center gap-3 transition-colors"
                       >
                         <Edit className="w-4 h-4" />
@@ -156,7 +209,11 @@ export function PromptCard({ prompt, showActions, onEdit, onDelete, onDuplicate,
                     )}
                     {onDuplicate && (
                       <button
-                        onClick={() => { onDuplicate(prompt); setMenuOpen(false); toast.success("Prompt duplicated"); }}
+                        onClick={() => {
+                          onDuplicate(prompt);
+                          setMenuOpen(false);
+                          toast.success("Prompt duplicated");
+                        }}
                         className="w-full px-4 py-3 text-left text-xs font-mono font-bold uppercase tracking-wide hover:bg-accent hover:text-black flex items-center gap-3 transition-colors"
                       >
                         <Copy className="w-4 h-4" />
@@ -165,10 +222,28 @@ export function PromptCard({ prompt, showActions, onEdit, onDelete, onDuplicate,
                     )}
                     {onTogglePublic && (
                       <button
-                        onClick={() => { onTogglePublic(prompt); setMenuOpen(false); toast.success(prompt.isPublic ? "Set to draft" : "Published to registry"); }}
+                        onClick={() => {
+                          onTogglePublic(prompt);
+                          setMenuOpen(false);
+                          toast.success(
+                            prompt.isPublic
+                              ? "Set to draft"
+                              : "Published to registry",
+                          );
+                        }}
                         className="w-full px-4 py-3 text-left text-xs font-mono font-bold uppercase tracking-wide hover:bg-accent hover:text-black flex items-center gap-3 transition-colors"
                       >
-                        {prompt.isPublic ? <><Lock className="w-4 h-4" />Make Private</> : <><Globe className="w-4 h-4" />Publish</>}
+                        {prompt.isPublic ? (
+                          <>
+                            <Lock className="w-4 h-4" />
+                            Make Private
+                          </>
+                        ) : (
+                          <>
+                            <Globe className="w-4 h-4" />
+                            Publish
+                          </>
+                        )}
                       </button>
                     )}
                     {onDelete && (
@@ -190,6 +265,24 @@ export function PromptCard({ prompt, showActions, onEdit, onDelete, onDuplicate,
         <p className="text-sm text-foreground/70 font-mono line-clamp-3 mb-4 flex-1 leading-relaxed">
           {prompt.description || "No description provided."}
         </p>
+
+        {prompt.resultImageUrl && (
+          <Link
+            href={`/prompt/${prompt.id}`}
+            className="block border-2 border-foreground bg-foreground/5 overflow-hidden group/image"
+          >
+            <div className="flex items-center gap-2 px-3 py-2 border-b-2 border-foreground bg-background text-[10px] font-mono font-black uppercase tracking-widest text-foreground/60">
+              <ImageIcon className="w-3 h-3 text-accent" />
+              Result snapshot
+            </div>
+            <img
+              src={prompt.resultImageUrl}
+              alt={prompt.resultImageAlt || `${prompt.title} result screenshot`}
+              className="w-full h-32 object-cover transition-transform duration-200 group-hover/image:scale-105"
+              loading="lazy"
+            />
+          </Link>
+        )}
       </div>
 
       <div className="bg-foreground text-background p-4 flex flex-col gap-3">
@@ -198,11 +291,15 @@ export function PromptCard({ prompt, showActions, onEdit, onDelete, onDuplicate,
             <button
               onClick={handleLike}
               className={`flex items-center gap-2 text-sm font-mono font-bold transition-all duration-150 ${
-                liked ? "text-accent scale-110" : "hover:text-accent hover:scale-105"
+                liked
+                  ? "text-accent scale-110"
+                  : "hover:text-accent hover:scale-105"
               }`}
               title={liked ? "Unlike" : "Like"}
             >
-              <Heart className={`w-4 h-4 transition-all ${liked ? "fill-current" : ""}`} />
+              <Heart
+                className={`w-4 h-4 transition-all ${liked ? "fill-current" : ""}`}
+              />
               {likes}
             </button>
             <span className="flex items-center gap-2 text-sm font-mono font-bold opacity-70">
@@ -221,13 +318,30 @@ export function PromptCard({ prompt, showActions, onEdit, onDelete, onDuplicate,
                 : "border-background bg-background text-foreground hover:bg-accent hover:text-black hover:border-accent"
             }`}
           >
-            {copied ? <><Check className="w-3 h-3 mr-1.5" />COPIED</> : "COPY"}
+            {copied ? (
+              <>
+                <Check className="w-3 h-3 mr-1.5" />
+                COPIED
+              </>
+            ) : (
+              "COPY"
+            )}
           </Button>
         </div>
 
         <div className="flex items-center justify-between text-[10px] font-mono opacity-50">
-          <p className="uppercase tracking-widest truncate">{prompt.authorName}</p>
-          <p>{new Date(prompt.createdAt).toLocaleDateString(undefined, { year: "numeric", month: "2-digit", day: "2-digit" }).replace(/\//g, "-")}</p>
+          <p className="uppercase tracking-widest truncate">
+            {prompt.authorName}
+          </p>
+          <p>
+            {new Date(prompt.createdAt)
+              .toLocaleDateString(undefined, {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+              })
+              .replace(/\//g, "-")}
+          </p>
         </div>
       </div>
     </Card>

@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Prompt, PromptCategory } from "@/types/prompt";
+import { Prompt } from "@/types/prompt";
 import { PromptCard } from "@/components/prompts/PromptCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
@@ -42,14 +42,20 @@ export default function MyPromptsPage() {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "drafts" | "published">("all");
-  const [stats, setStats] = useState({ total: 0, totalLikes: 0, totalCopies: 0 });
+  const [stats, setStats] = useState({
+    total: 0,
+    totalLikes: 0,
+    totalCopies: 0,
+  });
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Debounce search input
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => setDebouncedSearch(search), 300);
-    return () => { if (debounceRef.current) clearTimeout(debounceRef.current); };
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
   }, [search]);
 
   const loadPrompts = useCallback(async () => {
@@ -64,13 +70,21 @@ export default function MyPromptsPage() {
       if (response.ok) {
         const data = await response.json();
         let filtered = data.prompts || [];
-        if (filter === "drafts") filtered = filtered.filter((p: Prompt) => !p.isPublic);
-        else if (filter === "published") filtered = filtered.filter((p: Prompt) => p.isPublic);
+        if (filter === "drafts")
+          filtered = filtered.filter((p: Prompt) => !p.isPublic);
+        else if (filter === "published")
+          filtered = filtered.filter((p: Prompt) => p.isPublic);
         setPrompts(filtered);
         setStats({
           total: filtered.length,
-          totalLikes: filtered.reduce((sum: number, p: Prompt) => sum + p.likes, 0),
-          totalCopies: filtered.reduce((sum: number, p: Prompt) => sum + p.copyCount, 0),
+          totalLikes: filtered.reduce(
+            (sum: number, p: Prompt) => sum + p.likes,
+            0,
+          ),
+          totalCopies: filtered.reduce(
+            (sum: number, p: Prompt) => sum + p.copyCount,
+            0,
+          ),
         });
       }
     } catch {
@@ -113,6 +127,8 @@ export default function MyPromptsPage() {
           description: prompt.description,
           category: prompt.category,
           isPublic: false,
+          resultImageUrl: prompt.resultImageUrl,
+          resultImageAlt: prompt.resultImageAlt,
         }),
       });
       if (response.ok) {
@@ -143,7 +159,10 @@ export default function MyPromptsPage() {
     }
   };
 
-  const filterButtons: { label: string; value: "all" | "drafts" | "published" }[] = [
+  const filterButtons: {
+    label: string;
+    value: "all" | "drafts" | "published";
+  }[] = [
     { label: "ALL", value: "all" },
     { label: "DRAFTS", value: "drafts" },
     { label: "PUBLISHED", value: "published" },
@@ -176,10 +195,21 @@ export default function MyPromptsPage() {
             { label: "Total Likes", value: stats.totalLikes, accent: true },
             { label: "Total Copies", value: stats.totalCopies, accent: false },
           ].map(({ label, value, accent }) => (
-            <div key={label} className="bg-background border-4 border-foreground p-3 sm:p-6 brutal-shadow">
-              <p className="text-[9px] sm:text-xs font-mono font-bold uppercase tracking-widest text-muted-foreground mb-1 sm:mb-2 leading-tight">{label}</p>
-              <p className={`text-3xl sm:text-5xl font-sans font-black ${accent ? "text-accent" : ""}`}>
-                {loading ? <span className="inline-block h-8 sm:h-12 w-12 sm:w-16 bg-foreground/10 animate-pulse align-middle" /> : value}
+            <div
+              key={label}
+              className="bg-background border-4 border-foreground p-3 sm:p-6 brutal-shadow"
+            >
+              <p className="text-[9px] sm:text-xs font-mono font-bold uppercase tracking-widest text-muted-foreground mb-1 sm:mb-2 leading-tight">
+                {label}
+              </p>
+              <p
+                className={`text-3xl sm:text-5xl font-sans font-black ${accent ? "text-accent" : ""}`}
+              >
+                {loading ? (
+                  <span className="inline-block h-8 sm:h-12 w-12 sm:w-16 bg-foreground/10 animate-pulse align-middle" />
+                ) : (
+                  value
+                )}
               </p>
             </div>
           ))}
@@ -204,7 +234,9 @@ export default function MyPromptsPage() {
                   onClick={() => setFilter(value)}
                   variant="outline"
                   className={`flex-1 font-sans font-bold text-xs sm:text-sm uppercase tracking-widest h-10 sm:h-12 px-2 sm:px-6 rounded-none border-2 border-foreground brutal-shadow-hover transition-all ${
-                    filter === value ? "bg-accent text-black hover:bg-accent/90" : "bg-background hover:bg-foreground hover:text-background"
+                    filter === value
+                      ? "bg-accent text-black hover:bg-accent/90"
+                      : "bg-background hover:bg-foreground hover:text-background"
                   }`}
                 >
                   {label}
@@ -217,13 +249,17 @@ export default function MyPromptsPage() {
         {/* Content */}
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {Array.from({ length: 6 }).map((_, i) => <PromptCardSkeleton key={i} />)}
+            {Array.from({ length: 6 }).map((_, i) => (
+              <PromptCardSkeleton key={i} />
+            ))}
           </div>
         ) : prompts.length === 0 ? (
           <div className="text-center py-32 border-4 border-dashed border-foreground/20 bg-background">
             <MessageSquare className="h-16 w-16 mx-auto mb-6 text-foreground/20" />
             <p className="font-sans font-black text-2xl uppercase tracking-widest mb-6">
-              {search || filter !== "all" ? "NO MATCHES FOUND" : "EMPTY REGISTRY"}
+              {search || filter !== "all"
+                ? "NO MATCHES FOUND"
+                : "EMPTY REGISTRY"}
             </p>
             {!search && filter === "all" && (
               <Link href="/chat">

@@ -4,7 +4,19 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { Chat } from "@/types/chat";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, Copy, Check, Sparkles, FileText, User, RotateCcw, ChevronDown, Menu, Wand2 } from "lucide-react";
+import {
+  Send,
+  Bot,
+  Copy,
+  Check,
+  Sparkles,
+  FileText,
+  User,
+  RotateCcw,
+  ChevronDown,
+  Menu,
+  Wand2,
+} from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -18,7 +30,12 @@ interface Message {
 interface ChatPanelProps {
   chat: Chat | null;
   messages: Message[];
-  onSendMessage: (message: { role: "user" | "assistant"; content: string; id: string; createdAt: number }) => void;
+  onSendMessage: (message: {
+    role: "user" | "assistant";
+    content: string;
+    id: string;
+    createdAt: number;
+  }) => void;
   systemPrompt: string;
   onTogglePrompt: () => void;
   onToggleSidebar?: () => void;
@@ -37,7 +54,11 @@ function detectSystemPrompt(content: string): string | null {
   const startsWithYouAre = /^you are\b/i.test(stripped);
   // Contains multiple instruction-like lines
   const hasInstructions =
-    (lower.match(/\b(always|never|must|should|do not|don't|your (role|task|job|goal)|you will)\b/g) ?? []).length >= 2;
+    (
+      lower.match(
+        /\b(always|never|must|should|do not|don't|your (role|task|job|goal)|you will)\b/g,
+      ) ?? []
+    ).length >= 2;
   // Looks like a prompt block (has structure)
   const hasStructure = /#{1,3}\s|\*\*[^*]+\*\*|^\d+\.\s|^-\s/m.test(stripped);
 
@@ -67,7 +88,13 @@ const STARTER_PROMPTS_NO_PROMPT = [
   "Create a strict content moderation assistant prompt with clear refusal policies",
 ];
 
-function CodeBlock({ children, className }: { children: React.ReactNode; className?: string }) {
+function CodeBlock({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
   const [copied, setCopied] = useState(false);
   const language = className?.replace("language-", "") ?? "text";
 
@@ -81,16 +108,28 @@ function CodeBlock({ children, className }: { children: React.ReactNode; classNa
   return (
     <div className="my-3 border-2 border-foreground/30 overflow-hidden">
       <div className="flex items-center justify-between px-3 py-1.5 bg-foreground/10 border-b border-foreground/20">
-        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/50">{language}</span>
+        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/50">
+          {language}
+        </span>
         <button
           onClick={handleCopy}
           className="flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/50 hover:text-accent transition-colors"
         >
-          {copied ? <><Check className="h-3 w-3" /> Copied</> : <><Copy className="h-3 w-3" /> Copy</>}
+          {copied ? (
+            <>
+              <Check className="h-3 w-3" /> Copied
+            </>
+          ) : (
+            <>
+              <Copy className="h-3 w-3" /> Copy
+            </>
+          )}
         </button>
       </div>
       <pre className="overflow-x-auto p-4 bg-black/85 m-0">
-        <code className="text-green-400 font-mono text-xs leading-relaxed whitespace-pre">{children}</code>
+        <code className="text-green-400 font-mono text-xs leading-relaxed whitespace-pre">
+          {children}
+        </code>
       </pre>
     </div>
   );
@@ -101,8 +140,12 @@ function MarkdownMessage({ content }: { content: string }) {
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
       components={{
-        p: ({ children }) => <p className="mb-3 last:mb-0 leading-relaxed">{children}</p>,
-        strong: ({ children }) => <strong className="font-black">{children}</strong>,
+        p: ({ children }) => (
+          <p className="mb-3 last:mb-0 leading-relaxed">{children}</p>
+        ),
+        strong: ({ children }) => (
+          <strong className="font-black">{children}</strong>
+        ),
         em: ({ children }) => <em className="italic">{children}</em>,
         // pre wraps code blocks — delegate entirely to CodeBlock
         pre: ({ children }) => <>{children}</>,
@@ -117,31 +160,60 @@ function MarkdownMessage({ content }: { content: string }) {
             </code>
           );
         },
-        ul: ({ children }) => <ul className="list-disc pl-5 space-y-1 mb-3">{children}</ul>,
-        ol: ({ children }) => <ol className="list-decimal pl-5 space-y-1 mb-3">{children}</ol>,
+        ul: ({ children }) => (
+          <ul className="list-disc pl-5 space-y-1 mb-3">{children}</ul>
+        ),
+        ol: ({ children }) => (
+          <ol className="list-decimal pl-5 space-y-1 mb-3">{children}</ol>
+        ),
         li: ({ children }) => <li className="leading-relaxed">{children}</li>,
         blockquote: ({ children }) => (
           <blockquote className="border-l-4 border-accent pl-4 italic text-foreground/70 my-3">
             {children}
           </blockquote>
         ),
-        h1: ({ children }) => <h1 className="font-black font-sans text-xl uppercase tracking-tighter mb-2 mt-4 first:mt-0">{children}</h1>,
-        h2: ({ children }) => <h2 className="font-black font-sans text-lg uppercase tracking-tighter mb-2 mt-4 first:mt-0">{children}</h2>,
-        h3: ({ children }) => <h3 className="font-black font-sans text-base uppercase tracking-tight mb-1 mt-3 first:mt-0">{children}</h3>,
+        h1: ({ children }) => (
+          <h1 className="font-black font-sans text-xl uppercase tracking-tighter mb-2 mt-4 first:mt-0">
+            {children}
+          </h1>
+        ),
+        h2: ({ children }) => (
+          <h2 className="font-black font-sans text-lg uppercase tracking-tighter mb-2 mt-4 first:mt-0">
+            {children}
+          </h2>
+        ),
+        h3: ({ children }) => (
+          <h3 className="font-black font-sans text-base uppercase tracking-tight mb-1 mt-3 first:mt-0">
+            {children}
+          </h3>
+        ),
         a: ({ children, href }) => (
-          <a href={href} target="_blank" rel="noopener noreferrer" className="text-accent underline decoration-2 hover:decoration-wavy wrap-break-word">
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-accent underline decoration-2 hover:decoration-wavy wrap-break-word"
+          >
             {children}
           </a>
         ),
         table: ({ children }) => (
           <div className="overflow-x-auto my-3 border-2 border-foreground">
-            <table className="text-xs font-mono w-max min-w-full">{children}</table>
+            <table className="text-xs font-mono w-max min-w-full">
+              {children}
+            </table>
           </div>
         ),
         thead: ({ children }) => <thead>{children}</thead>,
         tbody: ({ children }) => <tbody>{children}</tbody>,
-        th: ({ children }) => <th className="border border-foreground px-3 py-2 bg-foreground text-background font-black uppercase tracking-widest text-left whitespace-nowrap">{children}</th>,
-        td: ({ children }) => <td className="border border-foreground px-3 py-2">{children}</td>,
+        th: ({ children }) => (
+          <th className="border border-foreground px-3 py-2 bg-foreground text-background font-black uppercase tracking-widest text-left whitespace-nowrap">
+            {children}
+          </th>
+        ),
+        td: ({ children }) => (
+          <td className="border border-foreground px-3 py-2">{children}</td>
+        ),
         hr: () => <hr className="border-foreground/30 my-4" />,
       }}
     >
@@ -156,13 +228,25 @@ function StreamingCursor() {
   );
 }
 
-export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onTogglePrompt, onToggleSidebar, isGuest, onNewChat, onLoadPromptFromChat }: ChatPanelProps) {
+export function ChatPanel({
+  chat,
+  messages,
+  onSendMessage,
+  systemPrompt,
+  onTogglePrompt,
+  onToggleSidebar,
+  isGuest,
+  onNewChat,
+  onLoadPromptFromChat,
+}: ChatPanelProps) {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showScrollBtn, setShowScrollBtn] = useState(false);
   // P5: tracks which message id contains a detected system prompt
-  const [detectedPromptMsgId, setDetectedPromptMsgId] = useState<string | null>(null);
+  const [detectedPromptMsgId, setDetectedPromptMsgId] = useState<string | null>(
+    null,
+  );
   const [loadedFromChatId, setLoadedFromChatId] = useState<string | null>(null);
   // Refine mode is always on — the chat IS the prompt engineering tool
   const [refineModeOn, setRefineModeOn] = useState(true);
@@ -218,17 +302,29 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
     onSendMessage(userMessage);
     setIsTyping(true);
 
-    const conversationHistory = messages.map((m) => ({ role: m.role, content: m.content }));
+    const conversationHistory = messages.map((m) => ({
+      role: m.role,
+      content: m.content,
+    }));
 
-    // Refine mode always uses the guest stream endpoint so we can override the system prompt
-    const url = refineModeOn
+    const url = isGuest
       ? "/api/guest/stream"
-      : isGuest ? "/api/guest/stream" : `/api/chats/${chat!.id}/messages`;
+      : `/api/chats/${chat!.id}/messages`;
 
-    const body = refineModeOn
-      ? { systemPrompt: buildRefineModeSystemPrompt(), messages: conversationHistory, content: userMessage.content }
-      : isGuest
-        ? { systemPrompt, messages: conversationHistory, content: userMessage.content }
+    const body = isGuest
+      ? {
+          systemPrompt: refineModeOn
+            ? buildRefineModeSystemPrompt()
+            : systemPrompt,
+          messages: conversationHistory,
+          content: userMessage.content,
+        }
+      : refineModeOn
+        ? {
+            content: userMessage.content,
+            systemPromptOverride: buildRefineModeSystemPrompt(),
+            responseFormat: "prompt-refine" as const,
+          }
         : { content: userMessage.content };
 
     try {
@@ -262,12 +358,25 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
                   assistantContent += data.content;
                   // In refine mode show only the explanation while streaming
                   const displayContent = refineModeOn
-                    ? (assistantContent.match(/\[EXPLANATION\]([\s\S]*?)(\[\/EXPLANATION\]|$)/)?.[1]?.trim() ?? assistantContent)
+                    ? (assistantContent
+                        .match(
+                          /\[EXPLANATION\]([\s\S]*?)(\[\/EXPLANATION\]|$)/,
+                        )?.[1]
+                        ?.trim() ?? assistantContent)
                     : assistantContent;
-                  onSendMessage({ role: "assistant", content: displayContent, id: "streaming", createdAt: Date.now() });
+                  onSendMessage({
+                    role: "assistant",
+                    content: displayContent,
+                    id: "streaming",
+                    createdAt: Date.now(),
+                  });
                 }
               } catch (e) {
-                if (e instanceof Error && e.message !== "Failed to send message") throw e;
+                if (
+                  e instanceof Error &&
+                  e.message !== "Failed to send message"
+                )
+                  throw e;
               }
             }
           }
@@ -278,20 +387,34 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
 
         if (refineModeOn && onLoadPromptFromChat) {
           // Extract explanation and refined prompt from the structured response
-          const explanation = assistantContent.match(/\[EXPLANATION\]([\s\S]*?)\[\/EXPLANATION\]/)?.[1]?.trim();
-          const refined = assistantContent.match(/\[REFINED_PROMPT\]([\s\S]*?)\[\/REFINED_PROMPT\]/)?.[1]?.trim();
+          const explanation = assistantContent
+            .match(/\[EXPLANATION\]([\s\S]*?)\[\/EXPLANATION\]/)?.[1]
+            ?.trim();
+          const refined = assistantContent
+            .match(/\[REFINED_PROMPT\]([\s\S]*?)\[\/REFINED_PROMPT\]/)?.[1]
+            ?.trim();
 
           const displayContent = explanation
             ? `${explanation}${refined ? "\n\n✓ Panel updated with refined prompt." : ""}`
             : assistantContent;
 
-          onSendMessage({ role: "assistant" as const, content: displayContent, id: finalId, createdAt: Date.now() });
+          onSendMessage({
+            role: "assistant" as const,
+            content: displayContent,
+            id: finalId,
+            createdAt: Date.now(),
+          });
 
           if (refined) {
             onLoadPromptFromChat(refined);
           }
         } else {
-          onSendMessage({ role: "assistant" as const, content: assistantContent, id: finalId, createdAt: Date.now() });
+          onSendMessage({
+            role: "assistant" as const,
+            content: assistantContent,
+            id: finalId,
+            createdAt: Date.now(),
+          });
 
           // P5: detect if the AI output looks like a system prompt
           if (onLoadPromptFromChat && detectSystemPrompt(assistantContent)) {
@@ -325,7 +448,10 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
   };
 
   const formatTime = (timestamp: number) =>
-    new Date(timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    new Date(timestamp).toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
 
   const selectStarter = (prompt: string) => {
     setInput(prompt);
@@ -354,7 +480,10 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
     );
   }
 
-  const lastAssistantIndex = messages.reduce((acc, msg, i) => msg.role === "assistant" ? i : acc, -1);
+  const lastAssistantIndex = messages.reduce(
+    (acc, msg, i) => (msg.role === "assistant" ? i : acc),
+    -1,
+  );
 
   return (
     <div className="flex-1 flex flex-col h-full bg-background min-w-0 border-x-2 border-foreground relative">
@@ -363,7 +492,10 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
         <div className="px-4 py-3 bg-accent border-b-4 border-foreground text-center">
           <p className="text-sm font-sans font-bold uppercase tracking-widest text-black">
             GUEST MODE —{" "}
-            <a href="/signin" className="underline decoration-2 hover:bg-black hover:text-accent px-1 transition-colors">
+            <a
+              href="/signin"
+              className="underline decoration-2 hover:bg-black hover:text-accent px-1 transition-colors"
+            >
               SIGN IN TO SAVE CHATS
             </a>
           </p>
@@ -412,16 +544,23 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
               Ready to assist
             </p>
             <p className="text-xs font-mono font-bold uppercase tracking-widest mb-6 sm:mb-10 opacity-50 text-center">
-              {systemPrompt ? "System prompt loaded — ask me to refine it, or describe changes you want" : "Describe what you need and I'll generate a system prompt for you"}
+              {systemPrompt
+                ? "System prompt loaded — ask me to refine it, or describe changes you want"
+                : "Describe what you need and I'll generate a system prompt for you"}
             </p>
             <div className="space-y-3 w-full max-w-lg">
-              {(systemPrompt ? STARTER_PROMPTS_WITH_PROMPT : STARTER_PROMPTS_NO_PROMPT).map((prompt, i) => (
+              {(systemPrompt
+                ? STARTER_PROMPTS_WITH_PROMPT
+                : STARTER_PROMPTS_NO_PROMPT
+              ).map((prompt, i) => (
                 <button
                   key={i}
                   onClick={() => selectStarter(prompt)}
                   className="block w-full p-3 sm:p-4 text-left text-sm font-mono font-bold text-foreground bg-background hover:bg-accent hover:text-black border-2 border-foreground brutal-shadow-hover transition-all group"
                 >
-                  <span className="text-accent group-hover:text-black mr-2 font-black">{i + 1}.</span>
+                  <span className="text-accent group-hover:text-black mr-2 font-black">
+                    {i + 1}.
+                  </span>
                   {prompt}
                 </button>
               ))}
@@ -437,7 +576,8 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
                     System prompt active
                   </span>
                   <p className="text-xs text-foreground/60 font-mono">
-                    {systemPrompt.slice(0, 120)}{systemPrompt.length > 120 ? "…" : ""}
+                    {systemPrompt.slice(0, 120)}
+                    {systemPrompt.length > 120 ? "…" : ""}
                   </p>
                 </div>
               </div>
@@ -449,17 +589,25 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
               const isUser = msg.role === "user";
 
               return (
-                <div key={msg.id + index} className={`flex gap-3 ${isUser ? "flex-row-reverse pl-12 md:pl-24" : "flex-row pr-12 md:pr-24"}`}>
+                <div
+                  key={msg.id + index}
+                  className={`flex gap-3 ${isUser ? "flex-row-reverse pl-12 md:pl-24" : "flex-row pr-12 md:pr-24"}`}
+                >
                   {/* Avatar */}
-                  <div className={`shrink-0 w-9 h-9 border-2 border-foreground flex items-center justify-center mt-1 ${isUser ? "bg-foreground" : "bg-accent"}`}>
-                    {isUser
-                      ? <User className="h-4 w-4 text-background" />
-                      : <Bot className="h-4 w-4 text-black" />
-                    }
+                  <div
+                    className={`shrink-0 w-9 h-9 border-2 border-foreground flex items-center justify-center mt-1 ${isUser ? "bg-foreground" : "bg-accent"}`}
+                  >
+                    {isUser ? (
+                      <User className="h-4 w-4 text-background" />
+                    ) : (
+                      <Bot className="h-4 w-4 text-black" />
+                    )}
                   </div>
 
                   {/* Bubble */}
-                  <div className={`group relative min-w-0 flex flex-col ${isUser ? "items-end" : "items-start flex-1"}`}>
+                  <div
+                    className={`group relative min-w-0 flex flex-col ${isUser ? "items-end" : "items-start flex-1"}`}
+                  >
                     <div
                       className={`border-2 border-foreground px-4 py-3 brutal-shadow-sm text-sm leading-relaxed w-full ${
                         isUser
@@ -468,7 +616,9 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
                       }`}
                     >
                       {isUser ? (
-                        <p className="whitespace-pre-wrap wrap-break-word">{msg.content}</p>
+                        <p className="whitespace-pre-wrap wrap-break-word">
+                          {msg.content}
+                        </p>
                       ) : (
                         <div className="font-mono prose-sm min-w-0">
                           <MarkdownMessage content={msg.content} />
@@ -477,39 +627,46 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
                       )}
 
                       {/* P5: Load into panel banner */}
-                      {!isUser && !isStreaming && detectedPromptMsgId === msg.id && onLoadPromptFromChat && (
-                        <div className="mt-3 pt-3 border-t-2 border-foreground/20 flex items-center justify-between gap-3">
-                          <div className="flex items-center gap-2">
-                            <Sparkles className="h-3.5 w-3.5 text-accent shrink-0" />
-                            <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/70">
-                              Looks like a system prompt
-                            </span>
+                      {!isUser &&
+                        !isStreaming &&
+                        detectedPromptMsgId === msg.id &&
+                        onLoadPromptFromChat && (
+                          <div className="mt-3 pt-3 border-t-2 border-foreground/20 flex items-center justify-between gap-3">
+                            <div className="flex items-center gap-2">
+                              <Sparkles className="h-3.5 w-3.5 text-accent shrink-0" />
+                              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/70">
+                                Looks like a system prompt
+                              </span>
+                            </div>
+                            {loadedFromChatId === msg.id ? (
+                              <span className="flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-widest text-accent">
+                                <Check className="h-3 w-3" /> Loaded
+                              </span>
+                            ) : (
+                              <button
+                                onClick={() => {
+                                  const detected = detectSystemPrompt(
+                                    msg.content,
+                                  );
+                                  if (detected) {
+                                    onLoadPromptFromChat(detected);
+                                    setLoadedFromChatId(msg.id);
+                                    setDetectedPromptMsgId(null);
+                                  }
+                                }}
+                                className="text-[10px] font-mono font-bold uppercase tracking-widest px-2 py-1 border-2 border-accent bg-accent/10 text-accent hover:bg-accent hover:text-black transition-all"
+                              >
+                                Load into Panel →
+                              </button>
+                            )}
                           </div>
-                          {loadedFromChatId === msg.id ? (
-                            <span className="flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-widest text-accent">
-                              <Check className="h-3 w-3" /> Loaded
-                            </span>
-                          ) : (
-                            <button
-                              onClick={() => {
-                                const detected = detectSystemPrompt(msg.content);
-                                if (detected) {
-                                  onLoadPromptFromChat(detected);
-                                  setLoadedFromChatId(msg.id);
-                                  setDetectedPromptMsgId(null);
-                                }
-                              }}
-                              className="text-[10px] font-mono font-bold uppercase tracking-widest px-2 py-1 border-2 border-accent bg-accent/10 text-accent hover:bg-accent hover:text-black transition-all"
-                            >
-                              Load into Panel →
-                            </button>
-                          )}
-                        </div>
-                      )}
+                        )}
                     </div>
 
                     {/* Footer row — always visible */}
-                    <div className={`flex items-center gap-3 mt-2 px-1 ${isUser ? "flex-row-reverse" : "flex-row"}`}>
+                    <div
+                      className={`flex items-center gap-3 mt-2 px-1 ${isUser ? "flex-row-reverse" : "flex-row"}`}
+                    >
                       {!isStreaming && (
                         <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/35">
                           {formatTime(msg.createdAt)}
@@ -527,28 +684,39 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
                           }`}
                           title="Copy response"
                         >
-                          {copiedId === msg.id
-                            ? <><Check className="h-3 w-3" /> Copied</>
-                            : <><Copy className="h-3 w-3" /> Copy</>}
+                          {copiedId === msg.id ? (
+                            <>
+                              <Check className="h-3 w-3" /> Copied
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3 w-3" /> Copy
+                            </>
+                          )}
                         </button>
                       )}
 
                       {/* Retry — last assistant message only */}
-                      {!isUser && !isStreaming && isLastAssistant && !isTyping && (
-                        <button
-                          onClick={() => {
-                            const lastUserMsg = [...messages].reverse().find(m => m.role === "user");
-                            if (lastUserMsg) {
-                              setInput(lastUserMsg.content);
-                              textareaRef.current?.focus();
-                            }
-                          }}
-                          className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest px-2 py-1 border border-foreground/30 bg-foreground/5 text-foreground/60 hover:border-foreground hover:text-foreground hover:bg-foreground/10 transition-all"
-                          title="Retry"
-                        >
-                          <RotateCcw className="h-3 w-3" /> Retry
-                        </button>
-                      )}
+                      {!isUser &&
+                        !isStreaming &&
+                        isLastAssistant &&
+                        !isTyping && (
+                          <button
+                            onClick={() => {
+                              const lastUserMsg = [...messages]
+                                .reverse()
+                                .find((m) => m.role === "user");
+                              if (lastUserMsg) {
+                                setInput(lastUserMsg.content);
+                                textareaRef.current?.focus();
+                              }
+                            }}
+                            className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest px-2 py-1 border border-foreground/30 bg-foreground/5 text-foreground/60 hover:border-foreground hover:text-foreground hover:bg-foreground/10 transition-all"
+                            title="Retry"
+                          >
+                            <RotateCcw className="h-3 w-3" /> Retry
+                          </button>
+                        )}
                     </div>
                   </div>
                 </div>
@@ -562,9 +730,18 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
                   <Bot className="h-4 w-4 text-black" />
                 </div>
                 <div className="border-2 border-foreground px-4 py-3 bg-background brutal-shadow-sm flex items-center gap-1.5 h-11.5">
-                  <span className="w-2 h-2 bg-accent animate-bounce rounded-none" style={{ animationDelay: "0ms" }} />
-                  <span className="w-2 h-2 bg-foreground animate-bounce rounded-none" style={{ animationDelay: "150ms" }} />
-                  <span className="w-2 h-2 bg-accent animate-bounce rounded-none" style={{ animationDelay: "300ms" }} />
+                  <span
+                    className="w-2 h-2 bg-accent animate-bounce rounded-none"
+                    style={{ animationDelay: "0ms" }}
+                  />
+                  <span
+                    className="w-2 h-2 bg-foreground animate-bounce rounded-none"
+                    style={{ animationDelay: "150ms" }}
+                  />
+                  <span
+                    className="w-2 h-2 bg-accent animate-bounce rounded-none"
+                    style={{ animationDelay: "300ms" }}
+                  />
                 </div>
               </div>
             )}

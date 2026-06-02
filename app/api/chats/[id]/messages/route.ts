@@ -6,7 +6,7 @@ import { db } from "@/data/db";
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const auth = await getAuth(request);
   if (!auth || !auth.user) {
@@ -15,10 +15,17 @@ export async function POST(
 
   const { id } = await params;
   const body = await request.json();
-  const { content } = body;
+  const { content, systemPromptOverride, responseFormat } = body as {
+    content?: string;
+    systemPromptOverride?: string;
+    responseFormat?: "prompt-refine";
+  };
 
   if (!content) {
-    return NextResponse.json({ error: "Message content is required" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Message content is required" },
+      { status: 400 },
+    );
   }
 
   const chat = await getChatById(id, auth.user.id);
@@ -29,12 +36,14 @@ export async function POST(
   // Fetch custom keys
   const settingsCol = db.collection("user_settings");
   const userSettings = await settingsCol.findOne({ userId: auth.user.id });
-  const customKeys = userSettings ? {
-    openaiKey: userSettings.openaiKey,
-    anthropicKey: userSettings.anthropicKey,
-    geminiKey: userSettings.geminiKey,
-    preferredModel: userSettings.preferredModel,
-  } : undefined;
+  const customKeys = userSettings
+    ? {
+        openaiKey: userSettings.openaiKey,
+        anthropicKey: userSettings.anthropicKey,
+        geminiKey: userSettings.geminiKey,
+        preferredModel: userSettings.preferredModel,
+      }
+    : undefined;
 
   const userMessage = await createMessage(id, auth.user.id, "user", content);
 
@@ -43,29 +52,64 @@ export async function POST(
     .filter((m) => m.id !== userMessage.id)
     .map((m) => ({ role: m.role, content: m.content }));
 
+  const aiSystemPrompt =
+    typeof systemPromptOverride === "string"
+      ? systemPromptOverride
+      : chat.systemPromptSnapshot;
+
+  const getPersistedAssistantContent = (rawContent: string) => {
+    if (responseFormat !== "prompt-refine") return rawContent;
+
+    const explanation = rawContent
+      .match(/\[EXPLANATION\]([\s\S]*?)\[\/EXPLANATION\]/)?.[1]
+      ?.trim();
+    const refined = rawContent
+      .match(/\[REFINED_PROMPT\]([\s\S]*?)\[\/REFINED_PROMPT\]/)?.[1]
+      ?.trim();
+
+    if (!explanation) return rawContent;
+    return `${explanation}${refined ? "\n\n✓ Panel updated with refined prompt." : ""}`;
+  };
+
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
       try {
         let assistantContent = "";
-        
+
         for await (const chunk of streamAIResponse(
-          chat.systemPromptSnapshot,
+          aiSystemPrompt,
           conversationHistory,
           content,
-          customKeys
+          customKeys,
         )) {
           assistantContent += chunk;
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ content: chunk })}\n\n`));
+          controller.enqueue(
+            encoder.encode(`data: ${JSON.stringify({ content: chunk })}\n\n`),
+          );
         }
 
-        const assistantMessage = await createMessage(id, auth.user.id, "assistant", assistantContent);
-        
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ done: true, messageId: assistantMessage.id })}\n\n`));
+        const assistantMessage = await createMessage(
+          id,
+          auth.user.id,
+          "assistant",
+          getPersistedAssistantContent(assistantContent),
+        );
+
+        controller.enqueue(
+          encoder.encode(
+            `data: ${JSON.stringify({ done: true, messageId: assistantMessage.id })}\n\n`,
+          ),
+        );
         controller.close();
       } catch (error) {
-        const errorMessage = error instanceof Error ? error.message : "Unknown error";
-        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ error: errorMessage })}\n\n`));
+        const errorMessage =
+          error instanceof Error ? error.message : "Unknown error";
+        controller.enqueue(
+          encoder.encode(
+            `data: ${JSON.stringify({ error: errorMessage })}\n\n`,
+          ),
+        );
         controller.close();
       }
     },

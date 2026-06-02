@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
-import { getPrompts, createPrompt, isPromptLikedByUser } from "@/lib/prompts-db";
+import {
+  getPrompts,
+  createPrompt,
+  isPromptLikedByUser,
+} from "@/lib/prompts-db";
 import { PromptCategory } from "@/types/prompt";
 
 export async function GET(request: NextRequest) {
@@ -8,7 +12,11 @@ export async function GET(request: NextRequest) {
   const tab = searchParams.get("tab") as "official" | "community" | "my" | null;
   const search = searchParams.get("search") || undefined;
   const category = searchParams.get("category") as PromptCategory | null;
-  const sort = searchParams.get("sort") as "popular" | "newest" | "copies" | null;
+  const sort = searchParams.get("sort") as
+    | "popular"
+    | "newest"
+    | "copies"
+    | null;
   const page = parseInt(searchParams.get("page") || "1");
   const limit = parseInt(searchParams.get("limit") || "20");
 
@@ -27,13 +35,13 @@ export async function GET(request: NextRequest) {
       page,
       limit,
     });
-    
+
     // Enrich with liked status
     const enrichedPrompts = await Promise.all(
       result.prompts.map(async (p) => ({
         ...p,
         liked: await isPromptLikedByUser(p.id, currentUserId),
-      }))
+      })),
     );
 
     return NextResponse.json({ prompts: enrichedPrompts, total: result.total });
@@ -54,7 +62,7 @@ export async function GET(request: NextRequest) {
         result.prompts.map(async (p) => ({
           ...p,
           liked: await isPromptLikedByUser(p.id, currentUserId),
-        }))
+        })),
       )
     : result.prompts.map((p) => ({ ...p, liked: false }));
 
@@ -68,10 +76,38 @@ export async function POST(request: NextRequest) {
   }
 
   const body = await request.json();
-  const { title, content, description, category, isPublic, tags } = body;
+  const {
+    title,
+    content,
+    description,
+    category,
+    isPublic,
+    tags,
+    resultImageUrl,
+    resultImageAlt,
+  } = body;
 
   if (!title || !content) {
-    return NextResponse.json({ error: "Title and content are required" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Title and content are required" },
+      { status: 400 },
+    );
+  }
+
+  if (resultImageUrl && typeof resultImageUrl === "string") {
+    if (!resultImageUrl.startsWith("data:image/")) {
+      return NextResponse.json(
+        { error: "Result image must be an image upload" },
+        { status: 400 },
+      );
+    }
+
+    if (resultImageUrl.length > 1_500_000) {
+      return NextResponse.json(
+        { error: "Result image must be smaller than 1MB" },
+        { status: 400 },
+      );
+    }
   }
 
   const prompt = await createPrompt({
@@ -81,6 +117,8 @@ export async function POST(request: NextRequest) {
     category,
     isPublic,
     tags,
+    resultImageUrl,
+    resultImageAlt,
     authorId: auth.user.id,
     authorName: auth.user.name || auth.user.email?.split("@")[0] || "Anonymous",
   });
