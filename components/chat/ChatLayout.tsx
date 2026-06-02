@@ -188,6 +188,17 @@ export function ChatLayout({ initialMessages, initialPrompt, isGuest }: ChatLayo
         onToggleSidebar={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
         isGuest={isGuest}
         onNewChat={isGuest ? undefined : () => createNewChat()}
+        onLoadPromptFromChat={(content) => {
+          setSystemPrompt(content);
+          setLoadedPrompt(null);
+          if (currentChat) {
+            fetch(`/api/chats/${currentChat.id}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ systemPromptSnapshot: content }),
+            }).catch(console.error);
+          }
+        }}
       />
       
       <PromptPanel
@@ -224,6 +235,17 @@ export function ChatLayout({ initialMessages, initialPrompt, isGuest }: ChatLayo
         }}
         isMobileOpen={isMobilePromptOpen}
         onMobileClose={() => setIsMobilePromptOpen(false)}
+        onLoadGeneratedPrompt={(content) => {
+          setSystemPrompt(content);
+          setLoadedPrompt(null);
+          if (currentChat) {
+            fetch(`/api/chats/${currentChat.id}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ systemPromptSnapshot: content }),
+            }).catch(console.error);
+          }
+        }}
       />
     </div>
   );

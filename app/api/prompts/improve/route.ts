@@ -4,7 +4,7 @@ import { streamAIResponse } from "@/lib/ai";
 import { db } from "@/data/db";
 
 export async function POST(request: NextRequest) {
-  let body: { prompt?: string } = {};
+  let body: { prompt?: string; systemPromptOverride?: string } = {};
   try {
     body = await request.json();
   } catch {
@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const metaSystemPrompt = 
+  const metaSystemPrompt = body.systemPromptOverride ??
     "You are an expert prompt engineer. Your task is to analyze the system prompt provided by the user and optimize it " +
     "for clarity, conciseness, structural organization (headings, lists, or XML tags if appropriate), and robustness " +
     "against prompt injection / adversarial jailbreaks. Return ONLY the optimized prompt text directly. " +

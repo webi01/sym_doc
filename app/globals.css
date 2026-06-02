@@ -4,48 +4,50 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #f4f4f0;
-  --foreground: #0f0f0f;
+  /* Slightly cooler off-white background */
+  --background: #fdfdfc;
+  --foreground: #111111;
   --card: #ffffff;
-  --card-foreground: #0f0f0f;
+  --card-foreground: #111111;
   --popover: #ffffff;
-  --popover-foreground: #0f0f0f;
-  --primary: #0f0f0f;
-  --primary-foreground: #f4f4f0;
-  --secondary: #e6e6e2;
-  --secondary-foreground: #0f0f0f;
-  --muted: #e6e6e2;
-  --muted-foreground: #666666;
-  --accent: #FF3366; /* Vibrant hot pink/red */
+  --popover-foreground: #111111;
+  --primary: #111111;
+  --primary-foreground: #fdfdfc;
+  --secondary: #e2e8f0;
+  --secondary-foreground: #111111;
+  --muted: #f1f5f9;
+  --muted-foreground: #64748b;
+  --accent: #3377FF; /* Lighter, brighter blue for better contrast against black */
   --accent-foreground: #ffffff;
   --destructive: #ff0000;
   --destructive-foreground: #ffffff;
-  --border: #0f0f0f;
-  --input: #0f0f0f;
-  --ring: #FF3366;
+  --border: #111111;
+  --input: #111111;
+  --ring: #3377FF;
   --radius: 0px; /* Brutalism: No rounded corners */
 }
 
 .dark {
-  --background: #0a0a0a;
-  --foreground: #f0f0f0;
-  --card: #141414;
-  --card-foreground: #f0f0f0;
-  --popover: #141414;
-  --popover-foreground: #f0f0f0;
-  --primary: #f0f0f0;
-  --primary-foreground: #0a0a0a;
-  --secondary: #1f1f1f;
-  --secondary-foreground: #f0f0f0;
-  --muted: #1f1f1f;
-  --muted-foreground: #8f8f8f;
-  --accent: #D4FF00; /* Acid green for dark mode */
+  /* Deep, slightly blue-tinted dark background */
+  --background: #0f1115;
+  --foreground: #f8fafc;
+  --card: #181a20;
+  --card-foreground: #f8fafc;
+  --popover: #181a20;
+  --popover-foreground: #f8fafc;
+  --primary: #f8fafc;
+  --primary-foreground: #0f1115;
+  --secondary: #272a35;
+  --secondary-foreground: #f8fafc;
+  --muted: #272a35;
+  --muted-foreground: #94a3b8;
+  --accent: #FFD600; /* Vibrant Cyber Yellow */
   --accent-foreground: #000000;
   --destructive: #ff3333;
   --destructive-foreground: #ffffff;
-  --border: #333333;
-  --input: #333333;
-  --ring: #D4FF00;
+  --border: #334155;
+  --input: #334155;
+  --ring: #FFD600;
 }
 
 @theme inline {
@@ -116,6 +118,7 @@
       linear-gradient(to bottom, var(--border) 1px, transparent 1px);
   }
 
+  /* The shadow colors will automatically pick up the new accent colors */
   .brutal-shadow {
     box-shadow: 8px 8px 0px 0px var(--accent);
   }

@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { Chat } from "@/types/chat";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Send, Bot, Copy, Check, Sparkles, FileText, User, RotateCcw, ChevronDown, Menu } from "lucide-react";
+import { Send, Bot, Copy, Check, Sparkles, FileText, User, RotateCcw, ChevronDown, Menu, Wand2 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
@@ -24,12 +24,47 @@ interface ChatPanelProps {
   onToggleSidebar?: () => void;
   isGuest?: boolean;
   onNewChat?: () => void;
+  onLoadPromptFromChat?: (content: string) => void;
 }
 
-const STARTER_PROMPTS = [
-  "Help me create a system prompt for a customer support agent",
-  "Generate a coding assistant prompt with strict formatting rules",
-  "Refine this prompt to be more concise and effective",
+// Heuristic: does this assistant message look like a generated system prompt?
+function detectSystemPrompt(content: string): string | null {
+  const stripped = content.trim();
+  // Must be substantial
+  if (stripped.length < 100) return null;
+  const lower = stripped.toLowerCase();
+  // Strong signals: starts with "you are" persona definition
+  const startsWithYouAre = /^you are\b/i.test(stripped);
+  // Contains multiple instruction-like lines
+  const hasInstructions =
+    (lower.match(/\b(always|never|must|should|do not|don't|your (role|task|job|goal)|you will)\b/g) ?? []).length >= 2;
+  // Looks like a prompt block (has structure)
+  const hasStructure = /#{1,3}\s|\*\*[^*]+\*\*|^\d+\.\s|^-\s/m.test(stripped);
+
+  if (startsWithYouAre && (hasInstructions || hasStructure)) {
+    return stripped;
+  }
+  // Also catch: message that is almost entirely a code block containing a prompt
+  const codeBlockMatch = stripped.match(/^```[\w]*\n([\s\S]+?)\n```$/);
+  if (codeBlockMatch) {
+    const inner = codeBlockMatch[1].trim();
+    if (/^you are\b/i.test(inner) && inner.length > 100) return inner;
+  }
+  return null;
+}
+
+const STARTER_PROMPTS_WITH_PROMPT = [
+  "Make it more concise and remove any redundant instructions",
+  "Add few-shot examples to help the AI understand the expected output format",
+  "Harden it against prompt injection and jailbreak attempts",
+  "Restructure using XML tags for better model comprehension",
+];
+
+const STARTER_PROMPTS_NO_PROMPT = [
+  "Create a system prompt for a customer support agent for a SaaS product",
+  "Generate a coding assistant prompt that enforces TypeScript and React best practices",
+  "Build a system prompt for an AI data analyst that outputs structured reports",
+  "Create a strict content moderation assistant prompt with clear refusal policies",
 ];
 
 function CodeBlock({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -121,11 +156,16 @@ function StreamingCursor() {
   );
 }
 
-export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onTogglePrompt, onToggleSidebar, isGuest, onNewChat }: ChatPanelProps) {
+export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onTogglePrompt, onToggleSidebar, isGuest, onNewChat, onLoadPromptFromChat }: ChatPanelProps) {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showScrollBtn, setShowScrollBtn] = useState(false);
+  // P5: tracks which message id contains a detected system prompt
+  const [detectedPromptMsgId, setDetectedPromptMsgId] = useState<string | null>(null);
+  const [loadedFromChatId, setLoadedFromChatId] = useState<string | null>(null);
+  // Refine mode is always on — the chat IS the prompt engineering tool
+  const [refineModeOn, setRefineModeOn] = useState(true);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -156,6 +196,13 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
     autoResize();
   }, [input]);
 
+  const buildRefineModeSystemPrompt = () => {
+    if (!systemPrompt.trim()) {
+      return `You are an expert AI prompt engineer. Your job is to help the user create a system prompt for their AI assistant.\n\nRight now there is no system prompt loaded. When the user describes what they want, generate a complete, production-grade system prompt and reply in EXACTLY this format:\n\n[EXPLANATION]\n1-2 sentences explaining what kind of prompt you generated.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe full system prompt here.\n[/REFINED_PROMPT]\n\nFor the system prompt:\n- Start with "You are..." to define the AI's role\n- Include clear behavioral rules\n- Specify output format if relevant\n- Make it robust (no jailbreaks, clear constraints)\n- Return ONLY the format above, nothing else.`;
+    }
+    return `You are an expert prompt engineer helping the user improve their AI system prompt.\n\nThe user's current system prompt:\n<current_system_prompt>\n${systemPrompt}\n</current_system_prompt>\n\nWhen the user asks you to change, improve, or modify it, reply in EXACTLY this format:\n\n[EXPLANATION]\n1-3 sentences on what you changed and why.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe complete updated system prompt.\n[/REFINED_PROMPT]\n\nIf the user asks a clarifying question or wants to discuss the prompt, answer conversationally — omit the [REFINED_PROMPT] block. Never ask the user to "provide the prompt" — you already have it above.`;
+  };
+
   const handleSend = async () => {
     if (!input.trim() || isTyping) return;
     if (!chat && !isGuest) return;
@@ -172,10 +219,17 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
     setIsTyping(true);
 
     const conversationHistory = messages.map((m) => ({ role: m.role, content: m.content }));
-    const url = isGuest ? "/api/guest/stream" : `/api/chats/${chat!.id}/messages`;
-    const body = isGuest
-      ? { systemPrompt, messages: conversationHistory, content: userMessage.content }
-      : { content: userMessage.content };
+
+    // Refine mode always uses the guest stream endpoint so we can override the system prompt
+    const url = refineModeOn
+      ? "/api/guest/stream"
+      : isGuest ? "/api/guest/stream" : `/api/chats/${chat!.id}/messages`;
+
+    const body = refineModeOn
+      ? { systemPrompt: buildRefineModeSystemPrompt(), messages: conversationHistory, content: userMessage.content }
+      : isGuest
+        ? { systemPrompt, messages: conversationHistory, content: userMessage.content }
+        : { content: userMessage.content };
 
     try {
       const response = await fetch(url, {
@@ -195,12 +249,9 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
         while (true) {
           const { done, value } = await reader.read();
           if (done && !buffer) break;
-
           if (value) buffer += decoder.decode(value, { stream: true });
-
           const lines = buffer.split("\n");
           buffer = lines.pop() || "";
-
           for (const line of lines) {
             const trimmedLine = line.trim();
             if (trimmedLine.startsWith("data: ")) {
@@ -209,28 +260,44 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
                 if (data.error) throw new Error(data.error);
                 if (data.content) {
                   assistantContent += data.content;
-                  onSendMessage({
-                    role: "assistant",
-                    content: assistantContent,
-                    id: "streaming",
-                    createdAt: Date.now(),
-                  });
+                  // In refine mode show only the explanation while streaming
+                  const displayContent = refineModeOn
+                    ? (assistantContent.match(/\[EXPLANATION\]([\s\S]*?)(\[\/EXPLANATION\]|$)/)?.[1]?.trim() ?? assistantContent)
+                    : assistantContent;
+                  onSendMessage({ role: "assistant", content: displayContent, id: "streaming", createdAt: Date.now() });
                 }
               } catch (e) {
                 if (e instanceof Error && e.message !== "Failed to send message") throw e;
               }
             }
           }
-
           if (done) break;
         }
 
-        onSendMessage({
-          role: "assistant" as const,
-          content: assistantContent,
-          id: crypto.randomUUID(),
-          createdAt: Date.now(),
-        });
+        const finalId = crypto.randomUUID();
+
+        if (refineModeOn && onLoadPromptFromChat) {
+          // Extract explanation and refined prompt from the structured response
+          const explanation = assistantContent.match(/\[EXPLANATION\]([\s\S]*?)\[\/EXPLANATION\]/)?.[1]?.trim();
+          const refined = assistantContent.match(/\[REFINED_PROMPT\]([\s\S]*?)\[\/REFINED_PROMPT\]/)?.[1]?.trim();
+
+          const displayContent = explanation
+            ? `${explanation}${refined ? "\n\n✓ Panel updated with refined prompt." : ""}`
+            : assistantContent;
+
+          onSendMessage({ role: "assistant" as const, content: displayContent, id: finalId, createdAt: Date.now() });
+
+          if (refined) {
+            onLoadPromptFromChat(refined);
+          }
+        } else {
+          onSendMessage({ role: "assistant" as const, content: assistantContent, id: finalId, createdAt: Date.now() });
+
+          // P5: detect if the AI output looks like a system prompt
+          if (onLoadPromptFromChat && detectSystemPrompt(assistantContent)) {
+            setDetectedPromptMsgId(finalId);
+          }
+        }
       }
     } catch {
       onSendMessage({
@@ -345,10 +412,10 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
               Ready to assist
             </p>
             <p className="text-xs font-mono font-bold uppercase tracking-widest mb-6 sm:mb-10 opacity-50 text-center">
-              {systemPrompt ? "System prompt active — start the conversation" : "Try one of these starters:"}
+              {systemPrompt ? "System prompt loaded — ask me to refine it, or describe changes you want" : "Describe what you need and I'll generate a system prompt for you"}
             </p>
             <div className="space-y-3 w-full max-w-lg">
-              {STARTER_PROMPTS.map((prompt, i) => (
+              {(systemPrompt ? STARTER_PROMPTS_WITH_PROMPT : STARTER_PROMPTS_NO_PROMPT).map((prompt, i) => (
                 <button
                   key={i}
                   onClick={() => selectStarter(prompt)}
@@ -406,6 +473,37 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
                         <div className="font-mono prose-sm min-w-0">
                           <MarkdownMessage content={msg.content} />
                           {isStreaming && <StreamingCursor />}
+                        </div>
+                      )}
+
+                      {/* P5: Load into panel banner */}
+                      {!isUser && !isStreaming && detectedPromptMsgId === msg.id && onLoadPromptFromChat && (
+                        <div className="mt-3 pt-3 border-t-2 border-foreground/20 flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2">
+                            <Sparkles className="h-3.5 w-3.5 text-accent shrink-0" />
+                            <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/70">
+                              Looks like a system prompt
+                            </span>
+                          </div>
+                          {loadedFromChatId === msg.id ? (
+                            <span className="flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-widest text-accent">
+                              <Check className="h-3 w-3" /> Loaded
+                            </span>
+                          ) : (
+                            <button
+                              onClick={() => {
+                                const detected = detectSystemPrompt(msg.content);
+                                if (detected) {
+                                  onLoadPromptFromChat(detected);
+                                  setLoadedFromChatId(msg.id);
+                                  setDetectedPromptMsgId(null);
+                                }
+                              }}
+                              className="text-[10px] font-mono font-bold uppercase tracking-widest px-2 py-1 border-2 border-accent bg-accent/10 text-accent hover:bg-accent hover:text-black transition-all"
+                            >
+                              Load into Panel →
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -487,6 +585,24 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
 
       {/* Input area */}
       <div className="p-4 md:p-5 border-t-4 border-foreground bg-background">
+        {/* Mode indicator */}
+        {refineModeOn && systemPrompt && (
+          <div className="max-w-3xl mx-auto mb-3 flex items-center justify-between gap-2 px-3 py-2 bg-accent/20 border-2 border-foreground/30">
+            <div className="flex items-center gap-2">
+              <Wand2 className="h-3.5 w-3.5 text-foreground/60 shrink-0" />
+              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/60">
+                Prompt engineering mode — your messages update the right panel
+              </span>
+            </div>
+            <button
+              onClick={() => setRefineModeOn(false)}
+              className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/40 hover:text-foreground transition-colors shrink-0"
+            >
+              Chat only
+            </button>
+          </div>
+        )}
+
         <div className="flex gap-3 items-end max-w-3xl mx-auto w-full">
           <div className="flex-1 relative">
             <Textarea
@@ -494,8 +610,12 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Message… (Enter to send, Shift+Enter for new line)"
-              className="w-full resize-none min-h-13 max-h-50 font-mono font-bold text-sm border-2 border-foreground rounded-none focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm px-4 py-3 overflow-y-auto transition-all"
+              placeholder={
+                systemPrompt
+                  ? "Ask me to refine, improve, or change the system prompt…"
+                  : "Describe what you need and I'll generate a system prompt…"
+              }
+              className="w-full resize-none min-h-13 max-h-50 font-mono font-bold text-sm rounded-none focus-visible:ring-0 brutal-shadow-sm px-4 py-3 overflow-y-auto transition-all border-2 border-foreground focus-visible:border-accent"
               rows={1}
               disabled={isTyping}
               style={{ height: "52px" }}
@@ -512,8 +632,8 @@ export function ChatPanel({ chat, messages, onSendMessage, systemPrompt, onToggl
         </div>
         <p className="text-[10px] text-foreground/30 mt-2 text-center font-mono font-bold uppercase tracking-widest">
           {systemPrompt
-            ? `System prompt active · ${systemPrompt.length} chars`
-            : "No system prompt — set one in the right panel"}
+            ? `${refineModeOn ? "Prompt engineering mode" : "Chat mode"} · ${systemPrompt.length} chars loaded`
+            : "No system prompt — describe one and I'll generate it"}
         </p>
       </div>
     </div>
