@@ -14,14 +14,14 @@ import { authClient } from "@/lib/auth-client";
 const navItems = [
   { title: "Home", href: "/" },
   { title: "Studio", href: "/chat" },
-  { title: "Discover", href: "/discover" },
-  { title: "My Prompts", href: "/my-prompts" },
+  { title: "Registry", href: "/discover" },
+  { title: "Workspace", href: "/my-prompts" },
   { title: "About", href: "/about" },
 ];
 
 export function NavBar() {
   const pathname = usePathname();
-  const { data: session, isPending, error, refetch } = authClient.useSession();
+  const { data: session, isPending, refetch } = authClient.useSession();
   const { toggleSidebar, isMobile } = useSidebar();
 
   // Refetch session on mount so client always gets session with cookies (SSR may have no session)
@@ -43,7 +43,9 @@ export function NavBar() {
               )}
             >
               <div className="w-6 h-6 bg-accent border-2 border-foreground flex items-center justify-center">
-                <span className="text-black text-xs font-black leading-none">S</span>
+                <span className="text-black text-xs font-black leading-none">
+                  S
+                </span>
               </div>
               SYMDOC
             </div>
@@ -59,7 +61,7 @@ export function NavBar() {
               }
 
               return (
-                  <Link
+                <Link
                   key={item.href}
                   href={item.href}
                   className={cn(
@@ -86,7 +88,9 @@ export function NavBar() {
             ) : session?.user ? (
               <>
                 <ThemeToggle />
-                <ProfileMenu name={session.user.name ?? session.user.email ?? "Account"} />
+                <ProfileMenu
+                  name={session.user.name ?? session.user.email ?? "Account"}
+                />
               </>
             ) : (
               <>
@@ -123,9 +127,14 @@ export function NavBar() {
           <div className="w-9" />
         )}
 
-        <Link href="/" className="font-sans font-black text-lg uppercase tracking-tighter text-foreground flex items-center gap-1.5">
+        <Link
+          href="/"
+          className="font-sans font-black text-lg uppercase tracking-tighter text-foreground flex items-center gap-1.5"
+        >
           <div className="w-5 h-5 bg-accent border-2 border-foreground flex items-center justify-center shrink-0">
-            <span className="text-black text-[10px] font-black leading-none">S</span>
+            <span className="text-black text-[10px] font-black leading-none">
+              S
+            </span>
           </div>
           SYMDOC
         </Link>
@@ -134,14 +143,27 @@ export function NavBar() {
           {isPending ? (
             <div className="h-7 w-7 bg-foreground/10 animate-pulse" />
           ) : session?.user ? (
-            <ProfileMenu name={session.user.name ?? session.user.email ?? "Account"} />
+            <ProfileMenu
+              name={session.user.name ?? session.user.email ?? "Account"}
+            />
           ) : (
             <>
               <Link href="/signin">
-                <Button variant="outline" size="sm" className="rounded-none border-2 border-foreground bg-transparent text-[11px] font-sans font-bold uppercase h-7 px-2">Log in</Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="rounded-none border-2 border-foreground bg-transparent text-[11px] font-sans font-bold uppercase h-7 px-2"
+                >
+                  Log in
+                </Button>
               </Link>
               <Link href="/signup">
-                <Button size="sm" className="rounded-none border-2 border-foreground bg-accent text-black text-[11px] font-sans font-bold uppercase h-7 px-2">Sign up</Button>
+                <Button
+                  size="sm"
+                  className="rounded-none border-2 border-foreground bg-accent text-black text-[11px] font-sans font-bold uppercase h-7 px-2"
+                >
+                  Sign up
+                </Button>
               </Link>
             </>
           )}

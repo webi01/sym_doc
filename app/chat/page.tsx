@@ -11,27 +11,24 @@ function ChatContent() {
   const { data: session, isPending: authPending } = authClient.useSession();
   const promptId = searchParams.get("promptId");
   const [initialPrompt, setInitialPrompt] = useState<Prompt | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [promptLoaded, setPromptLoaded] = useState(!promptId);
 
   const isGuest = authPending ? null : !session?.user;
 
   useEffect(() => {
-    if (!promptId) {
-      setIsLoading(false);
-      return;
-    }
+    if (!promptId) return;
     fetch(`/api/prompts/${promptId}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((prompt) => {
         if (prompt) setInitialPrompt(prompt);
       })
       .catch(() => {})
-      .finally(() => setIsLoading(false));
+      .finally(() => setPromptLoaded(true));
   }, [promptId]);
 
   // Wait for both the prompt fetch AND the session to resolve before mounting
   // ChatLayout, so it receives stable isGuest and initialPrompt on first render.
-  if (isLoading || isGuest === null) {
+  if (!promptLoaded || isGuest === null) {
     return (
       <div className="flex items-center justify-center h-[calc(100dvh-56px)]">
         <p className="text-muted-foreground font-mono">Loading...</p>

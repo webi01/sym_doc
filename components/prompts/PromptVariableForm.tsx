@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Copy, Check, Eye, EyeOff, Sliders } from "lucide-react";
@@ -11,30 +11,19 @@ interface PromptVariableFormProps {
 }
 
 export function PromptVariableForm({ content }: PromptVariableFormProps) {
-  const [variables, setVariables] = useState<string[]>([]);
-  const [values, setValues] = useState<Record<string, string>>({});
-  const [copied, setCopied] = useState(false);
-  const [showPreview, setShowPreview] = useState(false);
-
-  useEffect(() => {
+  const variables = useMemo(() => {
     const regex = /\{\{([^}]+)\}\}/g;
     const matches: string[] = [];
     let match;
     while ((match = regex.exec(content)) !== null) {
       if (!matches.includes(match[1])) matches.push(match[1]);
     }
-    setVariables((prev) => {
-      if (prev.join(",") !== matches.join(",")) {
-        setTimeout(() => {
-          const initial: Record<string, string> = {};
-          matches.forEach((v) => { initial[v] = ""; });
-          setValues(initial);
-        }, 0);
-        return matches;
-      }
-      return prev;
-    });
+    return matches;
   }, [content]);
+
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [copied, setCopied] = useState(false);
+  const [showPreview, setShowPreview] = useState(false);
 
   if (variables.length === 0) return null;
 
@@ -65,9 +54,14 @@ export function PromptVariableForm({ content }: PromptVariableFormProps) {
         </div>
         <button
           onClick={() => setShowPreview(!showPreview)}
-          className="flex items-center gap-1.5 text-[10px] font-mono font-black uppercase tracking-widest border-2 border-black px-2 py-1 hover:bg-black hover:text-accent transition-colors"
+          aria-expanded={showPreview}
+          className="flex items-center gap-1.5 text-[10px] font-mono font-black uppercase tracking-widest border-2 border-black px-2 py-1 hover:bg-black hover:text-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black"
         >
-          {showPreview ? <EyeOff className="w-3 h-3" /> : <Eye className="w-3 h-3" />}
+          {showPreview ? (
+            <EyeOff className="w-3 h-3" />
+          ) : (
+            <Eye className="w-3 h-3" />
+          )}
           {showPreview ? "Hide Preview" : "Show Preview"}
         </button>
       </div>
@@ -77,13 +71,19 @@ export function PromptVariableForm({ content }: PromptVariableFormProps) {
         <div className="grid sm:grid-cols-2 gap-4">
           {variables.map((v) => (
             <div key={v} className="space-y-2">
-              <label className="text-[10px] font-black font-mono uppercase tracking-widest text-foreground flex items-center gap-2">
+              <label
+                htmlFor={`prompt-variable-${v}`}
+                className="text-[10px] font-black font-mono uppercase tracking-widest text-foreground flex items-center gap-2"
+              >
                 <span className="w-2 h-2 bg-accent inline-block" />
                 {v.replace(/[-_]/g, " ")}
               </label>
               <Input
+                id={`prompt-variable-${v}`}
                 value={values[v] || ""}
-                onChange={(e) => setValues((prev) => ({ ...prev, [v]: e.target.value }))}
+                onChange={(e) =>
+                  setValues((prev) => ({ ...prev, [v]: e.target.value }))
+                }
                 placeholder={`Enter ${v}`}
                 className="rounded-none border-2 border-foreground bg-background font-mono font-bold text-xs h-10 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all"
               />
@@ -112,7 +112,17 @@ export function PromptVariableForm({ content }: PromptVariableFormProps) {
                 : "bg-foreground text-background hover:bg-accent hover:text-black"
             }`}
           >
-            {copied ? <><Check className="w-4 h-4 mr-2" />Copied!</> : <><Copy className="w-4 h-4 mr-2" />Copy Filled Prompt</>}
+            {copied ? (
+              <>
+                <Check className="w-4 h-4 mr-2" />
+                Copied!
+              </>
+            ) : (
+              <>
+                <Copy className="w-4 h-4 mr-2" />
+                Copy Filled Prompt
+              </>
+            )}
           </Button>
         </div>
       </div>

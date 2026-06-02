@@ -1,5 +1,6 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- User screenshots are stored as data URLs and should render directly. */
 import { useState, useEffect, useRef } from "react";
 import { Prompt } from "@/types/prompt";
 import { Button } from "@/components/ui/button";
@@ -342,8 +343,15 @@ export function PromptPanel({
   const handleResultImageUpload = (file?: File) => {
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      toast.error("Please upload an image file");
+    const allowedTypes = [
+      "image/png",
+      "image/jpeg",
+      "image/jpg",
+      "image/webp",
+      "image/gif",
+    ];
+    if (!allowedTypes.includes(file.type)) {
+      toast.error("Please upload a PNG, JPG, WEBP, or GIF image");
       return;
     }
 
@@ -385,7 +393,11 @@ export function PromptPanel({
           resultImageUrl: "",
           resultImageAlt: "",
         });
-        toast.success("Prompt saved");
+        toast.success(
+          saveForm.isPublic
+            ? "Prompt published to registry"
+            : "Prompt saved to workspace",
+        );
       } else {
         toast.error("Failed to save");
       }
@@ -921,10 +933,14 @@ export function PromptPanel({
                   </label>
                 </div>
                 <p className="text-[10px] font-mono uppercase tracking-widest text-foreground/50 leading-relaxed">
-                  Add a small snapshot of what this prompt produced in your own
-                  project.
+                  Add a small PNG/JPG under 1MB showing what this prompt
+                  produced in your own project. Avoid sensitive project data.
                 </p>
+                <label htmlFor="result-screenshot-upload" className="sr-only">
+                  Upload optional result screenshot
+                </label>
                 <Input
+                  id="result-screenshot-upload"
                   type="file"
                   accept="image/*"
                   onChange={(e) => handleResultImageUpload(e.target.files?.[0])}
@@ -938,9 +954,16 @@ export function PromptPanel({
                         saveForm.resultImageAlt ||
                         "Prompt result screenshot preview"
                       }
-                      className="w-full max-h-40 object-cover border-2 border-foreground bg-background"
+                      className="w-full max-h-40 object-contain border-2 border-foreground bg-background"
                     />
+                    <label
+                      htmlFor="result-screenshot-description"
+                      className="text-[10px] font-mono font-black uppercase tracking-widest text-foreground/60"
+                    >
+                      Screenshot description
+                    </label>
                     <Input
+                      id="result-screenshot-description"
                       value={saveForm.resultImageAlt}
                       onChange={(e) =>
                         setSaveForm((p) => ({
@@ -969,17 +992,23 @@ export function PromptPanel({
                 )}
               </div>
 
-              <label className="flex items-center gap-3 cursor-pointer p-4 border-2 border-foreground hover:bg-foreground/5 transition-colors">
+              <label className="flex items-start gap-3 cursor-pointer p-4 border-2 border-foreground hover:bg-foreground/5 transition-colors">
                 <input
                   type="checkbox"
                   checked={saveForm.isPublic}
                   onChange={(e) =>
                     setSaveForm((p) => ({ ...p, isPublic: e.target.checked }))
                   }
-                  className="accent-foreground w-4 h-4"
+                  className="accent-foreground w-4 h-4 mt-0.5"
                 />
-                <span className="text-xs font-mono font-bold uppercase tracking-widest">
-                  PUBLISH TO REGISTRY
+                <span className="flex flex-col gap-1">
+                  <span className="text-xs font-mono font-bold uppercase tracking-widest">
+                    PUBLISH TO REGISTRY
+                  </span>
+                  <span className="text-[10px] font-mono uppercase tracking-widest text-foreground/50 leading-relaxed">
+                    Public prompts and their screenshots appear in the Registry.
+                    Private drafts stay in Workspace only.
+                  </span>
                 </span>
               </label>
             </div>

@@ -19,6 +19,7 @@ export async function getPrompts(options: {
   page?: number;
   limit?: number;
   userId?: string;
+  hasImage?: boolean;
 }): Promise<{ prompts: Prompt[]; total: number }> {
   const collection = db.collection<PromptDocument>("prompts");
 
@@ -45,6 +46,10 @@ export async function getPrompts(options: {
 
   if (options.userId) {
     query.authorId = options.userId;
+  }
+
+  if (options.hasImage) {
+    query.resultImageUrl = { $type: "string", $ne: "" };
   }
 
   const page = options.page || 1;

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -7,8 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { ArrowLeft, UserPlus } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 function SignUpForm() {
@@ -20,7 +19,7 @@ function SignUpForm() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
-    password: ""
+    password: "",
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -62,7 +61,10 @@ function SignUpForm() {
     window.location.href = redirectTo;
   };
 
-  const signInHref = redirectTo !== "/chat" ? `/signin?redirect=${encodeURIComponent(redirectTo)}` : "/signin";
+  const signInHref =
+    redirectTo !== "/chat"
+      ? `/signin?redirect=${encodeURIComponent(redirectTo)}`
+      : "/signin";
 
   return (
     <main className="min-h-screen bg-dots pt-8 sm:pt-16 pb-16 sm:pb-12 flex items-center justify-center font-sans">
@@ -79,7 +81,10 @@ function SignUpForm() {
 
           <form onSubmit={handleSubmit} className="p-8 space-y-6">
             <div className="space-y-2">
-              <label htmlFor="name" className="text-xs font-bold font-mono uppercase tracking-widest text-foreground flex items-center gap-2">
+              <label
+                htmlFor="name"
+                className="text-xs font-bold font-mono uppercase tracking-widest text-foreground flex items-center gap-2"
+              >
                 <span className="w-2 h-2 bg-accent inline-block" />
                 Name
               </label>
@@ -88,14 +93,19 @@ function SignUpForm() {
                 type="text"
                 placeholder="OPERATOR NAME"
                 value={formData.name}
-                onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, name: e.target.value }))
+                }
                 className="rounded-none border-2 border-foreground bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all placeholder:text-muted-foreground/50"
                 disabled={loading}
               />
             </div>
-            
+
             <div className="space-y-2">
-              <label htmlFor="email" className="text-xs font-bold font-mono uppercase tracking-widest text-foreground flex items-center gap-2">
+              <label
+                htmlFor="email"
+                className="text-xs font-bold font-mono uppercase tracking-widest text-foreground flex items-center gap-2"
+              >
                 <span className="w-2 h-2 bg-accent inline-block" />
                 Email
               </label>
@@ -104,14 +114,19 @@ function SignUpForm() {
                 type="email"
                 placeholder="you@example.com"
                 value={formData.email}
-                onChange={(e) => setFormData((prev) => ({ ...prev, email: e.target.value }))}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, email: e.target.value }))
+                }
                 className="rounded-none border-2 border-foreground bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all placeholder:text-muted-foreground/50"
                 disabled={loading}
               />
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="password" className="text-xs font-bold font-mono uppercase tracking-widest text-foreground flex items-center gap-2">
+              <label
+                htmlFor="password"
+                className="text-xs font-bold font-mono uppercase tracking-widest text-foreground flex items-center gap-2"
+              >
                 <span className="w-2 h-2 bg-accent inline-block" />
                 Password
               </label>
@@ -120,7 +135,9 @@ function SignUpForm() {
                 type="password"
                 placeholder="••••••••"
                 value={formData.password}
-                onChange={(e) => setFormData((prev) => ({ ...prev, password: e.target.value }))}
+                onChange={(e) =>
+                  setFormData((prev) => ({ ...prev, password: e.target.value }))
+                }
                 className="rounded-none border-2 border-foreground bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all placeholder:text-muted-foreground/50"
                 disabled={loading}
               />
@@ -130,7 +147,10 @@ function SignUpForm() {
             </div>
 
             <div className="space-y-2">
-              <label htmlFor="confirmPassword" className="text-xs font-bold font-mono uppercase tracking-widest text-foreground flex items-center gap-2">
+              <label
+                htmlFor="confirmPassword"
+                className="text-xs font-bold font-mono uppercase tracking-widest text-foreground flex items-center gap-2"
+              >
                 <span className="w-2 h-2 bg-accent inline-block" />
                 Confirm Password
               </label>
@@ -187,7 +207,10 @@ function SignUpForm() {
                 onClick={async () => {
                   setLoading(true);
                   setError("");
-                  await authClient.signIn.social({ provider: "google", callbackURL: redirectTo });
+                  await authClient.signIn.social({
+                    provider: "google",
+                    callbackURL: redirectTo,
+                  });
                 }}
               >
                 Google
@@ -200,7 +223,10 @@ function SignUpForm() {
                 onClick={async () => {
                   setLoading(true);
                   setError("");
-                  await authClient.signIn.social({ provider: "github", callbackURL: redirectTo });
+                  await authClient.signIn.social({
+                    provider: "github",
+                    callbackURL: redirectTo,
+                  });
                 }}
               >
                 GitHub
@@ -229,7 +255,13 @@ function SignUpForm() {
 
 export default function SignUpPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-dots flex items-center justify-center font-mono font-bold uppercase tracking-widest text-accent text-xl">INITIALIZING...</div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-dots flex items-center justify-center font-mono font-bold uppercase tracking-widest text-accent text-xl">
+          INITIALIZING...
+        </div>
+      }
+    >
       <SignUpForm />
     </Suspense>
   );

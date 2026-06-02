@@ -1,7 +1,8 @@
 "use client";
 
+/* eslint-disable @next/next/no-img-element -- User screenshots are stored as data URLs and should render directly. */
 import Link from "next/link";
-import { Prompt } from "@/types/prompt";
+import { CATEGORIES, Prompt } from "@/types/prompt";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,9 @@ export function PromptCard({
   const [liked, setLiked] = useState(prompt.liked ?? false);
   const [likes, setLikes] = useState(prompt.likes);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const categoryLabel =
+    CATEGORIES.find((category) => category.value === prompt.category)?.label ||
+    prompt.category;
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(prompt.content);
@@ -102,7 +106,7 @@ export function PromptCard({
         <div className="absolute inset-0 z-20 bg-destructive/95 border-2 border-destructive flex flex-col items-center justify-center gap-4 p-6">
           <p className="text-white font-sans font-black uppercase tracking-tight text-center text-lg leading-tight">
             Delete
-            <br />"{prompt.title}"?
+            <br />“{prompt.title}”?
           </p>
           <p className="text-white/70 font-mono text-xs uppercase tracking-widest text-center">
             This cannot be undone.
@@ -132,7 +136,7 @@ export function PromptCard({
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="min-w-0 flex-1">
             <Link href={`/prompt/${prompt.id}`}>
-              <h3 className="font-sans font-black text-xl uppercase tracking-tight truncate hover:text-accent transition-colors">
+              <h3 className="font-sans font-black text-xl uppercase tracking-tight line-clamp-2 hover:text-accent transition-colors leading-tight">
                 {prompt.title}
               </h3>
             </Link>
@@ -149,7 +153,7 @@ export function PromptCard({
                 variant="outline"
                 className="text-[10px] font-mono font-bold uppercase tracking-wider rounded-none px-2 py-0.5 border-2 border-foreground bg-background text-foreground"
               >
-                {prompt.category}
+                {categoryLabel}
               </Badge>
               {showActions && (
                 <Badge
@@ -271,9 +275,14 @@ export function PromptCard({
             href={`/prompt/${prompt.id}`}
             className="block border-2 border-foreground bg-foreground/5 overflow-hidden group/image"
           >
-            <div className="flex items-center gap-2 px-3 py-2 border-b-2 border-foreground bg-background text-[10px] font-mono font-black uppercase tracking-widest text-foreground/60">
-              <ImageIcon className="w-3 h-3 text-accent" />
-              Result snapshot
+            <div className="flex items-center justify-between gap-2 px-3 py-2 border-b-2 border-foreground bg-background text-[10px] font-mono font-black uppercase tracking-widest text-foreground/60">
+              <span className="flex items-center gap-2">
+                <ImageIcon className="w-3 h-3 text-accent" />
+                Result snapshot
+              </span>
+              <span className="text-accent group-hover/image:text-foreground transition-colors">
+                View
+              </span>
             </div>
             <img
               src={prompt.resultImageUrl}

@@ -3,7 +3,17 @@
 import { useState, useEffect } from "react";
 import { Chat } from "@/types/chat";
 import { Button } from "@/components/ui/button";
-import { Plus, MessageSquare, Trash2, Edit2, Check, X, FileText, MoreVertical } from "lucide-react";
+import {
+  Plus,
+  MessageSquare,
+  Trash2,
+  Edit2,
+  Check,
+  X,
+  FileText,
+  MoreVertical,
+} from "lucide-react";
+import { toast } from "sonner";
 
 interface ChatSidebarProps {
   chats: Chat[];
@@ -72,7 +82,10 @@ export function ChatSidebar({
   };
 
   const saveEdit = (id: string) => {
-    if (editTitle.trim()) onRenameChat(id, editTitle.trim());
+    if (editTitle.trim()) {
+      onRenameChat(id, editTitle.trim());
+      toast.success("Session renamed");
+    }
     setEditingId(null);
   };
 
@@ -94,7 +107,8 @@ export function ChatSidebar({
         {onMobileClose && (
           <button
             onClick={onMobileClose}
-            className="md:hidden p-2 border-2 border-foreground hover:bg-foreground hover:text-background transition-colors h-10 w-10 flex items-center justify-center shrink-0"
+            aria-label="Close sessions sidebar"
+            className="md:hidden p-2 border-2 border-foreground hover:bg-foreground hover:text-background transition-colors h-10 w-10 flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:border-accent"
           >
             <X className="w-4 h-4" />
           </button>
@@ -157,6 +171,7 @@ export function ChatSidebar({
                                 if (e.key === "Enter") saveEdit(chat.id);
                                 if (e.key === "Escape") cancelEdit();
                               }}
+                              aria-label="Rename session"
                               className="flex-1 min-w-0 bg-transparent border-b-2 border-accent outline-none text-sm font-sans font-bold pb-0.5"
                               autoFocus
                             />
@@ -207,6 +222,12 @@ export function ChatSidebar({
                             onClick={() => onSelectChat(chat.id)}
                             className="flex items-center gap-2 px-2 py-2.5 cursor-pointer"
                           >
+                            {isActive && (
+                              <span
+                                className="absolute left-0 top-2 bottom-2 w-1 bg-accent"
+                                aria-hidden="true"
+                              />
+                            )}
                             <MessageSquare
                               className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-background/60" : "text-foreground/40"}`}
                             />
@@ -230,8 +251,13 @@ export function ChatSidebar({
                               onClick={(e) => e.stopPropagation()}
                             >
                               <button
-                                onClick={() => setMenuOpenId(menuOpenId === chat.id ? null : chat.id)}
-                                className={`p-1 transition-colors ${
+                                onClick={() =>
+                                  setMenuOpenId(
+                                    menuOpenId === chat.id ? null : chat.id,
+                                  )
+                                }
+                                aria-label={`Open actions for ${chat.title}`}
+                                className={`p-1 transition-colors focus-visible:outline-none focus-visible:text-accent ${
                                   isActive
                                     ? "text-background/60 hover:text-background"
                                     : "text-foreground/40 hover:text-foreground"
@@ -243,14 +269,20 @@ export function ChatSidebar({
                               {menuOpenId === chat.id && (
                                 <div className="absolute right-0 top-full mt-1 z-50 bg-background border-2 border-foreground brutal-shadow min-w-32 flex flex-col">
                                   <button
-                                    onClick={() => { startEditing(chat); setMenuOpenId(null); }}
+                                    onClick={() => {
+                                      startEditing(chat);
+                                      setMenuOpenId(null);
+                                    }}
                                     className="flex items-center gap-2.5 px-3 py-2.5 text-left text-xs font-mono font-bold uppercase tracking-wide text-foreground hover:bg-accent hover:text-black transition-colors border-b border-foreground/10"
                                   >
                                     <Edit2 className="w-3.5 h-3.5 shrink-0" />
                                     Rename
                                   </button>
                                   <button
-                                    onClick={() => { setConfirmDeleteId(chat.id); setMenuOpenId(null); }}
+                                    onClick={() => {
+                                      setConfirmDeleteId(chat.id);
+                                      setMenuOpenId(null);
+                                    }}
                                     className="flex items-center gap-2.5 px-3 py-2.5 text-left text-xs font-mono font-bold uppercase tracking-wide text-destructive hover:bg-destructive hover:text-white transition-colors"
                                   >
                                     <Trash2 className="w-3.5 h-3.5 shrink-0" />

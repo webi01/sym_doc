@@ -6,6 +6,7 @@ import { Prompt } from "@/types/prompt";
 import { ChatSidebar } from "./ChatSidebar";
 import { ChatPanel } from "./ChatPanel";
 import { PromptPanel } from "./PromptPanel";
+import { toast } from "sonner";
 
 interface ChatLayoutProps {
   initialMessages?: {
@@ -148,6 +149,8 @@ export function ChatLayout({
       if (!response.ok) {
         throw new Error("Delete request failed");
       }
+
+      toast.success("Session deleted");
     } catch (error) {
       console.error("Failed to delete chat:", error);
       setChats(previousChats);
@@ -155,6 +158,7 @@ export function ChatLayout({
       setMessages(previousMessages);
       setSystemPrompt(previousSystemPrompt);
       setLoadedPrompt(previousLoadedPrompt);
+      toast.error("Failed to delete session");
     }
   };
 

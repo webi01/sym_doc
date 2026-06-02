@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from "react";
 import Link from "next/link";
@@ -7,14 +7,16 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { ArrowLeft, LogIn } from "lucide-react";
+import { LogIn } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 function SignInForm() {
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirect") || "/chat";
-  const signUpHref = redirectTo !== "/chat" ? `/signup?redirect=${encodeURIComponent(redirectTo)}` : "/signup";
+  const signUpHref =
+    redirectTo !== "/chat"
+      ? `/signup?redirect=${encodeURIComponent(redirectTo)}`
+      : "/signup";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -140,7 +142,10 @@ function SignInForm() {
                 onClick={async () => {
                   setLoading(true);
                   setError("");
-                  await authClient.signIn.social({ provider: "google", callbackURL: redirectTo });
+                  await authClient.signIn.social({
+                    provider: "google",
+                    callbackURL: redirectTo,
+                  });
                 }}
               >
                 Google
@@ -153,7 +158,10 @@ function SignInForm() {
                 onClick={async () => {
                   setLoading(true);
                   setError("");
-                  await authClient.signIn.social({ provider: "github", callbackURL: redirectTo });
+                  await authClient.signIn.social({
+                    provider: "github",
+                    callbackURL: redirectTo,
+                  });
                 }}
               >
                 GitHub
@@ -182,7 +190,13 @@ function SignInForm() {
 
 export default function SignInPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-dots flex items-center justify-center font-mono font-bold uppercase tracking-widest text-accent text-xl">INITIALIZING...</div>}>
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-dots flex items-center justify-center font-mono font-bold uppercase tracking-widest text-accent text-xl">
+          INITIALIZING...
+        </div>
+      }
+    >
       <SignInForm />
     </Suspense>
   );

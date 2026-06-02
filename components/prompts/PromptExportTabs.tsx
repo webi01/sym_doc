@@ -10,7 +10,7 @@ interface PromptExportTabsProps {
 }
 
 const TABS = ["gemini", "vercel", "openai", "langchain"] as const;
-type Tab = typeof TABS[number];
+type Tab = (typeof TABS)[number];
 
 const TAB_LABELS: Record<Tab, string> = {
   gemini: "Gemini SDK (JS)",
@@ -104,28 +104,39 @@ print(response.content)`,
       <div className="p-4 border-b-4 border-foreground bg-foreground text-background flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Code2 className="w-4 h-4 text-accent" />
-          <span className="font-black font-sans uppercase tracking-tighter text-base">Integration Snippets</span>
+          <span className="font-black font-sans uppercase tracking-tighter text-base">
+            Integration Snippets
+          </span>
         </div>
         <Button
           onClick={handleCopy}
           size="sm"
           variant="outline"
-          className="rounded-none border-2 border-background font-mono font-bold text-[10px] uppercase tracking-widest h-8 px-3 bg-transparent text-background hover:bg-background hover:text-foreground transition-all"
+          aria-label={`Copy ${TAB_LABELS[activeTab]} integration snippet`}
+          className="rounded-none border-2 border-background font-mono font-bold text-[10px] uppercase tracking-widest h-8 px-3 bg-transparent text-background hover:bg-background hover:text-foreground transition-all focus-visible:ring-2 focus-visible:ring-accent"
         >
-          {copied
-            ? <><Check className="w-3 h-3 mr-1.5" />Copied</>
-            : <><Copy className="w-3 h-3 mr-1.5" />Copy Code</>
-          }
+          {copied ? (
+            <>
+              <Check className="w-3 h-3 mr-1.5" />
+              Copied
+            </>
+          ) : (
+            <>
+              <Copy className="w-3 h-3 mr-1.5" />
+              Copy Code
+            </>
+          )}
         </Button>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b-2 border-foreground divide-x-2 divide-foreground">
+      <div className="grid grid-cols-2 sm:flex border-b-2 border-foreground divide-x-0 sm:divide-x-2 divide-y-2 sm:divide-y-0 divide-foreground">
         {TABS.map((tab) => (
           <button
             key={tab}
             onClick={() => handleTabChange(tab)}
-            className={`flex-1 py-3 px-2 font-mono font-bold text-[10px] uppercase tracking-widest transition-all text-center ${
+            aria-pressed={activeTab === tab}
+            className={`flex-1 py-3 px-2 font-mono font-bold text-[10px] uppercase tracking-widest transition-all text-center focus-visible:outline-none focus-visible:bg-accent focus-visible:text-black ${
               activeTab === tab
                 ? "bg-accent text-black"
                 : "bg-background text-foreground/60 hover:text-foreground hover:bg-foreground/5"

@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- User screenshots are stored as data URLs and should render directly. */
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { getPromptById, isPromptLikedByUser } from "@/lib/prompts-db";
@@ -105,9 +106,14 @@ export default async function PromptDetailPage({
             <div className="bg-background border-4 border-foreground p-0 mb-6 sm:mb-8 brutal-shadow relative overflow-hidden">
               <div className="border-b-4 border-foreground bg-foreground text-background p-3 sm:p-4 flex items-center gap-2">
                 <ImageIcon className="w-4 h-4 text-accent" />
-                <span className="font-sans font-black text-sm sm:text-lg uppercase tracking-widest truncate">
-                  RESULT_SNAPSHOT.PNG
-                </span>
+                <div className="min-w-0">
+                  <span className="font-sans font-black text-sm sm:text-lg uppercase tracking-widest truncate block">
+                    RESULT_SNAPSHOT.PNG
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-widest text-background/60 block">
+                    Example result from the author’s project
+                  </span>
+                </div>
               </div>
               <img
                 src={prompt.resultImageUrl}
@@ -116,11 +122,10 @@ export default async function PromptDetailPage({
                 }
                 className="w-full max-h-130 object-contain bg-foreground/5"
               />
-              {prompt.resultImageAlt && (
-                <p className="border-t-2 border-foreground p-3 sm:p-4 text-xs font-mono uppercase tracking-widest text-foreground/60">
-                  {prompt.resultImageAlt}
-                </p>
-              )}
+              <p className="border-t-2 border-foreground p-3 sm:p-4 text-xs font-mono uppercase tracking-widest text-foreground/60">
+                {prompt.resultImageAlt ||
+                  "No additional screenshot notes provided."}
+              </p>
             </div>
           )}
 

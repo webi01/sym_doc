@@ -7,6 +7,38 @@ import {
 } from "@/lib/prompts-db";
 import { PromptCategory } from "@/types/prompt";
 
+const ALLOWED_RESULT_IMAGE_PREFIXES = [
+  "data:image/png;base64,",
+  "data:image/jpeg;base64,",
+  "data:image/jpg;base64,",
+  "data:image/webp;base64,",
+  "data:image/gif;base64,",
+];
+
+function validateResultImage(resultImageUrl: unknown) {
+  if (!resultImageUrl || typeof resultImageUrl !== "string") return null;
+
+  if (
+    !ALLOWED_RESULT_IMAGE_PREFIXES.some((prefix) =>
+      resultImageUrl.startsWith(prefix),
+    )
+  ) {
+    return NextResponse.json(
+      { error: "Result image must be a PNG, JPG, WEBP, or GIF upload" },
+      { status: 400 },
+    );
+  }
+
+  if (resultImageUrl.length > 1_500_000) {
+    return NextResponse.json(
+      { error: "Result image must be smaller than 1MB" },
+      { status: 400 },
+    );
+  }
+
+  return null;
+}
+
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const tab = searchParams.get("tab") as "official" | "community" | "my" | null;
@@ -17,6 +49,7 @@ export async function GET(request: NextRequest) {
     | "newest"
     | "copies"
     | null;
+  const hasImage = searchParams.get("hasImage") === "true";
   const page = parseInt(searchParams.get("page") || "1");
   const limit = parseInt(searchParams.get("limit") || "20");
 
@@ -34,6 +67,7 @@ export async function GET(request: NextRequest) {
       sort: sort || undefined,
       page,
       limit,
+      hasImage,
     });
 
     // Enrich with liked status
@@ -54,6 +88,7 @@ export async function GET(request: NextRequest) {
     sort: sort || undefined,
     page,
     limit,
+    hasImage,
   });
 
   // Enrich with liked status if user is logged in
@@ -94,21 +129,8 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  if (resultImageUrl && typeof resultImageUrl === "string") {
-    if (!resultImageUrl.startsWith("data:image/")) {
-      return NextResponse.json(
-        { error: "Result image must be an image upload" },
-        { status: 400 },
-      );
-    }
-
-    if (resultImageUrl.length > 1_500_000) {
-      return NextResponse.json(
-        { error: "Result image must be smaller than 1MB" },
-        { status: 400 },
-      );
-    }
-  }
+  const imageError = validateResultImage(resultImageUrl);
+  if (imageError) return imageError;
 
   const prompt = await createPrompt({
     title,
