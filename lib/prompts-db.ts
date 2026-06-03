@@ -73,10 +73,13 @@ export async function getPrompts(options: {
   ]);
 
   return {
-    prompts: prompts.map((p: PromptDocument) => ({
-      ...p,
-      id: p._id.toString(),
-    })),
+    prompts: prompts.map((p: PromptDocument) => {
+      const { _id, ...rest } = p;
+      return {
+        ...rest,
+        id: _id.toString(),
+      };
+    }),
     total,
   };
 }
@@ -87,9 +90,10 @@ export async function getPromptById(id: string): Promise<Prompt | null> {
   try {
     const prompt = await collection.findOne({ _id: new ObjectId(id) });
     if (!prompt) return null;
+    const { _id, ...rest } = prompt;
     return {
-      ...prompt,
-      id: prompt._id.toString(),
+      ...rest,
+      id: _id.toString(),
     };
   } catch {
     return null;
@@ -147,9 +151,10 @@ export async function updatePrompt(
   );
 
   if (!result) return null;
+  const { _id, ...rest } = result;
   return {
-    ...result,
-    id: result._id.toString(),
+    ...rest,
+    id: _id.toString(),
   };
 }
 

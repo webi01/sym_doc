@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- User screenshots are stored as data URLs and should render directly. */
 import { useState, useEffect, useRef } from "react";
+import { cn } from "@/lib/utils";
 import { Prompt } from "@/types/prompt";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -42,6 +43,7 @@ interface PromptPanelProps {
   onMobileClose: () => void;
   isAuthenticated?: boolean;
   onLoadGeneratedPrompt?: (content: string) => void;
+  onSaveSuccess?: (prompt: Prompt) => void;
 }
 
 // ── Refinement modes ────────────────────────────────────────────────────────
@@ -160,8 +162,43 @@ export function PromptPanel({
   onMobileClose,
   isAuthenticated = false,
   onLoadGeneratedPrompt,
+  onSaveSuccess,
 }: PromptPanelProps) {
   const [localPrompt, setLocalPrompt] = useState(systemPrompt);
+
+  // Resize handler state
+  const [width, setWidth] = useState(380); // Default to w-95 equivalent
+  const isResizing = useRef(false);
+
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      if (!isResizing.current) return;
+      const newWidth = window.innerWidth - e.clientX;
+      if (newWidth > 280 && newWidth < window.innerWidth * 0.6) {
+        setWidth(newWidth);
+      }
+    };
+
+    const handleMouseUp = () => {
+      isResizing.current = false;
+      document.body.style.cursor = "default";
+      document.body.style.userSelect = "auto";
+    };
+
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, []);
+
+  const startResize = (e: React.MouseEvent) => {
+    e.preventDefault();
+    isResizing.current = true;
+    document.body.style.cursor = "col-resize";
+    document.body.style.userSelect = "none";
+  };
 
   // modals
   const [showSaveModal, setShowSaveModal] = useState(false);
@@ -419,6 +456,7 @@ export function PromptPanel({
 
       if (res.ok) {
         setShowSaveModal(false);
+        const savedPrompt = await res.json().catch(() => null);
         if (!isEditing) {
           setSaveForm({
             title: "",
@@ -428,6 +466,13 @@ export function PromptPanel({
             resultImageUrl: "",
             resultImageAlt: "",
           });
+          if (savedPrompt && onSaveSuccess) {
+            onSaveSuccess(savedPrompt);
+          }
+        } else {
+          if (savedPrompt && onSaveSuccess) {
+            onSaveSuccess(savedPrompt);
+          }
         }
         toast.success(
           isEditing
@@ -491,7 +536,7 @@ export function PromptPanel({
       p.description.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
-  const charCount = systemPrompt.length;
+  const charCount = localPrompt.length;
   const charLimit = 32000;
   const isNearLimit = charCount > charLimit * 0.8;
 
@@ -615,12 +660,20 @@ export function PromptPanel({
 
       {/* Scrollable body */}
       <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-4 p-4 bg-dots">
-        <Textarea
-          value={localPrompt}
-          onChange={(e) => setLocalPrompt(e.target.value)}
-          placeholder="INPUT SYSTEM PARAMETERS... or click Generate to create one from scratch"
-          className="flex-1 min-h-48 resize-none font-mono text-sm bg-background border border-border brutal-shadow-border p-4 focus-visible:ring-0 focus-visible:border-accent"
-        />
+        <div className="flex-1 min-h-48 flex flex-col rounded-2xl border border-border bg-background overflow-hidden relative">
+          <Textarea
+            value={localPrompt}
+            onChange={(e) => setLocalPrompt(e.target.value)}
+            placeholder="INPUT SYSTEM PARAMETERS... or click Generate to create one from scratch"
+            className="flex-1 resize-none font-mono text-sm bg-transparent border-0 p-4 focus-visible:ring-0 focus-visible:border-0 rounded-none min-h-36"
+          />
+          
+          {/* Integrated Prompt Metadata */}
+          <div className="shrink-0 bg-card/60 border-t border-border/80 px-4 py-2 flex items-center justify-between text-[11px] font-sans font-bold text-muted-foreground select-none">
+            <span>Chars: {charCount.toLocaleString()} / {charLimit.toLocaleString()}</span>
+            <span>Est. Tokens: {Math.round(charCount / 4).toLocaleString()}</span>
+          </div>
+        </div>
 
         {/* Variables — P existing */}
         {variables.length > 0 && (
@@ -741,44 +794,36 @@ export function PromptPanel({
         )}
       </div>
 
-      {/* Footer */}
-      <div className="shrink-0 border-t-4 border-foreground bg-background p-4 space-y-3">
-        <div className="flex items-center justify-between border-2 border-foreground px-3 py-2">
-          <span
-            className={`text-[10px] font-mono font-bold uppercase tracking-widest ${isNearLimit ? "text-destructive" : "text-foreground"}`}
-          >
-          CHARS: {charCount.toLocaleString()} / {charLimit.toLocaleString()}
-          </span>
-          <span className="text-[10px] font-sans font-semibold text-muted-foreground">
-            TOKENS: {Math.round(charCount / 4).toLocaleString()}
-          </span>
-        </div>
-
+      {/* Footer / Control Deck */}
+      <div className="shrink-0 border-t border-border bg-background p-5">
         <div className="flex gap-2">
           {/* Export split button — P2 */}
-          <div className="flex flex-1" ref={exportMenuRef}>
+          <div className="flex flex-1 items-center bg-accent text-accent-foreground rounded-2xl border border-accent/20 overflow-hidden hover:bg-accent/90 focus-within:ring-2 focus-within:ring-accent/40 transition-all shadow-none h-11 relative" ref={exportMenuRef}>
             <Button
               onClick={() => handleExport("text")}
               disabled={!localPrompt.trim()}
-              className="flex-1 bg-primary text-primary-foreground font-sans font-semibold text-sm rounded-l-xl border border-r-0 border-border brutal-shadow-sm-hover hover:bg-accent hover:text-accent-foreground transition-all h-12"
+              className="flex-1 bg-transparent hover:bg-black/5 active:bg-black/10 text-accent-foreground font-sans font-bold text-xs border-0 rounded-none h-full justify-start pl-4 flex items-center gap-2"
             >
               {copied ? (
-                <Check className="w-4 h-4 mr-2" />
+                <Check className="w-4 h-4 shrink-0" />
               ) : (
-                <Copy className="w-4 h-4 mr-2" />
+                <Copy className="w-4 h-4 shrink-0" />
               )}
               {copied ? "Copied" : "Copy Payload"}
             </Button>
-            <div className="relative">
+            
+            <div className="w-[1px] h-5 bg-accent-foreground/20 shrink-0" />
+            
+            <div className="relative h-full flex items-center">
               <Button
                 onClick={() => setShowExportMenu((v) => !v)}
                 disabled={!localPrompt.trim()}
-                className="bg-primary text-primary-foreground font-sans rounded-r-xl border border-border brutal-shadow-sm-hover hover:bg-accent hover:text-accent-foreground transition-all h-12 px-2.5"
+                className="bg-transparent hover:bg-black/5 active:bg-black/10 text-accent-foreground border-0 rounded-none h-full px-3"
               >
-                <ChevronDown className="w-4 h-4" />
+                <ChevronDown className="w-4 h-4 shrink-0" />
               </Button>
               {showExportMenu && (
-                <div className="absolute bottom-full right-0 mb-1.5 bg-card border border-border rounded-xl brutal-shadow z-30 min-w-48 divide-y divide-border overflow-hidden">
+                <div className="absolute bottom-full right-0 mb-2 bg-popover/95 backdrop-blur-md border border-border rounded-2xl shadow-lg z-30 min-w-52 divide-y divide-border/60 overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-150">
                   {[
                     {
                       id: "text" as ExportFormat,
@@ -810,12 +855,12 @@ export function PromptPanel({
                       onClick={() => handleExport(id)}
                       className="w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-foreground/5 transition-colors"
                     >
-                      <Icon className="w-4 h-4 mt-0.5 shrink-0" />
+                      <Icon className="w-4 h-4 mt-0.5 shrink-0 text-accent" />
                       <div>
-                        <span className="text-[11px] font-bold font-sans block">
+                        <span className="text-[11px] font-bold font-sans block text-foreground">
                           {label}
                         </span>
-                        <span className="text-[10px] font-mono text-muted-foreground">
+                        <span className="text-[10px] font-sans text-muted-foreground font-medium block mt-0.5">
                           {desc}
                         </span>
                       </div>
@@ -830,7 +875,7 @@ export function PromptPanel({
             onClick={handleClear}
             variant="outline"
             disabled={!localPrompt.trim()}
-            className="font-sans font-bold rounded-xl border border-border bg-card hover:bg-destructive hover:text-destructive-foreground brutal-shadow-sm-hover transition-all w-12 h-12 p-0 flex items-center justify-center"
+            className="font-sans font-bold rounded-2xl border border-border bg-card hover:bg-destructive/10 hover:border-destructive/30 hover:text-destructive transition-all w-11 h-11 p-0 flex items-center justify-center shadow-none disabled:opacity-40"
           >
             <Trash2 className="w-5 h-5" />
           </Button>
@@ -839,46 +884,50 @@ export function PromptPanel({
 
       {/* ── P1: Generate modal ──────────────────────────────────────────── */}
       {showGenerateModal && (
-        <div className="fixed inset-0 bg-background/90 backdrop-blur-sm z-100 flex items-center justify-center p-4">
-          <div className="bg-background border-4 border-foreground rounded-none w-full max-w-lg brutal-shadow">
-            <div className="p-4 border-b-4 border-foreground flex items-center justify-between bg-accent text-black">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-100 flex items-center justify-center p-4 animate-in fade-in duration-150">
+          <div className="bg-card border border-border rounded-3xl w-full max-w-lg shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="p-5 border-b border-border flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Wand2 className="w-5 h-5" />
-                <h3 className="font-black font-sans uppercase tracking-tighter text-xl">
+                <Wand2 className="w-5 h-5 text-accent" />
+                <h3 className="font-bold font-sans tracking-tight text-lg text-foreground">
                   Generate Prompt
                 </h3>
               </div>
-              <button onClick={() => setShowGenerateModal(false)}>
-                <X className="w-6 h-6" />
+              <button 
+                onClick={() => setShowGenerateModal(false)}
+                className="p-1.5 rounded-full hover:bg-foreground/5 text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-6 space-y-5">
               <div>
-                <label className="text-xs font-bold font-mono uppercase tracking-widest text-foreground block mb-2">
+                <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block mb-1.5">
                   Describe your use case *
                 </label>
                 <Textarea
                   value={generateDescription}
                   onChange={(e) => setGenerateDescription(e.target.value)}
                   placeholder="e.g. A customer support agent for a SaaS product that handles billing questions, technical issues, and escalations. It should be empathetic, concise, and never promise refunds."
-                  className="font-mono font-bold text-sm border-2 border-foreground rounded-none min-h-32 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm resize-none"
+                  className="font-sans font-normal text-sm border border-border bg-background rounded-xl min-h-32 focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:border-accent shadow-none resize-none p-3"
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && (e.metaKey || e.ctrlKey))
                       handleGenerate();
                   }}
                 />
-                <p className="text-[10px] font-mono text-foreground/40 mt-1 uppercase tracking-widest">
+                <p className="text-[10px] font-sans text-muted-foreground/60 font-medium tracking-wide mt-1">
                   Cmd/Ctrl + Enter to generate
                 </p>
               </div>
               <div>
-                <label className="text-xs font-bold font-mono uppercase tracking-widest text-foreground block mb-2">
+                <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block mb-1.5">
                   Category
                 </label>
                 <select
                   value={generateCategory}
                   onChange={(e) => setGenerateCategory(e.target.value)}
-                  className="w-full h-11 px-3 border-2 border-foreground bg-background font-mono font-bold text-sm rounded-none focus:outline-none focus:border-accent brutal-shadow-sm cursor-pointer"
+                  className="w-full h-11 px-3 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all"
                 >
                   {CATEGORIES.map((cat) => (
                     <option key={cat.value} value={cat.value}>
@@ -888,18 +937,18 @@ export function PromptPanel({
                 </select>
               </div>
             </div>
-            <div className="p-4 border-t-4 border-foreground flex justify-end gap-3">
+            <div className="p-4 border-t border-border flex justify-end gap-3 bg-muted/20">
               <Button
                 variant="outline"
                 onClick={() => setShowGenerateModal(false)}
-                className="font-sans font-black uppercase text-sm h-12 px-6 rounded-none border-2 border-foreground bg-background hover:bg-foreground hover:text-background brutal-shadow-hover transition-all"
+                className="font-sans font-semibold text-xs h-10 px-5 rounded-xl border border-border bg-transparent text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-all shadow-none"
               >
                 Cancel
               </Button>
               <Button
                 onClick={handleGenerate}
                 disabled={!generateDescription.trim() || generating}
-                className="font-sans font-black uppercase text-sm h-12 px-8 rounded-none border-2 border-foreground bg-accent text-black hover:bg-white brutal-shadow-hover transition-all disabled:opacity-50"
+                className="font-sans font-bold text-xs h-10 px-6 rounded-xl bg-accent text-accent-foreground hover:bg-accent/90 transition-all shadow-none disabled:opacity-50"
               >
                 {generating ? (
                   <>
@@ -919,19 +968,23 @@ export function PromptPanel({
 
       {/* ── Save modal ──────────────────────────────────────────────────── */}
       {showSaveModal && (
-        <div className="fixed inset-0 bg-background/90 backdrop-blur-sm z-100 flex items-center justify-center p-4">
-          <div className="bg-background border-4 border-foreground rounded-none w-full max-w-md brutal-shadow">
-            <div className="p-4 border-b-4 border-foreground flex items-center justify-between bg-accent text-black">
-              <h3 className="font-black font-sans uppercase tracking-tighter text-xl">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-100 flex items-center justify-center p-4 animate-in fade-in duration-150">
+          <div className="bg-card border border-border rounded-3xl w-full max-w-md shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="p-5 border-b border-border flex items-center justify-between">
+              <h3 className="font-bold font-sans tracking-tight text-lg text-foreground">
                 Save Protocol
               </h3>
-              <button onClick={() => setShowSaveModal(false)}>
-                <X className="w-6 h-6" />
+              <button 
+                onClick={() => setShowSaveModal(false)}
+                className="p-1.5 rounded-full hover:bg-foreground/5 text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-6 space-y-5">
+            <div className="p-6 space-y-5 max-h-[60vh] overflow-y-auto">
               <div>
-                <label className="text-xs font-bold font-mono uppercase tracking-widest text-foreground block mb-2">
+                <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block mb-1.5">
                   Title *
                 </label>
                 <Input
@@ -939,12 +992,12 @@ export function PromptPanel({
                   onChange={(e) =>
                     setSaveForm((p) => ({ ...p, title: e.target.value }))
                   }
-                  placeholder="E.G., SENIOR CODE REVIEWER"
-                  className="font-mono font-bold uppercase text-sm border-2 border-foreground rounded-none h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm"
+                  placeholder="e.g. Senior Code Reviewer"
+                  className="font-sans font-medium text-sm border border-border bg-background rounded-xl h-11 focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:border-accent shadow-none"
                 />
               </div>
               <div>
-                <label className="text-xs font-bold font-mono uppercase tracking-widest text-foreground block mb-2">
+                <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block mb-1.5">
                   Description
                 </label>
                 <Input
@@ -952,12 +1005,12 @@ export function PromptPanel({
                   onChange={(e) =>
                     setSaveForm((p) => ({ ...p, description: e.target.value }))
                   }
-                  placeholder="BRIEF PROTOCOL SUMMARY"
-                  className="font-mono font-bold uppercase text-sm border-2 border-foreground rounded-none h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm"
+                  placeholder="Brief protocol summary"
+                  className="font-sans font-medium text-sm border border-border bg-background rounded-xl h-11 focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:border-accent shadow-none"
                 />
               </div>
               <div>
-                <label className="text-xs font-bold font-mono uppercase tracking-widest text-foreground block mb-2">
+                <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block mb-1.5">
                   Category
                 </label>
                 <select
@@ -968,7 +1021,7 @@ export function PromptPanel({
                       category: e.target.value as Prompt["category"],
                     }))
                   }
-                  className="w-full h-12 px-3 border-2 border-foreground bg-background font-mono font-bold uppercase text-sm rounded-none focus:outline-none focus:border-accent brutal-shadow-sm cursor-pointer"
+                  className="w-full h-11 px-3 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all"
                 >
                   {CATEGORIES.map((cat) => (
                     <option key={cat.value} value={cat.value}>
@@ -977,14 +1030,14 @@ export function PromptPanel({
                   ))}
                 </select>
               </div>
-              <div className="space-y-3 border-2 border-foreground p-4 bg-foreground/5">
+              <div className="space-y-3 border border-dashed border-border rounded-2xl p-4 bg-muted/10 text-left">
                 <div className="flex items-center gap-2">
                   <ImageIcon className="w-4 h-4 text-accent" />
-                  <label className="text-xs font-bold font-mono uppercase tracking-widest text-foreground">
+                  <label className="text-xs font-semibold font-sans tracking-wide text-foreground">
                     Optional result screenshot
                   </label>
                 </div>
-                <p className="text-[10px] font-mono uppercase tracking-widest text-foreground/50 leading-relaxed">
+                <p className="text-[10px] font-sans text-muted-foreground leading-relaxed">
                   Add a small PNG/JPG under 3MB showing what this prompt
                   produced in your own project. Avoid sensitive project data.
                 </p>
@@ -996,7 +1049,7 @@ export function PromptPanel({
                   type="file"
                   accept="image/*"
                   onChange={(e) => handleResultImageUpload(e.target.files?.[0])}
-                  className="font-mono font-bold uppercase text-xs border-2 border-foreground rounded-none h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm file:mr-3 file:border-0 file:bg-foreground file:text-background file:font-mono file:font-bold file:uppercase"
+                  className="font-sans font-semibold text-xs border border-border rounded-xl h-10 focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:border-accent shadow-none file:mr-3 file:border-0 file:bg-foreground/5 file:text-foreground file:font-sans file:font-semibold file:text-xs file:h-full file:px-3 file:cursor-pointer hover:file:bg-foreground/10 transition-colors"
                 />
                 {saveForm.resultImageUrl && (
                   <div className="space-y-3">
@@ -1006,11 +1059,11 @@ export function PromptPanel({
                         saveForm.resultImageAlt ||
                         "Prompt result screenshot preview"
                       }
-                      className="w-full max-h-40 object-contain border-2 border-foreground bg-background"
+                      className="w-full max-h-40 object-contain border border-border rounded-xl bg-background"
                     />
                     <label
                       htmlFor="result-screenshot-description"
-                      className="text-[10px] font-mono font-black uppercase tracking-widest text-foreground/60"
+                      className="text-[10px] font-semibold font-sans tracking-wide text-muted-foreground block"
                     >
                       Screenshot description
                     </label>
@@ -1023,8 +1076,8 @@ export function PromptPanel({
                           resultImageAlt: e.target.value,
                         }))
                       }
-                      placeholder="SCREENSHOT DESCRIPTION"
-                      className="font-mono font-bold uppercase text-xs border-2 border-foreground rounded-none h-10 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm"
+                      placeholder="Screenshot description"
+                      className="font-sans font-medium text-xs border border-border bg-background rounded-xl h-10 focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:border-accent shadow-none"
                     />
                     <Button
                       type="button"
@@ -1036,7 +1089,7 @@ export function PromptPanel({
                           resultImageAlt: "",
                         }))
                       }
-                      className="w-full font-sans font-black uppercase text-xs h-10 rounded-none border-2 border-foreground bg-background hover:bg-foreground hover:text-background brutal-shadow-hover transition-all"
+                      className="w-full font-sans font-semibold text-xs h-9 rounded-xl border border-border bg-card hover:bg-destructive/10 hover:border-destructive/30 hover:text-destructive transition-all shadow-none"
                     >
                       Remove Screenshot
                     </Button>
@@ -1044,38 +1097,38 @@ export function PromptPanel({
                 )}
               </div>
 
-              <label className="flex items-start gap-3 cursor-pointer p-4 border-2 border-foreground hover:bg-foreground/5 transition-colors">
+              <label className="flex items-start gap-3 cursor-pointer p-4 border border-border rounded-2xl bg-card hover:bg-muted/15 transition-colors text-left">
                 <input
                   type="checkbox"
                   checked={saveForm.isPublic}
                   onChange={(e) =>
                     setSaveForm((p) => ({ ...p, isPublic: e.target.checked }))
                   }
-                  className="accent-foreground w-4 h-4 mt-0.5"
+                  className="accent-foreground w-4 h-4 mt-0.5 rounded border-border"
                 />
-                <span className="flex flex-col gap-1">
-                  <span className="text-xs font-mono font-bold uppercase tracking-widest">
-                    PUBLISH TO REGISTRY
+                <span className="flex flex-col gap-1 select-none">
+                  <span className="text-xs font-semibold font-sans tracking-wide">
+                    Publish to Registry
                   </span>
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-foreground/50 leading-relaxed">
+                  <span className="text-[10px] font-sans text-muted-foreground leading-relaxed">
                     Public prompts and their screenshots appear in the Registry.
                     Private drafts stay in Workspace only.
                   </span>
                 </span>
               </label>
             </div>
-            <div className="p-4 border-t-4 border-foreground flex justify-end gap-3">
+            <div className="p-4 border-t border-border flex justify-end gap-3 bg-muted/20">
               <Button
                 variant="outline"
                 onClick={() => setShowSaveModal(false)}
-                className="font-sans font-black uppercase text-sm h-12 px-6 rounded-none border-2 border-foreground bg-background hover:bg-foreground hover:text-background brutal-shadow-hover transition-all"
+                className="font-sans font-semibold text-xs h-10 px-5 rounded-xl border border-border bg-transparent text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-all shadow-none"
               >
                 Cancel
               </Button>
               <Button
                 onClick={handleSave}
                 disabled={!saveForm.title.trim()}
-                className="font-sans font-black uppercase text-sm h-12 px-8 rounded-none border-2 border-foreground bg-accent text-black hover:bg-white brutal-shadow-hover transition-all disabled:opacity-50"
+                className="font-sans font-bold text-xs h-10 px-6 rounded-xl bg-accent text-accent-foreground hover:bg-accent/90 transition-all shadow-none disabled:opacity-50"
               >
                 Save
               </Button>
@@ -1086,32 +1139,36 @@ export function PromptPanel({
 
       {/* ── Load modal ──────────────────────────────────────────────────── */}
       {showLoadModal && (
-        <div className="fixed inset-0 bg-background/90 backdrop-blur-sm z-100 flex items-center justify-center p-4">
-          <div className="bg-background border-4 border-foreground rounded-none w-full max-w-md max-h-[80vh] flex flex-col brutal-shadow">
-            <div className="p-4 border-b-4 border-foreground flex items-center justify-between bg-accent text-black">
-              <h3 className="font-black font-sans uppercase tracking-tighter text-xl">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-100 flex items-center justify-center p-4 animate-in fade-in duration-150">
+          <div className="bg-card border border-border rounded-3xl w-full max-w-md max-h-[80vh] flex flex-col shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="p-5 border-b border-border flex items-center justify-between">
+              <h3 className="font-bold font-sans tracking-tight text-lg text-foreground">
                 Load Protocol
               </h3>
-              <button onClick={() => setShowLoadModal(false)}>
-                <X className="w-6 h-6" />
+              <button 
+                onClick={() => setShowLoadModal(false)}
+                className="p-1.5 rounded-full hover:bg-foreground/5 text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="Close"
+              >
+                <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-4 border-b-4 border-foreground bg-dots">
+            <div className="p-4 border-b border-border bg-muted/5">
               <div className="relative">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="SEARCH REGISTRY..."
-                  className="pl-10 font-mono font-bold uppercase tracking-widest text-sm rounded-none border-2 border-foreground h-12 bg-background focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm"
+                  placeholder="Search registry..."
+                  className="pl-10 font-sans font-medium text-sm rounded-xl border border-border h-11 bg-background focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:border-accent shadow-none"
                 />
               </div>
             </div>
             <div className="flex-1 overflow-y-auto p-4 space-y-3 min-h-0">
               {filteredPrompts.length === 0 ? (
-                <p className="text-center text-foreground/50 font-mono font-bold uppercase tracking-widest text-sm py-12 border-2 border-dashed border-foreground/20">
-                  NO MATCHING PROTOCOLS
-                </p>
+                <div className="p-12 border border-dashed border-border rounded-2xl flex flex-col items-center justify-center text-center text-muted-foreground font-sans font-semibold text-xs">
+                  No matching protocols
+                </div>
               ) : (
                 filteredPrompts.map((prompt) => (
                   <button
@@ -1125,17 +1182,17 @@ export function PromptPanel({
                       onLoadPrompt(prompt.id);
                       setShowLoadModal(false);
                     }}
-                    className="w-full p-4 text-left border-2 border-foreground bg-background hover:bg-accent hover:text-black brutal-shadow-sm transition-all group"
+                    className="w-full p-4 text-left border border-border rounded-2xl bg-card hover:bg-accent/10 hover:border-accent/30 transition-all duration-200 group"
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-black font-sans uppercase tracking-tighter text-base">
+                      <span className="font-bold font-sans tracking-tight text-sm text-foreground">
                         {prompt.title}
                       </span>
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-widest border border-foreground px-2 py-0.5 group-hover:bg-background group-hover:text-foreground bg-foreground text-background shrink-0 ml-2">
+                      <span className="text-[10px] font-sans font-bold border border-border/60 px-2 py-0.5 rounded-full group-hover:bg-accent group-hover:text-accent-foreground group-hover:border-accent bg-muted text-muted-foreground shrink-0 ml-2 transition-colors">
                         {prompt.likes} ♥
                       </span>
                     </div>
-                    <p className="text-xs font-mono font-bold line-clamp-2 opacity-70 group-hover:opacity-100">
+                    <p className="text-xs font-sans text-muted-foreground line-clamp-2 leading-relaxed">
                       {prompt.description}
                     </p>
                   </button>
@@ -1163,7 +1220,18 @@ export function PromptPanel({
   }
 
   return (
-    <aside className="w-95 shrink-0 border-l-4 border-foreground hidden md:block bg-background z-10 overflow-hidden">
+    <aside
+      style={{ width: `${width}px` }}
+      className="shrink-0 border-l border-border hidden md:block bg-background z-10 overflow-hidden relative"
+    >
+      {/* Draggable border handle */}
+      <div
+        onMouseDown={startResize}
+        className="absolute -left-2 top-0 bottom-0 w-4 cursor-col-resize z-50 hover:bg-accent/15 active:bg-accent/30 transition-all flex items-center justify-center group/handle"
+        title="Drag left or right to resize workspace"
+      >
+        <div className="w-[2px] h-8 bg-border group-hover/handle:bg-accent rounded-full transition-colors" />
+      </div>
       {panelContent}
     </aside>
   );

@@ -1,14 +1,14 @@
 import React from "react";
 import type { Metadata } from "next";
 import { ThemeProvider } from "next-themes";
-import { Unbounded, Fira_Code } from "next/font/google";
+import { Plus_Jakarta_Sans, Fira_Code } from "next/font/google";
 import "./globals.css";
 import { NavBar } from "@/components/navbar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { CommandPalette } from "@/components/CommandPalette";
 import { Toaster } from "sonner";
 
-const unbounded = Unbounded({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
+const plusJakartaSans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const firaCode = Fira_Code({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
@@ -42,7 +42,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${unbounded.variable} ${firaCode.variable} font-sans antialiased bg-background text-foreground min-h-screen selection:bg-accent selection:text-black`}>
+      <body className={`${plusJakartaSans.variable} ${firaCode.variable} font-sans antialiased bg-background text-foreground min-h-screen selection:bg-accent selection:text-black`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
@@ -63,7 +63,7 @@ export default function RootLayout({
                 },
               }}
             />
-            <main className="pt-14 pb-14 sm:pb-0 min-h-screen flex flex-col w-full">
+            <main className="pt-12 pb-12 sm:pb-0 min-h-screen flex flex-col w-full">
               {children}
             </main>
           </SidebarProvider>

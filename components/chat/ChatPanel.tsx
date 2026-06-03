@@ -16,6 +16,8 @@ import {
   ChevronDown,
   Menu,
   Wand2,
+  Loader2,
+  Plus,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -36,6 +38,7 @@ interface ChatPanelProps {
     id: string;
     createdAt: number;
   }) => void;
+  onRetry?: () => void;
   systemPrompt: string;
   onTogglePrompt: () => void;
   onToggleSidebar?: () => void;
@@ -43,6 +46,7 @@ interface ChatPanelProps {
   onNewChat?: () => void;
   onLoadPromptFromChat?: (content: string) => void;
   isLoading?: boolean;
+  isLayoutLoading?: boolean;
 }
 
 // Heuristic: does this assistant message look like a generated system prompt?
@@ -128,7 +132,7 @@ function CodeBlock({
         </button>
       </div>
       <pre className="overflow-x-auto p-4 bg-black/85 m-0">
-        <code className="text-green-400 font-mono text-xs leading-relaxed whitespace-pre">
+        <code className="text-zinc-100 font-mono text-xs leading-relaxed whitespace-pre">
           {children}
         </code>
       </pre>
@@ -233,6 +237,7 @@ export function ChatPanel({
   chat,
   messages,
   onSendMessage,
+  onRetry,
   systemPrompt,
   onTogglePrompt,
   onToggleSidebar,
@@ -240,6 +245,7 @@ export function ChatPanel({
   onNewChat,
   onLoadPromptFromChat,
   isLoading = false,
+  isLayoutLoading = false,
 }: ChatPanelProps) {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -289,18 +295,21 @@ export function ChatPanel({
     return `You are an expert prompt engineer helping the user improve their AI system prompt.\n\nThe user's current system prompt:\n<current_system_prompt>\n${systemPrompt}\n</current_system_prompt>\n\nWhen the user asks you to change, improve, or modify it, reply in EXACTLY this format:\n\n[EXPLANATION]\n1-3 sentences on what you changed and why.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe complete updated system prompt.\n[/REFINED_PROMPT]\n\nIf the user asks a clarifying question or wants to discuss the prompt, answer conversationally — omit the [REFINED_PROMPT] block. Never ask the user to "provide the prompt" — you already have it above.`;
   };
 
-  const handleSend = async () => {
-    if (!input.trim() || isTyping) return;
+  const handleSend = async (customInput?: string) => {
+    const textToSend = customInput !== undefined ? customInput : input.trim();
+    if (!textToSend || isTyping) return;
     if (!chat && !isGuest) return;
 
     const userMessage = {
       role: "user" as const,
-      content: input.trim(),
+      content: textToSend,
       id: crypto.randomUUID(),
       createdAt: Date.now(),
     };
 
-    setInput("");
+    if (customInput === undefined) {
+      setInput("");
+    }
     onSendMessage(userMessage);
     setIsTyping(true);
 
@@ -460,23 +469,52 @@ export function ChatPanel({
     textareaRef.current?.focus();
   };
 
-  if (!chat && !isGuest) {
+  if (isLayoutLoading) {
     return (
       <div className="flex-1 flex items-center justify-center bg-background bg-dots p-4">
-        <div className="text-center w-full max-w-sm sm:max-w-md p-8 sm:p-12 rounded-2xl bg-card brutal-shadow">
-          <Sparkles className="w-10 h-10 sm:w-16 sm:h-16 mx-auto mb-4 sm:mb-6 text-accent" />
-          <h2 className="text-xl sm:text-2xl font-bold font-sans tracking-tight mb-2 text-foreground">
-            Chat Studio
-          </h2>
-          <p className="text-sm text-muted-foreground font-sans font-medium mb-6 sm:mb-8">
-            Select a session or initialize a new sequence
+        <div className="text-center space-y-4">
+          <Loader2 className="w-8 h-8 animate-spin text-accent mx-auto" />
+          <p className="text-sm font-sans font-semibold text-muted-foreground animate-pulse">
+            Initializing Chat Studio...
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!chat && !isGuest) {
+    return (
+      <div className="flex-1 flex flex-col items-center justify-center bg-background bg-dots p-6">
+        <div className="w-full max-w-sm sm:max-w-md p-8 sm:p-10 rounded-2xl bg-card border border-border brutal-shadow flex flex-col gap-6 text-center">
+          <div className="mx-auto w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center">
+            <Sparkles className="w-6 h-6 text-accent" />
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-xl sm:text-2xl font-bold font-sans tracking-tight text-foreground">
+              Chat Studio
+            </h2>
+            <p className="text-sm text-muted-foreground font-sans font-medium">
+              Start a new prompt engineering session or select an active sequence from the sidebar.
+            </p>
+          </div>
+          
           <Button
             onClick={() => onNewChat?.()}
-            className="bg-accent text-accent-foreground font-sans font-semibold text-base sm:text-lg h-12 sm:h-14 px-6 sm:px-8 rounded-xl brutal-shadow-hover hover:bg-accent/90 transition-all w-full"
+            className="bg-accent text-accent-foreground font-sans font-bold text-sm h-12 rounded-xl brutal-shadow-hover hover:bg-accent/90 transition-all flex items-center justify-center gap-2 w-full"
           >
-            Initialize Sequence
+            <Plus className="w-4 h-4" />
+            Create New Session
           </Button>
+
+          {/* <system-reminder> block */}
+          <div className="text-left bg-background/50 border border-border rounded-xl p-4 space-y-1.5 mt-2">
+            <span className="text-[10px] font-mono font-bold tracking-widest text-accent uppercase block">
+              &lt;system-reminder&gt;
+            </span>
+            <p className="text-[11px] font-sans font-medium text-muted-foreground leading-relaxed">
+              All refined prompts must be compiled and saved inside the right panel workspace to be permanently retained. Offline sequences are cached locally but not synced with the remote registry.
+            </p>
+          </div>
         </div>
       </div>
     );
@@ -633,7 +671,7 @@ export function ChatPanel({
                 >
                   {/* Avatar */}
                   <div
-                    className={`shrink-0 w-9 h-9 rounded-full flex items-center justify-center mt-1 brutal-shadow-sm ${isUser ? "bg-primary text-primary-foreground border border-border" : "bg-accent text-accent-foreground"}`}
+                    className={`shrink-0 w-9 h-9 rounded-full flex items-center justify-center mt-1 shadow-none ${isUser ? "bg-accent text-accent-foreground" : "bg-card border border-border text-foreground"}`}
                   >
                     {isUser ? (
                       <User className="h-4 w-4 text-current" />
@@ -647,10 +685,10 @@ export function ChatPanel({
                     className={`group relative min-w-0 flex flex-col ${isUser ? "items-end" : "items-start flex-1"}`}
                   >
                     <div
-                      className={`border border-border px-4 py-3 brutal-shadow-sm text-sm leading-relaxed w-full ${
+                      className={`px-4 py-3 text-sm leading-relaxed w-full ${
                         isUser
-                          ? "bg-primary text-primary-foreground font-sans font-medium rounded-2xl rounded-tr-none"
-                          : "bg-card text-foreground font-sans rounded-2xl rounded-tl-none"
+                          ? "bg-accent text-accent-foreground font-sans font-medium rounded-2xl rounded-tr-none shadow-none border-0"
+                          : "bg-card text-foreground font-sans rounded-2xl rounded-tl-none border border-border shadow-none"
                       }`}
                     >
                       {isUser ? (
@@ -745,11 +783,11 @@ export function ChatPanel({
                                 .reverse()
                                 .find((m) => m.role === "user");
                               if (lastUserMsg) {
-                                setInput(lastUserMsg.content);
-                                textareaRef.current?.focus();
+                                onRetry?.();
+                                handleSend(lastUserMsg.content);
                               }
                             }}
-                            className="flex items-center gap-1.5 text-[10px] font-sans font-semibold px-2.5 py-1 rounded-lg border border-border bg-card text-foreground/60 hover:text-foreground hover:bg-foreground/5 brutal-shadow-sm-hover transition-all"
+                            className="flex items-center gap-1.5 text-[10px] font-sans font-semibold px-2.5 py-1 rounded-lg border border-border bg-card text-foreground/60 hover:text-foreground hover:bg-foreground/5 shadow-none transition-all"
                             title="Retry"
                           >
                             <RotateCcw className="h-3 w-3" /> Retry
@@ -764,10 +802,10 @@ export function ChatPanel({
             {/* Typing indicator */}
             {isTyping && (
               <div className="flex gap-3">
-                <div className="shrink-0 w-9 h-9 rounded-full bg-accent flex items-center justify-center mt-1 brutal-shadow-sm text-accent-foreground">
+                <div className="shrink-0 w-9 h-9 rounded-full bg-accent flex items-center justify-center mt-1 shadow-none text-accent-foreground">
                   <Bot className="h-4 w-4 text-current" />
                 </div>
-                <div className="rounded-2xl border border-border px-4 py-3 bg-card brutal-shadow-sm flex items-center gap-1.5 h-11.5">
+                <div className="rounded-2xl border border-border px-4 py-3 bg-card shadow-none flex items-center gap-1.5 h-11.5">
                   <span
                     className="w-2 h-2 bg-accent animate-bounce rounded-full"
                     style={{ animationDelay: "0ms" }}
@@ -799,7 +837,7 @@ export function ChatPanel({
       )}
 
       {/* Input area */}
-      <div className="p-4 md:p-5 border-t border-border bg-background">
+      <div className="bg-gradient-to-t from-background via-background/95 to-transparent pt-6 pb-6 px-4 md:px-6 shrink-0 z-10">
         {/* Mode indicator */}
         {refineModeOn && systemPrompt && (
           <div className="max-w-3xl mx-auto mb-3 flex items-center justify-between gap-2 px-4 py-2 bg-accent/10 border border-accent/25 rounded-xl">
@@ -818,8 +856,8 @@ export function ChatPanel({
           </div>
         )}
 
-        <div className="flex gap-3 items-end max-w-3xl mx-auto w-full">
-          <div className="flex-1 relative">
+        <div className="max-w-3xl mx-auto w-full relative">
+          <div className="flex items-end w-full border border-border bg-card rounded-2xl p-1.5 focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/40 transition-all duration-200">
             <Textarea
               ref={textareaRef}
               value={input}
@@ -830,26 +868,21 @@ export function ChatPanel({
                   ? "Ask me to refine, improve, or change the system prompt…"
                   : "Describe what you need and I'll generate a system prompt…"
               }
-              className="w-full resize-none min-h-13 max-h-50 font-sans text-sm rounded-2xl focus-visible:ring-0 brutal-shadow-border px-4 py-3.5 overflow-y-auto transition-all border border-border focus-visible:border-accent bg-background"
+              className="flex-1 resize-none bg-transparent border-0 outline-none focus-visible:ring-0 focus-visible:border-0 p-2 text-sm min-h-[38px] max-h-50 overflow-y-auto"
               rows={1}
               disabled={isTyping}
-              style={{ height: "52px" }}
+              style={{ height: "38px" }}
             />
+            <Button
+              onClick={() => handleSend()}
+              size="icon"
+              disabled={!input.trim() || isTyping}
+              className="rounded-xl border border-border/10 h-9 w-9 bg-accent text-accent-foreground hover:bg-accent/90 transition-all shrink-0 ml-1.5 self-end disabled:opacity-40 disabled:cursor-not-allowed shadow-none"
+            >
+              <Send className="h-4.5 w-4.5" />
+            </Button>
           </div>
-          <Button
-            onClick={handleSend}
-            size="icon"
-            disabled={!input.trim() || isTyping}
-            className="rounded-2xl border border-border h-13 w-13 bg-accent text-accent-foreground hover:bg-accent/90 brutal-shadow-hover transition-all shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            <Send className="h-5 w-5" />
-          </Button>
         </div>
-        <p className="text-[10px] text-muted-foreground/50 mt-2 text-center font-sans font-semibold">
-          {systemPrompt
-            ? `${refineModeOn ? "Prompt engineering mode" : "Chat mode"} · {systemPrompt.length} chars loaded`
-            : "No system prompt — describe one and I'll generate it"}
-        </p>
       </div>
     </div>
   );

@@ -28,67 +28,117 @@ export default function Home() {
       <section className="relative w-full border-b border-border bg-dots pt-14 pb-0 flex flex-col">
         <div className="flex-1 w-full flex flex-col items-center justify-center px-4 sm:px-6 md:px-12 pt-8 sm:pt-12 pb-16 sm:pb-24 z-10">
 
-          <div className="w-full max-w-7xl mx-auto flex flex-col gap-4 sm:gap-6">
-            <div className="self-start inline-flex items-center px-3.5 py-1.5 sm:px-4 sm:py-2 bg-accent/10 text-accent font-sans font-semibold text-[11px] rounded-full brutal-shadow-sm mb-2 sm:mb-4">
-              <TerminalSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-2" />
-              Build 0.1.0 // Auth: Ready
+          <div className="w-full max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            {/* Left Column (Content) */}
+            <div className="lg:col-span-7 flex flex-col gap-4 sm:gap-6">
+              <div className="self-start inline-flex items-center px-3.5 py-1.5 sm:px-4 sm:py-2 bg-accent/10 text-accent font-sans font-semibold text-[11px] rounded-full brutal-shadow-sm mb-2 sm:mb-4">
+                <TerminalSquare className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-2" />
+                Build 0.1.0 // Auth: Ready
+              </div>
+
+              <h1 className="text-5xl sm:text-7xl md:text-8xl font-sans font-extrabold tracking-tight leading-[0.9] text-foreground z-20 wrap-break-word">
+                SYSTEM
+                <br />
+                PROMPT
+              </h1>
+
+              <div className="flex flex-col gap-4 mt-2 sm:mt-4">
+                <h2 className="text-3xl sm:text-5xl md:text-6xl font-sans font-extrabold tracking-tight leading-none text-foreground">
+                  LIBRARY & STUDIO
+                </h2>
+
+                <p className="text-sm md:text-base max-w-xl font-sans leading-relaxed text-muted-foreground bg-card/45 p-5 border border-border border-l-4 border-l-accent rounded-2xl">
+                  Generate, refine, and publish high-quality system prompts for AI agents.
+                  Create with AI assistance, iterate in real-time, and share your best work with the community.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-3 sm:gap-4 mt-4 sm:mt-8">
+                <Link href="/chat">
+                  <Button className="rounded-xl border border-border bg-accent text-accent-foreground hover:bg-accent/90 brutal-shadow-hover transition-all font-sans font-bold text-base h-12 sm:h-14 px-6 sm:px-8">
+                    Open Studio <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2" />
+                  </Button>
+                </Link>
+                <Link href="/discover">
+                  <Button
+                    variant="outline"
+                    className="rounded-xl border border-border bg-card text-foreground hover:bg-foreground/5 brutal-shadow-hover transition-all font-sans font-bold text-base h-12 sm:h-14 px-6 sm:px-8"
+                  >
+                    <Search className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
+                    Database
+                  </Button>
+                </Link>
+              </div>
             </div>
 
-            <h1 className="text-5xl sm:text-7xl md:text-8xl font-sans font-extrabold tracking-tight leading-[0.9] text-foreground z-20 wrap-break-word">
-              SYSTEM
-              <br />
-              PROMPT
-            </h1>
+            {/* Right Column (High-fidelity Compiler Mockup) */}
+            <div className="lg:col-span-5 w-full">
+              <div className="w-full bg-card border border-border rounded-2xl brutal-shadow overflow-hidden">
+                {/* Header bar */}
+                <div className="bg-accent/10 border-b border-border px-4 py-3 flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-red-400" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-green-400" />
+                  </div>
+                  <span className="text-[10px] font-sans font-bold text-accent bg-accent/10 px-2.5 py-0.5 rounded-full animate-pulse">
+                    Live Session Active
+                  </span>
+                </div>
 
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-8 mt-2 sm:mt-4">
-              <h2 className="text-3xl sm:text-5xl md:text-6xl font-sans font-extrabold tracking-tight leading-none text-foreground">
-                LIBRARY & STUDIO
-              </h2>
+                {/* Code body */}
+                <div className="p-5 font-mono text-xs text-foreground/80 space-y-4 leading-relaxed bg-background/50">
+                  <div className="space-y-1">
+                    <span className="text-accent font-bold"># Define Protocol Parameters</span>
+                    <p className="text-foreground/50">1: <span className="text-foreground font-semibold">role:</span> <span className="text-green-500 font-bold">&quot;Expert Prompt Architect&quot;</span></p>
+                    <p className="text-foreground/50">2: <span className="text-foreground font-semibold">objective:</span> <span className="text-green-500 font-bold">&quot;Code compilation sequence&quot;</span></p>
+                    <p className="text-foreground/50">3: <span className="text-foreground font-semibold">constraints:</span> <span className="text-green-500 font-bold">&quot;Enforce strict JSON schemas&quot;</span></p>
+                  </div>
 
-              <p className="text-sm md:text-base max-w-md font-sans leading-relaxed bg-card/85 backdrop-blur p-5 border border-border border-l-4 border-l-accent rounded-2xl brutal-shadow-sm">
-                Generate, refine, and publish high-quality system prompts for AI agents.
-                Create with AI assistance, iterate in real-time, and share your best work with the community.
-              </p>
-            </div>
+                  <div className="space-y-1 border-t border-border pt-4">
+                    <span className="text-accent font-bold"># System Prompt Snapshot</span>
+                    <p className="text-foreground/50">4: <span className="text-amber-500">You are an expert prompt builder...</span></p>
+                    <p className="text-foreground/50">5: <span className="text-amber-500">Your task is to refine and optimize...</span></p>
+                    <p className="text-foreground/50">6: <span className="text-amber-500">Output the result clearly.</span></p>
+                  </div>
 
-            <div className="flex flex-wrap gap-3 sm:gap-4 mt-4 sm:mt-8">
-              <Link href="/chat">
-                <Button className="rounded-xl border border-border bg-accent text-accent-foreground hover:bg-accent/90 brutal-shadow-hover transition-all font-sans font-bold text-base h-12 sm:h-14 px-6 sm:px-8">
-                  Open Studio <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2" />
-                </Button>
-              </Link>
-              <Link href="/discover">
-                <Button
-                  variant="outline"
-                  className="rounded-xl border border-border bg-card text-foreground hover:bg-foreground/5 brutal-shadow-hover transition-all font-sans font-bold text-base h-12 sm:h-14 px-6 sm:px-8"
-                >
-                  <Search className="w-4 h-4 sm:w-5 sm:h-5 mr-2" />
-                  Database
-                </Button>
-              </Link>
+                  <div className="border-t border-border pt-4 flex items-center justify-between text-[11px]">
+                    <div className="flex items-center gap-2">
+                      <span className="w-2 h-2 rounded-full bg-green-500" />
+                      <span className="font-sans font-semibold text-muted-foreground">Tokens: 412 / 8,192</span>
+                    </div>
+                    <span className="font-sans font-bold text-accent">Compilation OK</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Marquee section */}
-        <div className="w-full border-t border-border bg-card text-foreground overflow-hidden py-4 flex">
-          <div className="animate-marquee whitespace-nowrap font-sans font-bold uppercase tracking-wider text-xs flex gap-8 items-center">
-            <span>{`/// ENGINEERING PROTOCOLS`}</span>
-            <span className="text-accent">•</span>
-            <span>AI AGENT INSTRUCTIONS</span>
-            <span className="text-accent">•</span>
-            <span>SYSTEM CONTEXT</span>
-            <span className="text-accent">•</span>
-            <span>PRODUCTION DEPLOYMENT</span>
-            <span className="text-accent">•</span>
-            <span>{`/// ENGINEERING PROTOCOLS`}</span>
-            <span className="text-accent">•</span>
-            <span>AI AGENT INSTRUCTIONS</span>
-            <span className="text-accent">•</span>
-            <span>SYSTEM CONTEXT</span>
-            <span className="text-accent">•</span>
-            <span>PRODUCTION DEPLOYMENT</span>
-            <span className="text-accent">•</span>
+        <div className="w-full border-t border-border bg-card text-foreground overflow-hidden py-4 relative flex flex-row">
+          {/* Fade overlays at screen edges to create the cylinder/circle loop effect */}
+          <div className="absolute left-0 top-0 bottom-0 w-16 sm:w-24 bg-gradient-to-r from-card to-transparent pointer-events-none z-10" />
+          <div className="absolute right-0 top-0 bottom-0 w-16 sm:w-24 bg-gradient-to-l from-card to-transparent pointer-events-none z-10" />
+          
+          {/* Sliding text tracks */}
+          <div className="flex flex-row w-full overflow-hidden">
+            {[...Array(6)].map((_, i) => (
+              <div
+                key={i}
+                className="animate-marquee flex-shrink-0 flex gap-8 items-center whitespace-nowrap font-sans font-bold uppercase tracking-wider text-xs pr-8"
+                aria-hidden={i > 0 ? true : undefined}
+              >
+                <span>{`/// ENGINEERING PROTOCOLS`}</span>
+                <span className="text-accent">•</span>
+                <span>AI AGENT INSTRUCTIONS</span>
+                <span className="text-accent">•</span>
+                <span>SYSTEM CONTEXT</span>
+                <span className="text-accent">•</span>
+                <span>PRODUCTION DEPLOYMENT</span>
+                <span className="text-accent">•</span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -208,7 +258,7 @@ export default function Home() {
 
       {/* CTA Section */}
       <section className="relative w-full py-16 sm:py-32 bg-background border-b border-border overflow-hidden">
-        <div className="absolute inset-0 opacity-5 flex flex-wrap gap-2 items-center justify-center font-sans font-black text-6xl sm:text-8xl md:text-[12rem] leading-none pointer-events-none overflow-hidden text-center mix-blend-overlay text-accent">
+        <div className="absolute inset-0 opacity-[0.14] flex flex-wrap gap-2 items-center justify-center font-sans font-black text-6xl sm:text-8xl md:text-[12rem] leading-none pointer-events-none overflow-hidden text-center text-accent/30 tracking-widest uppercase">
           INITIATE INITIATE INITIATE INITIATE INITIATE INITIATE
         </div>
 

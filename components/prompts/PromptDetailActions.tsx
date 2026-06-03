@@ -172,7 +172,7 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
               <Button
                 variant="outline"
                 onClick={() => setConfirmDelete(true)}
-                className="rounded-none border-2 border-destructive/50 text-destructive font-sans font-black uppercase tracking-widest h-12 px-6 brutal-shadow-hover transition-all hover:bg-destructive hover:text-white hover:border-destructive"
+                className="rounded-xl border border-destructive/35 text-destructive font-sans font-bold h-12 px-6 brutal-shadow-hover transition-all hover:bg-destructive hover:text-white"
               >
                 <Trash2 className="w-4 h-4 mr-2" />
                 Delete
@@ -185,38 +185,41 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
       {/* Report Modal */}
       {reportOpen && (
         <div className="fixed inset-0 bg-background/90 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-background border-4 border-foreground rounded-none w-full max-w-md brutal-shadow animate-in fade-in zoom-in-95 duration-150">
-            <div className="p-4 border-b-4 border-foreground bg-accent text-black flex items-center justify-between">
+          <div className="bg-card border border-border rounded-2xl w-full max-w-md brutal-shadow flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="p-4 border-b border-border bg-accent/10 text-accent flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Flag className="w-5 h-5" />
-                <h3 className="font-black font-sans uppercase tracking-tighter text-xl">Report Prompt</h3>
+                <h3 className="font-bold font-sans tracking-tight text-lg">Report Prompt</h3>
               </div>
-              <button onClick={() => setReportOpen(false)} className="border-2 border-transparent hover:border-black p-0.5 transition-colors">
+              <button
+                onClick={() => setReportOpen(false)}
+                className="p-1 rounded-lg border border-transparent hover:border-border hover:bg-foreground/5 text-foreground transition-all"
+              >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-6 space-y-4">
-              <p className="text-sm font-mono font-bold text-foreground/70 uppercase tracking-widest leading-relaxed">
+              <p className="text-sm font-sans font-medium text-muted-foreground leading-relaxed">
                 Describe the issue. We review all reports and act on content that violates our guidelines.
               </p>
               <textarea
                 value={reportReason}
                 onChange={(e) => setReportReason(e.target.value)}
-                placeholder="DESCRIBE THE ISSUE..."
-                className="w-full h-28 px-4 py-3 border-2 border-foreground bg-background font-mono font-bold text-sm rounded-none resize-none focus:outline-none focus:border-accent brutal-shadow-sm uppercase tracking-wide"
+                placeholder="Describe the issue..."
+                className="w-full h-28 px-4 py-3 border border-border bg-background font-sans text-sm rounded-xl resize-none focus:outline-none focus:border-accent brutal-shadow-sm-hover"
               />
             </div>
-            <div className="p-4 border-t-4 border-foreground flex justify-end gap-3 bg-background">
+            <div className="p-4 border-t border-border flex justify-end gap-3 bg-card/50">
               <Button
                 variant="outline"
                 onClick={() => setReportOpen(false)}
-                className="rounded-none border-2 border-foreground font-sans font-black uppercase tracking-widest h-12 px-6 bg-background hover:bg-foreground hover:text-background brutal-shadow-hover transition-all"
+                className="rounded-xl border border-border bg-card text-foreground font-sans font-bold text-sm h-12 px-6 hover:bg-foreground/5 brutal-shadow-sm-hover transition-all"
               >
                 Cancel
               </Button>
               <Button
                 onClick={handleReportSubmit}
-                className="rounded-none border-2 border-foreground font-sans font-black uppercase tracking-widest h-12 px-6 bg-foreground text-background hover:bg-accent hover:text-black brutal-shadow-hover transition-all"
+                className="rounded-xl border border-border bg-primary text-primary-foreground font-sans font-bold text-sm h-12 px-6 hover:bg-accent hover:text-accent-foreground brutal-shadow-hover transition-all"
               >
                 Submit Report
               </Button>

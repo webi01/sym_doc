@@ -20,8 +20,8 @@ const TAB_LABELS: Record<Tab, string> = {
 };
 
 const INSTALL: Record<Tab, string> = {
-  gemini: "bun add @google/genai",
-  vercel: "bun add ai @ai-sdk/google",
+  gemini: "npm i @google/genai",
+  vercel: "npm i ai @ai-sdk/google",
   openai: "pip install openai",
   langchain: "pip install langchain-google-genai langchain-core",
 };
@@ -149,7 +149,7 @@ print(response.content)`,
 
       {/* Code block */}
       <div className="bg-black">
-        <pre className="p-5 overflow-x-auto text-xs font-mono leading-relaxed max-h-72 text-green-400 whitespace-pre">
+        <pre className="!bg-neutral-950 p-5 overflow-x-auto text-xs font-mono leading-relaxed max-h-72 text-zinc-100 whitespace-pre border-0">
           {snippets[activeTab]}
         </pre>
       </div>

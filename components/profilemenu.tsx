@@ -8,11 +8,25 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
-import { LogOut, Settings, User } from "lucide-react";
+import { LogOut, Settings } from "lucide-react";
 import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
 
-export function ProfileMenu({ name }: { name: string | undefined }) {
+interface ProfileMenuProps {
+  name: string | undefined;
+  image?: string | null;
+}
+
+function getInitials(name: string | undefined): string {
+  if (!name) return "U";
+  const parts = name.trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  }
+  return parts[0][0].toUpperCase();
+}
+
+export function ProfileMenu({ name, image }: ProfileMenuProps) {
 
   const handleSignOut = async () => {
     await authClient.signOut();
@@ -23,14 +37,20 @@ export function ProfileMenu({ name }: { name: string | undefined }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="flex items-center justify-center rounded-full h-9 w-9 bg-card border border-border hover:bg-foreground/5 transition-all brutal-shadow-sm-hover">
-          <User className="h-4 w-4" />
+        <button className="flex items-center justify-center rounded-full h-9 w-9 border border-border hover:bg-foreground/5 transition-all overflow-hidden shrink-0 cursor-pointer">
+          {image ? (
+            <img src={image} alt={name ?? "User avatar"} className="h-full w-full object-cover" />
+          ) : (
+            <div className="flex items-center justify-center h-full w-full bg-accent/10 text-accent font-bold text-xs uppercase">
+              {getInitials(name)}
+            </div>
+          )}
         </button>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-48">
         <DropdownMenuLabel asChild>
-          <span className="truncate font-mono text-sm px-3">{name ?? "Account"}</span>
+          <span className="truncate font-sans font-semibold text-sm px-3">{name ?? "Account"}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>
@@ -43,7 +63,7 @@ export function ProfileMenu({ name }: { name: string | undefined }) {
 
         <DropdownMenuItem
           variant="destructive"
-          className="flex items-center gap-2 text-red-500 focus:text-red-500 cursor-pointer"
+          className="flex items-center gap-2 text-red-500 focus:text-red-500 cursor-pointer font-sans font-semibold"
           onClick={handleSignOut}
         >
           <LogOut className="h-4 w-4" />

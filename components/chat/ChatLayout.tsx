@@ -23,6 +23,7 @@ interface ChatLayoutProps {
 
 // Client-side cache for chats to prevent sidebar reloading on dynamic route navigation
 let cachedChats: Chat[] | null = null;
+let cachedActiveChat: any = null;
 
 export function ChatLayout({
   initialMessages,
@@ -58,19 +59,16 @@ export function ChatLayout({
         if (exists) {
           await selectChat(activeChatId);
         } else {
-          if (loadedChats.length > 0) {
-            router.replace(`/chat/${loadedChats[0].id}`);
-          } else {
-            await createNewChat();
-          }
+          router.replace("/chat");
         }
       } else {
         if (initialPrompt) {
           await createNewChat(initialPrompt);
-        } else if (loadedChats.length > 0) {
-          router.replace(`/chat/${loadedChats[0].id}`);
         } else {
-          await createNewChat();
+          setCurrentChat(null);
+          setMessages([]);
+          setSystemPrompt("");
+          setLoadedPrompt(null);
         }
       }
     };
@@ -124,6 +122,7 @@ export function ChatLayout({
 
       if (response.ok) {
         const newChat = await response.json();
+        cachedActiveChat = newChat; // Cache the created chat
         setChats((prev) => {
           const updated = [newChat, ...prev];
           cachedChats = updated;
@@ -142,11 +141,20 @@ export function ChatLayout({
   };
 
   const selectChat = async (chatId: string) => {
+    if (cachedActiveChat && cachedActiveChat.id === chatId) {
+      setCurrentChat(cachedActiveChat);
+      setMessages(cachedActiveChat.messages || []);
+      setSystemPrompt(cachedActiveChat.systemPromptSnapshot || "");
+      setLoadedPrompt(null);
+      return;
+    }
+
     setIsChatLoading(true);
     try {
       const response = await fetch(`/api/chats/${chatId}`);
       if (response.ok) {
         const data = await response.json();
+        cachedActiveChat = data; // Cache loaded chat
         setCurrentChat(data);
         setMessages(data.messages || []);
         setSystemPrompt(data.systemPromptSnapshot || "");
@@ -227,6 +235,9 @@ export function ChatLayout({
   const updateSystemPrompt = async (newPrompt: string) => {
     setSystemPrompt(newPrompt);
     if (currentChat) {
+      if (cachedActiveChat && cachedActiveChat.id === currentChat.id) {
+        cachedActiveChat.systemPromptSnapshot = newPrompt;
+      }
       try {
         await fetch(`/api/chats/${currentChat.id}`, {
           method: "PATCH",
@@ -246,17 +257,17 @@ export function ChatLayout({
     createdAt: number;
   }) => {
     setMessages((prev) => {
-      if (message.id === "streaming") {
-        const withoutStreaming = prev.filter((m) => m.id !== "streaming");
-        return [...withoutStreaming, message];
-      }
       const withoutStreaming = prev.filter((m) => m.id !== "streaming");
-      return [...withoutStreaming, message];
+      const updated = [...withoutStreaming, message];
+      if (cachedActiveChat && cachedActiveChat.id === currentChat?.id) {
+        cachedActiveChat.messages = updated;
+      }
+      return updated;
     });
   };
 
   return (
-    <div className="flex h-[calc(100dvh-56px)] w-full bg-background overflow-hidden">
+    <div className="flex h-[calc(100dvh-48px)] w-full bg-background overflow-hidden">
       <ChatSidebar
         chats={chats}
         currentChatId={currentChat?.id || null}
@@ -280,12 +291,26 @@ export function ChatLayout({
         chat={currentChat}
         messages={messages}
         onSendMessage={addMessage}
+        onRetry={() => {
+          setMessages((prev) => {
+            const lastMsg = prev[prev.length - 1];
+            if (lastMsg && lastMsg.role === "assistant") {
+              const updated = prev.slice(0, -1);
+              if (cachedActiveChat && cachedActiveChat.id === currentChat?.id) {
+                cachedActiveChat.messages = updated;
+              }
+              return updated;
+            }
+            return prev;
+          });
+        }}
         systemPrompt={systemPrompt}
         onTogglePrompt={() => setIsMobilePromptOpen(!isMobilePromptOpen)}
         onToggleSidebar={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
         isGuest={isGuest}
         onNewChat={isGuest ? undefined : () => createNewChat()}
         isLoading={isChatLoading}
+        isLayoutLoading={isLoading}
         onLoadPromptFromChat={(content) => {
           setSystemPrompt(content);
           setLoadedPrompt(null);
@@ -304,6 +329,20 @@ export function ChatLayout({
         onChange={updateSystemPrompt}
         loadedPrompt={loadedPrompt}
         isAuthenticated={!isGuest}
+        onSaveSuccess={async (prompt) => {
+          setLoadedPrompt(prompt);
+          if (currentChat) {
+            setCurrentChat((prev) => {
+              if (!prev) return null;
+              return { ...prev, loadedPromptId: prompt.id };
+            });
+            await fetch(`/api/chats/${currentChat.id}`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ loadedPromptId: prompt.id }),
+            }).catch(console.error);
+          }
+        }}
         onLoadPrompt={async (promptId) => {
           try {
             const response = await fetch(`/api/prompts/${promptId}`);
