@@ -341,7 +341,7 @@ export function TeamDashboardModal({
                     <Button
                       type="submit"
                       disabled={!inviteEmail.trim() || inviting}
-                      className="w-full rounded-xl border border-border bg-foreground text-background hover:bg-foreground/90 font-sans font-bold text-xs h-9"
+                      className="w-full rounded-xl border border-border bg-primary text-primary-foreground hover:bg-primary/90 font-sans font-bold text-xs h-9"
                     >
                       {inviting ? "Inviting..." : "Add Member"}
                     </Button>
@@ -384,7 +384,7 @@ export function TeamDashboardModal({
                     <Button
                       type="submit"
                       disabled={updating}
-                      className="font-sans font-bold text-xs h-10 px-5 rounded-xl bg-accent text-accent-foreground hover:bg-accent/90 shadow-none"
+                      className="font-sans font-bold text-xs h-10 px-5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-none"
                     >
                       {updating ? "Updating..." : "Save Workspace"}
                     </Button>

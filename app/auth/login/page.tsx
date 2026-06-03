@@ -51,7 +51,7 @@ function SignInForm() {
   return (
     <main className="relative flex-1 bg-dots flex items-center justify-center font-sans">
       {/* Logo — top left */}
-      <div className="absolute top-6 left-6 sm:top-8 sm:left-8 z-10">
+      <div className="absolute -top-6 left-6 sm:-top-8 sm:left-8 z-10">
         <Link href="/" className="font-sans font-bold text-sm tracking-tight text-foreground hover:text-accent transition-colors flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg bg-linear-to-tr from-accent to-accent/60 flex items-center justify-center text-accent-foreground font-black text-xs">
             S
@@ -118,7 +118,7 @@ function SignInForm() {
 
             <Button
               type="submit"
-              className="w-full bg-primary text-primary-foreground border border-border rounded-xl hover:bg-accent hover:text-accent-foreground font-sans font-bold text-base h-14 transition-all"
+              className="w-full bg-primary text-primary-foreground border border-border rounded-xl hover:bg-primary/90 hover:text-primary-foreground font-sans font-bold text-base h-14 transition-all"
               disabled={loading}
             >
               {loading ? (
@@ -186,7 +186,7 @@ function SignInForm() {
             <Link href={signUpHref}>
               <Button
                 variant="outline"
-                className="w-full rounded-xl border border-border font-sans font-bold text-sm h-12 bg-card hover:bg-accent hover:text-accent-foreground hover:border-accent transition-all"
+                className="w-full rounded-xl border border-border font-sans font-bold text-sm h-12 bg-card hover:bg-primary/90 hover:text-primary-foreground hover:border-accent transition-all"
               >
                 Create account
               </Button>

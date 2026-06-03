@@ -146,7 +146,7 @@ function DiscoverContent() {
             <div className="lg:hidden w-full">
               <Button
                 onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
-                className="w-full rounded-xl border border-border bg-accent text-accent-foreground hover:bg-accent/90 font-sans font-bold text-xs h-11 flex items-center justify-center gap-2 shadow-none transition-all"
+                className="w-full rounded-xl border border-border bg-primary text-primary-foreground hover:bg-primary/90 font-sans font-bold text-xs h-11 flex items-center justify-center gap-2 shadow-none transition-all"
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 {mobileFiltersOpen ? "Hide Filters [-]" : "Show Filters [+]"}
@@ -290,7 +290,7 @@ function DiscoverContent() {
               {(debouncedSearch || category || sort !== "popular" || hasImage) && (
                 <Button
                   onClick={resetFilters}
-                  className="w-full rounded-xl border border-border bg-primary text-primary-foreground hover:bg-accent hover:text-accent-foreground font-sans font-bold text-xs h-11 flex items-center justify-center gap-2 shadow-none transition-all"
+                  className="w-full rounded-xl border border-border bg-primary text-primary-foreground hover:bg-primary/90 hover:text-primary-foreground font-sans font-bold text-xs h-11 flex items-center justify-center gap-2 shadow-none transition-all"
                 >
                   <Trash2 className="h-4 w-4" />
                   Reset Filter Deck

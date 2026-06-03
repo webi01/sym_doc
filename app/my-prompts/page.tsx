@@ -49,6 +49,8 @@ export default function MyPromptsPage() {
   });
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+
   // Debounce search input
   useEffect(() => {
     if (debounceRef.current) clearTimeout(debounceRef.current);
@@ -59,7 +61,6 @@ export default function MyPromptsPage() {
   }, [search]);
 
   const loadPrompts = useCallback(async () => {
-    setLoading(true);
     try {
       const params = new URLSearchParams();
       params.set("tab", "my");
@@ -71,15 +72,15 @@ export default function MyPromptsPage() {
       const response = await fetch(`/api/prompts?${params}`);
       if (response.ok) {
         const data = await response.json();
-        const prompts = data.prompts || [];
-        setPrompts(prompts);
+        const fetchedPrompts = data.prompts || [];
+        setPrompts(fetchedPrompts);
         setStats({
-          total: data.total ?? prompts.length,
-          totalLikes: prompts.reduce(
+          total: data.total ?? fetchedPrompts.length,
+          totalLikes: fetchedPrompts.reduce(
             (sum: number, p: Prompt) => sum + p.likes,
             0,
           ),
-          totalCopies: prompts.reduce(
+          totalCopies: fetchedPrompts.reduce(
             (sum: number, p: Prompt) => sum + p.copyCount,
             0,
           ),
@@ -89,6 +90,7 @@ export default function MyPromptsPage() {
       toast.error("Failed to load prompts");
     } finally {
       setLoading(false);
+      setIsInitialLoad(false);
     }
   }, [debouncedSearch, filter]);
 
@@ -185,7 +187,7 @@ export default function MyPromptsPage() {
                 </p>
               </div>
               <Link href="/chat" className="shrink-0 w-full sm:w-auto">
-                <Button className="w-full sm:w-auto rounded-xl border border-border bg-accent text-accent-foreground hover:bg-accent/90 transition-all font-sans font-bold text-xs h-10 px-4">
+                <Button className="w-full sm:w-auto rounded-xl border border-border bg-primary text-primary-foreground hover:bg-primary/90 transition-all font-sans font-bold text-xs h-10 px-4">
                   <Plus className="w-4 h-4 mr-1.5" />
                   New Protocol
                 </Button>
@@ -222,7 +224,7 @@ export default function MyPromptsPage() {
             </div>
 
             {/* Main Content Grid */}
-            {loading ? (
+            {loading && isInitialLoad ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <PromptCardSkeleton key={i} />
@@ -241,7 +243,7 @@ export default function MyPromptsPage() {
                 </p>
                 {!search && filter === "all" && (
                   <Link href="/chat">
-                    <Button className="rounded-xl border border-border bg-accent text-accent-foreground hover:bg-accent/90 transition-all font-sans font-bold text-xs h-11 px-5">
+                    <Button className="rounded-xl border border-border bg-primary text-primary-foreground hover:bg-primary/90 transition-all font-sans font-bold text-xs h-11 px-5">
                       Initialize First Protocol
                     </Button>
                   </Link>

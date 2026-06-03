@@ -43,7 +43,7 @@ export function PromptVariableForm({ content }: PromptVariableFormProps) {
   };
 
   return (
-    <div className="rounded-2xl border border-border bg-card mt-6 overflow-hidden">
+    <div className="rounded-2xl border border-border bg-card overflow-hidden">
       {/* Header */}
       <div className="p-4 border-b border-border bg-accent/10 text-accent flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -108,7 +108,7 @@ export function PromptVariableForm({ content }: PromptVariableFormProps) {
             onClick={handleCopy}
             className={`rounded-xl border border-border font-sans font-bold text-sm h-11 px-6 transition-all ${
               copied
-                ? "bg-accent text-accent-foreground border-accent"
+                ? "bg-primary text-primary-foreground border-accent"
                 : "bg-primary text-primary-foreground hover:bg-primary/95"
             }`}
           >

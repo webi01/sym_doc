@@ -99,7 +99,7 @@ print(response.content)`,
   };
 
   return (
-    <div className="rounded-2xl border border-border bg-card mt-6 overflow-hidden">
+    <div className="rounded-2xl border border-border bg-card mt-0 overflow-hidden">
       {/* Header */}
       <div className="p-4 border-b border-border bg-primary text-primary-foreground flex items-center justify-between">
         <div className="flex items-center gap-2">

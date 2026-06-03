@@ -90,7 +90,7 @@ export async function getPrompts(options: {
   }
 
   const [prompts, total] = await Promise.all([
-    collection.find(query).sort(sortOptions).skip(skip).limit(limit).toArray(),
+    collection.find(query, { projection: { resultImageUrl: 0 } }).sort(sortOptions).skip(skip).limit(limit).toArray(),
     collection.countDocuments(query),
   ]);
 
@@ -148,6 +148,7 @@ export async function createPrompt(
     tags: input.tags || [],
     resultImageUrl: input.resultImageUrl,
     resultImageAlt: input.resultImageAlt,
+    hasImage: !!input.resultImageUrl,
     createdAt: now,
     updatedAt: now,
   };
@@ -171,6 +172,10 @@ export async function updatePrompt(
     ...input,
     updatedAt: Date.now(),
   };
+
+  if (input.resultImageUrl !== undefined) {
+    updateData.hasImage = !!input.resultImageUrl;
+  }
 
   const query: Record<string, unknown> = { _id: new ObjectId(id) };
   if (authorId) {

@@ -1,30 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
+import { ArrowRight, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 export function HomeSearch() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
-  const [placeholderText, setPlaceholderText] = useState("Describe the agent you want to build...");
-
-  useEffect(() => {
-    const placeholders = [
-      "Describe the agent you want to build...",
-      "Review React code for security vulnerabilities...",
-      "Create an incident response protocol...",
-      "Build a customer support agent...",
-    ];
-    let index = 0;
-    const interval = setInterval(() => {
-      index = (index + 1) % placeholders.length;
-      setPlaceholderText(placeholders[index]);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, []);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,24 +18,43 @@ export function HomeSearch() {
   };
 
   return (
-    <form onSubmit={handleSearchSubmit} className="w-full max-w-2xl relative mb-10 group animate-in fade-in slide-in-from-bottom-10 duration-1000 delay-500">
-      <div className="relative bg-background/80 backdrop-blur-xl border border-border/80 focus-within:border-foreground/30 focus-within:ring-2 ring-foreground/5 rounded-2xl p-2 flex items-center transition-all duration-300 shadow-sm">
-        <Search className="w-5 h-5 ml-3 text-muted-foreground/50 shrink-0" />
-        <Input 
+    <form
+      onSubmit={handleSearchSubmit}
+      className="w-full max-w-2xl mx-auto mb-12 animate-in fade-in slide-in-from-bottom-4 duration-700"
+    >
+      <div className="relative flex items-center bg-background/80 backdrop-blur-md border border-border/80 rounded-2xl p-1.5 pr-2 focus-within:border-foreground/30 focus-within:ring-2 focus-within:ring-foreground/5 transition-all duration-200 shadow-xl shadow-black/[0.02]">
+        {/* Sleek Terminal Prompt identifier instead of a generic search icon */}
+        <div className="flex items-center justify-center pl-3 text-muted-foreground/50 shrink-0 select-none">
+          <Terminal className="w-4 h-4" />
+        </div>
+
+        {/* Clean native input to avoid fighting default design-system input ring behaviors */}
+        <input
+          type="text"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder={placeholderText}
-          className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent h-12 sm:h-14 text-base sm:text-lg px-4 w-full text-foreground placeholder:text-muted-foreground/50 shadow-none font-medium transition-all"
+          placeholder="Describe the agent you want to build..."
+          className="w-full h-11 bg-transparent px-3 text-sm md:text-base text-foreground placeholder:text-muted-foreground/50 focus:outline-none border-0 ring-0 min-w-0"
         />
-        <div className="hidden sm:flex items-center gap-1 mr-4">
-          <kbd className="h-6 px-2 text-[11px] font-mono font-medium rounded border border-border bg-muted/50 text-muted-foreground flex items-center">⌘</kbd>
-          <kbd className="h-6 px-2 text-[11px] font-mono font-medium rounded border border-border bg-muted/50 text-muted-foreground flex items-center">K</kbd>
-        </div>
+
+        {/* Clean keyboard shortcut integration — hides cleanly when input has focus or long text */}
+        {!searchQuery && (
+          <div className="hidden md:flex items-center gap-1 px-2 text-muted-foreground pointer-events-none transition-opacity duration-150">
+            <kbd className="h-5 min-w-[20px] inline-flex items-center justify-center text-[10px] font-mono rounded border border-border bg-muted/50 px-1 select-none">
+              ⌘
+            </kbd>
+            <kbd className="h-5 min-w-[20px] inline-flex items-center justify-center text-[10px] font-mono rounded border border-border bg-muted/50 px-1 select-none">
+              K
+            </kbd>
+          </div>
+        )}
+
         <Button
           type="submit"
-          className="h-10 sm:h-12 px-6 shrink-0 rounded-xl bg-foreground text-background hover:bg-foreground/90 transition-transform font-bold shadow-none"
+          size="sm"
+          className="h-9 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 font-medium px-4 shadow-none transition-all duration-150 flex items-center gap-1.5 shrink-0 group border-0"
         >
-          Go
+          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
         </Button>
       </div>
     </form>

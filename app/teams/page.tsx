@@ -4,8 +4,9 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Plus, Users, ArrowRight } from "lucide-react";
+import { Plus, Users, ArrowRight, Folder } from "lucide-react";
 import { toast } from "sonner";
+import { RecentTeamPrompts } from "@/components/teams/RecentTeamPrompts";
 
 interface Team {
   id: string;
@@ -86,7 +87,7 @@ export default function TeamsHubPage() {
           </div>
           <Button
             onClick={() => setShowCreateForm(!showCreateForm)}
-            className="w-full sm:w-auto rounded-xl border border-border bg-accent text-accent-foreground hover:bg-accent/90 transition-all font-sans font-bold text-xs h-10 px-4"
+            className="w-full sm:w-auto rounded-xl border border-border bg-primary text-primary-foreground hover:bg-primary/90 transition-all font-sans font-bold text-xs h-10 px-4"
           >
             {showCreateForm ? "Cancel" : (
               <>
@@ -127,6 +128,10 @@ export default function TeamsHubPage() {
           </form>
         )}
 
+        {!loading && teams.length > 0 && (
+          <RecentTeamPrompts teams={teams.map(t => ({ id: t.id, name: t.name }))} />
+        )}
+
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {[1, 2, 3].map((i) => (
@@ -143,26 +148,38 @@ export default function TeamsHubPage() {
             <Button onClick={() => setShowCreateForm(true)}>Create your first team</Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {teams.map((team) => (
-              <Link key={team.id} href={`/teams/${team.id}`}>
-                <div className="bg-card border border-border hover:border-accent hover:shadow-sm transition-all rounded-2xl p-5 h-full flex flex-col group cursor-pointer">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-10 h-10 rounded-lg bg-foreground/5 flex items-center justify-center text-foreground group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
-                      <Users className="w-5 h-5" />
+          <div>
+            <h2 className="text-sm font-sans font-bold text-muted-foreground uppercase tracking-wider mb-4 flex items-center gap-2">
+              <Users className="w-4 h-4" />
+              Your Workspaces
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {teams.map((team) => (
+                <Link key={team.id} href={`/teams/${team.id}`}>
+                  <div className="bg-card border border-border hover:border-accent hover:shadow-sm transition-all rounded-2xl p-5 h-full flex flex-col group cursor-pointer relative overflow-hidden">
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-accent/5 rounded-bl-[100px] -z-10 group-hover:bg-accent/10 transition-colors" />
+                    
+                    <div className="flex items-center gap-3 mb-3">
+                      <div className="w-10 h-10 rounded-lg bg-foreground/5 flex items-center justify-center text-foreground group-hover:bg-accent group-hover:text-accent-foreground transition-colors">
+                        <Folder className="w-5 h-5" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-sans font-bold text-lg truncate">{team.name}</h3>
+                      </div>
                     </div>
-                    <h3 className="font-sans font-bold text-lg truncate flex-1">{team.name}</h3>
+                    
+                    <p className="text-xs text-muted-foreground mb-4 line-clamp-2 flex-1">
+                      {team.description || "No description provided."}
+                    </p>
+                    
+                    <div className="flex items-center justify-between text-xs font-semibold text-accent mt-auto border-t border-border pt-4">
+                      <span>Open Workspace</span>
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    </div>
                   </div>
-                  <p className="text-xs text-muted-foreground mb-4 line-clamp-2 flex-1">
-                    {team.description || "No description provided."}
-                  </p>
-                  <div className="flex items-center justify-between text-xs font-semibold text-accent mt-auto">
-                    <span>Manage Team</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              ))}
+            </div>
           </div>
         )}
       </div>

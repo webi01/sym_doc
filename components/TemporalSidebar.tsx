@@ -30,7 +30,7 @@ export function TemporalSidebar() {
 
       <div className="p-4">
         <Link href="/">
-          <button className="w-full flex items-center justify-center gap-2 p-2 rounded-xl bg-accent text-accent-foreground font-sans font-bold text-sm transition-all">
+          <button className="w-full flex items-center justify-center gap-2 p-2 rounded-xl bg-primary text-primary-foreground font-sans font-bold text-sm transition-all">
             <PlusCircle className="w-4 h-4" />
             New Stream
           </button>

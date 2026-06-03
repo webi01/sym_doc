@@ -385,7 +385,7 @@ export function SettingsModal() {
                     </div>
                     
                     <div className="flex justify-end pt-4">
-                       <Button onClick={handleSave} disabled={saving} className="h-9 px-6 rounded-md shadow-none font-medium bg-foreground text-background hover:bg-foreground/90">
+                       <Button onClick={handleSave} disabled={saving} className="h-9 px-6 rounded-md shadow-none font-medium bg-primary text-primary-foreground hover:bg-primary/90">
                          {saving ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
                          Save Keys
                        </Button>

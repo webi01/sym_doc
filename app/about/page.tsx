@@ -88,7 +88,7 @@ export default function About() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
             <Link href="/discover">
-              <Button className="h-11 px-6 rounded-lg bg-foreground text-background hover:bg-foreground/90 font-bold text-sm shadow-none">
+              <Button className="h-11 px-6 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 font-bold text-sm shadow-none">
                 Browse registry <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </Link>
@@ -165,27 +165,18 @@ export default function About() {
       {/* CTA */}
       <section className="border-b border-border/40">
         <div className="max-w-300 mx-auto px-6 py-20 sm:py-24">
-          <div className="rounded-2xl bg-foreground text-background p-10 sm:p-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 relative overflow-hidden">
-            <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.04] mix-blend-overlay pointer-events-none" />
-            <div className="relative z-10 max-w-lg">
-              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-3">
-                Ready to build?
-              </h2>
-              <p className="text-background/70 font-medium text-sm leading-relaxed">
-                Start with the community registry or open Studio to engineer your first protocol.
+          <div className="rounded-2xl bg-primary text-primary-foreground p-10 sm:p-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 relative overflow-hidden">
+            <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.05] mix-blend-overlay" />
+            <div className="relative z-10 max-w-xl">
+              <h2 className="text-3xl font-bold tracking-tight mb-3">Build agents the right way.</h2>
+              <p className="text-primary-foreground/70 font-medium">
+                Join the leading engineering teams deploying AI systems with Symdoc's infrastructure.
               </p>
             </div>
-            <div className="relative z-10 flex flex-col sm:flex-row gap-3 shrink-0">
-              <Link href="/auth/register">
-                <Button className="h-10 px-5 rounded-lg bg-background text-foreground hover:bg-background/90 font-bold text-sm shadow-none">
-                  Create account
-                </Button>
-              </Link>
-              <Link href="/discover">
-                <Button variant="outline" className="h-10 px-5 rounded-lg border-background/20 bg-transparent text-background hover:bg-background/10 font-bold text-sm shadow-none">
-                  Browse registry
-                </Button>
-              </Link>
+            <div className="relative z-10 shrink-0">
+              <Button className="h-12 px-8 rounded-xl bg-primary-foreground text-primary hover:bg-primary-foreground/90 font-bold shadow-none">
+                Get Started <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
             </div>
           </div>
         </div>

@@ -828,11 +828,11 @@ export function PromptPanel({
       <div className="shrink-0 border-t border-border bg-background p-5">
         <div className="flex gap-2">
           {/* Export split button — P2 */}
-          <div className="flex flex-1 items-center bg-accent text-accent-foreground rounded-2xl border border-accent/20 overflow-hidden hover:bg-accent/90 focus-within:ring-2 focus-within:ring-accent/40 transition-all shadow-none h-11 relative" ref={exportMenuRef}>
+          <div className="flex flex-1 items-center bg-primary text-primary-foreground rounded-2xl border border-primary/20 overflow-hidden hover:bg-primary/90 focus-within:ring-2 focus-within:ring-primary/40 transition-all shadow-none h-11 relative" ref={exportMenuRef}>
             <Button
               onClick={() => handleExport("text")}
               disabled={!localPrompt.trim()}
-              className="flex-1 bg-transparent hover:bg-black/5 active:bg-black/10 text-accent-foreground font-sans font-bold text-xs border-0 rounded-none h-full justify-start pl-4 flex items-center gap-2"
+              className="flex-1 bg-transparent hover:bg-black/10 active:bg-black/20 text-primary-foreground font-sans font-bold text-xs border-0 rounded-none h-full justify-start pl-4 flex items-center gap-2"
             >
               {copied ? (
                 <Check className="w-4 h-4 shrink-0" />
@@ -842,13 +842,13 @@ export function PromptPanel({
               {copied ? "Copied" : "Copy Payload"}
             </Button>
             
-            <div className="w-[1px] h-5 bg-accent-foreground/20 shrink-0" />
+            <div className="w-[1px] h-5 bg-primary-foreground/20 shrink-0" />
             
             <div className="relative h-full flex items-center">
               <Button
                 onClick={() => setShowExportMenu((v) => !v)}
                 disabled={!localPrompt.trim()}
-                className="bg-transparent hover:bg-black/5 active:bg-black/10 text-accent-foreground border-0 rounded-none h-full px-3"
+                className="bg-transparent hover:bg-black/10 active:bg-black/20 text-primary-foreground border-0 rounded-none h-full px-3"
               >
                 <ChevronDown className="w-4 h-4 shrink-0" />
               </Button>
@@ -978,7 +978,7 @@ export function PromptPanel({
               <Button
                 onClick={handleGenerate}
                 disabled={!generateDescription.trim() || generating}
-                className="font-sans font-bold text-xs h-10 px-6 rounded-xl bg-accent text-accent-foreground hover:bg-accent/90 transition-all shadow-none disabled:opacity-50"
+                className="font-sans font-bold text-xs h-10 px-6 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-none disabled:opacity-50"
               >
                 {generating ? (
                   <>
@@ -1201,7 +1201,7 @@ export function PromptPanel({
               <Button
                 onClick={handleSave}
                 disabled={!saveForm.title.trim()}
-                className="font-sans font-bold text-xs h-10 px-6 rounded-xl bg-accent text-accent-foreground hover:bg-accent/90 transition-all shadow-none disabled:opacity-50"
+                className="font-sans font-bold text-xs h-10 px-6 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-none disabled:opacity-50"
               >
                 Save
               </Button>

@@ -56,7 +56,11 @@ export async function GET(
     }
   }
 
-  return NextResponse.json({ ...prompt, liked });
+  return NextResponse.json({ ...prompt, liked }, {
+    headers: {
+      "Cache-Control": "private, max-age=10, stale-while-revalidate=60",
+    }
+  });
 }
 
 export async function PATCH(

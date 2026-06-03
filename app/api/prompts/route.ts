@@ -82,7 +82,14 @@ export async function GET(request: NextRequest) {
     const likedIds = await getLikedPromptIds(result.prompts.map((p) => p.id), currentUserId);
     const enrichedPrompts = result.prompts.map((p) => ({ ...p, liked: likedIds.has(p.id) }));
 
-    return NextResponse.json({ prompts: enrichedPrompts, total: result.total });
+    return NextResponse.json(
+      { prompts: enrichedPrompts, total: result.total },
+      {
+        headers: {
+          "Cache-Control": "private, max-age=5, stale-while-revalidate=30",
+        },
+      }
+    );
   }
 
   const result = await getPrompts({
@@ -103,7 +110,14 @@ export async function GET(request: NextRequest) {
     : new Set<string>();
   const enrichedPrompts = result.prompts.map((p) => ({ ...p, liked: likedIds.has(p.id) }));
 
-  return NextResponse.json({ prompts: enrichedPrompts, total: result.total });
+  return NextResponse.json(
+    { prompts: enrichedPrompts, total: result.total },
+    {
+      headers: {
+        "Cache-Control": "private, max-age=5, stale-while-revalidate=30",
+      },
+    }
+  );
 }
 
 export async function POST(request: NextRequest) {

@@ -269,29 +269,6 @@ export function PromptCard({
         <p className="text-sm text-muted-foreground font-sans line-clamp-3 mb-4 flex-1 leading-relaxed">
           {prompt.description || "No description provided."}
         </p>
-
-        {prompt.resultImageUrl && (
-          <Link
-            href={`/prompt/${prompt.id}`}
-            className="block border border-border bg-foreground/5 overflow-hidden group/image rounded-xl"
-          >
-            <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border bg-card text-[10px] font-sans font-bold text-foreground/60">
-              <span className="flex items-center gap-2">
-                <ImageIcon className="w-3 h-3 text-accent" />
-                Result snapshot
-              </span>
-              <span className="text-accent group-hover/image:text-foreground transition-colors">
-                View
-              </span>
-            </div>
-            <img
-              src={prompt.resultImageUrl}
-              alt={prompt.resultImageAlt || `${prompt.title} result screenshot`}
-              className="w-full h-32 object-cover transition-transform duration-200 group-hover/image:scale-105"
-              loading="lazy"
-            />
-          </Link>
-        )}
       </div>
 
       <div className="bg-card/45 border-t border-border p-4 flex flex-col gap-3">
@@ -323,7 +300,7 @@ export function PromptCard({
             variant="outline"
             className={`rounded-xl border border-border font-sans font-bold text-xs h-8 px-4 transition-all ${
               copied
-                ? "bg-accent text-accent-foreground border-accent"
+                ? "bg-primary text-primary-foreground border-accent"
                 : "bg-card hover:bg-foreground/5"
             }`}
           >

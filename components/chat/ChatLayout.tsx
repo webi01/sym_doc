@@ -369,6 +369,7 @@ export function ChatLayout({
 
       <ChatPanel
         chat={currentChat}
+        activeChatId={activeChatId}
         messages={messages}
         onSendMessage={addMessage}
         onRetry={() => {

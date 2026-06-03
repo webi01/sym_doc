@@ -49,7 +49,7 @@ export function NavBar() {
                   pathname.includes("/docs") && "hidden",
                 )}
               >
-                <div className="w-6 h-6 rounded-full bg-foreground flex items-center justify-center text-background font-black text-[10px]">
+                <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-black text-[10px]">
                   S
                 </div>
                 SYMDOC
@@ -95,7 +95,7 @@ export function NavBar() {
             ) : session?.user ? (
               <div className="flex items-center gap-4">
                 <Link href="/chat">
-                  <Button className="hidden sm:flex bg-accent text-accent-foreground hover:bg-accent/90 font-bold px-5 h-9 rounded-xl">
+                  <Button className="hidden sm:flex bg-primary text-primary-foreground hover:bg-primary/90 font-bold px-5 h-9 rounded-xl">
                     Studio
                   </Button>
                 </Link>
@@ -112,7 +112,7 @@ export function NavBar() {
                   </button>
                 </Link>
                 <Link href="/auth/register">
-                  <Button className="bg-accent text-accent-foreground hover:bg-accent/90 font-bold px-5 h-9 rounded-xl">
+                  <Button className="bg-primary text-primary-foreground hover:bg-primary/90 font-bold px-5 h-9 rounded-xl">
                     Try Studio ↗
                   </Button>
                 </Link>
@@ -139,7 +139,7 @@ export function NavBar() {
           href="/"
           className="font-sans font-bold text-base tracking-tight text-foreground flex items-center gap-2"
         >
-          <div className="w-6 h-6 bg-foreground rounded-full flex items-center justify-center shrink-0">
+          <div className="w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center shrink-0">
             <span className="text-background text-[10px] font-black leading-none">
               S
             </span>
@@ -168,7 +168,7 @@ export function NavBar() {
               <Link href="/auth/register">
                 <Button
                   size="sm"
-                  className="rounded-lg border border-border bg-accent text-accent-foreground text-[11px] font-sans font-semibold h-8 px-2.5 hover:bg-accent/90"
+                  className="rounded-lg border border-border bg-primary text-primary-foreground text-[11px] font-sans font-semibold h-8 px-2.5 hover:bg-primary/90"
                 >
                   Sign up
                 </Button>

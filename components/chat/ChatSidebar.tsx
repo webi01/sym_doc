@@ -486,7 +486,7 @@ export function ChatSidebar({
         <div className="p-4 border-t border-border bg-card/40 shrink-0 text-center select-none">
           <Button
             onClick={() => router.push("/auth/register")}
-            className="w-full bg-accent text-accent-foreground font-sans font-bold text-xs h-9 rounded-xl border border-accent/10 transition-all"
+            className="w-full bg-primary text-primary-foreground font-sans font-bold text-xs h-9 rounded-xl border border-accent/10 transition-all"
           >
             Deploy Workspaces Node
           </Button>

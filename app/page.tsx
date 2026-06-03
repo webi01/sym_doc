@@ -50,13 +50,12 @@ export default async function Home() {
         
         <HomeSearch />
 
-        <div className="flex flex-col items-center gap-5 animate-in fade-in duration-1000 delay-700 opacity-60">
-          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Trusted by engineering teams at</p>
-          <div className="flex items-center gap-8 sm:gap-12 grayscale opacity-70">
-            <span className="font-bold text-xl tracking-tighter flex items-center gap-1"><Zap className="w-5 h-5 fill-current"/> Vercel</span>
-            <span className="font-bold text-xl tracking-tight flex items-center gap-1"><Command className="w-5 h-5"/> Raycast</span>
-            <span className="font-serif italic text-xl font-medium">Anthropic</span>
-            <span className="font-bold text-xl tracking-tight hidden sm:block">Linear</span>
+        <div className="flex flex-col items-center gap-5 animate-in fade-in duration-1000 delay-700 mt-4 border-t border-border/50 pt-8 w-full max-w-2xl">
+          <div className="flex flex-wrap justify-center items-center gap-x-8 gap-y-4 text-muted-foreground/80">
+            <span className="flex items-center gap-2 text-sm font-semibold"><Code2 className="w-4 h-4" /> Production-Ready</span>
+            <span className="flex items-center gap-2 text-sm font-semibold"><Workflow className="w-4 h-4" /> Version Controlled</span>
+            <span className="flex items-center gap-2 text-sm font-semibold"><Fingerprint className="w-4 h-4" /> Zero-Trust Security</span>
+            <span className="flex items-center gap-2 text-sm font-semibold hidden sm:flex"><Network className="w-4 h-4" /> Built for Scale</span>
           </div>
         </div>
       </section>
@@ -108,7 +107,7 @@ export default async function Home() {
                     {featured[0].description}
                   </p>
                   <div className="flex items-center gap-3">
-                    <div className="w-6 h-6 rounded-full bg-foreground flex items-center justify-center text-[10px] text-background font-bold">S</div>
+                    <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-[10px] text-primary-foreground font-bold">S</div>
                     <span className="text-sm font-semibold text-foreground">Symdoc Engineering</span>
                   </div>
                 </div>
@@ -141,7 +140,7 @@ export default async function Home() {
                   </div>
                   <div className="relative z-10 flex items-center justify-between mt-4">
                     <div className="flex items-center gap-2">
-                      <div className="w-5 h-5 rounded-full bg-foreground flex items-center justify-center text-[8px] text-background font-bold">S</div>
+                      <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center text-[8px] text-primary-foreground font-bold">S</div>
                       <span className="text-xs font-semibold text-foreground">Symdoc</span>
                     </div>
                     <div className="opacity-0 group-hover:opacity-100 transition-opacity transform -translate-x-2 group-hover:translate-x-0">
@@ -317,7 +316,7 @@ export default async function Home() {
 
       {/* 6. High-Contrast CTA Section */}
       <section className="py-24 px-6 border-t border-border/30">
-        <div className="max-w-[1200px] mx-auto rounded-3xl bg-foreground text-background p-12 sm:p-20 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-12">
+        <div className="max-w-[1200px] mx-auto rounded-3xl bg-primary text-primary-foreground p-12 sm:p-20 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-12">
           {/* Subtle noise on dark bg */}
           <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.05] mix-blend-overlay" />
           
@@ -325,17 +324,17 @@ export default async function Home() {
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
               Deploy protocols with confidence.
             </h2>
-            <p className="text-base text-background/70 font-medium mb-8">
+            <p className="text-base text-primary-foreground/70 font-medium mb-8">
               The infrastructure for agentic systems. Version controlled, observable, and built for engineering teams.
             </p>
             <div className="flex flex-col sm:flex-row items-center gap-3">
               <Link href="/auth/register">
-                <Button className="rounded-lg bg-background text-foreground hover:bg-background/90 h-10 px-6 text-sm font-bold w-full sm:w-auto shadow-none">
+                <Button className="rounded-lg bg-primary-foreground text-primary hover:bg-primary-foreground/90 h-10 px-6 text-sm font-bold w-full sm:w-auto shadow-none">
                   Initialize Workspace
                 </Button>
               </Link>
               <Link href="/about">
-                <Button variant="outline" className="rounded-lg border-background/20 bg-transparent text-background hover:bg-background/10 h-10 px-6 text-sm font-bold w-full sm:w-auto shadow-none">
+                <Button variant="outline" className="rounded-lg border-primary-foreground/20 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 h-10 px-6 text-sm font-bold w-full sm:w-auto shadow-none">
                   Read Documentation
                 </Button>
               </Link>
@@ -343,11 +342,11 @@ export default async function Home() {
           </div>
           
           <div className="relative z-10 hidden md:flex flex-col gap-3 opacity-60">
-             <div className="font-mono text-[10px] text-background/40">~/symdoc-cli</div>
-             <div className="font-mono text-xs bg-background/10 border border-background/20 rounded-lg p-4 w-64 text-background/80">
-                <div className="text-background/50 mb-2"># Install CLI</div>
+             <div className="font-mono text-[10px] text-primary-foreground/40">~/symdoc-cli</div>
+             <div className="font-mono text-xs bg-primary-foreground/10 border border-primary-foreground/20 rounded-lg p-4 w-64 text-primary-foreground/80">
+                <div className="text-primary-foreground/50 mb-2"># Install CLI</div>
                 <div>$ npm i -g @symdoc/cli</div>
-                <div className="text-background/50 mt-4 mb-2"># Deploy protocol</div>
+                <div className="text-primary-foreground/50 mt-4 mb-2"># Deploy protocol</div>
                 <div>$ symdoc deploy ./agent.ts</div>
              </div>
           </div>
@@ -361,7 +360,7 @@ export default async function Home() {
           <div className="col-span-2 flex flex-col justify-between h-full">
             <div>
               <Link href="/" className="font-sans font-bold text-base tracking-tight flex items-center gap-2 text-foreground mb-4 inline-flex">
-                <div className="w-5 h-5 rounded-full bg-foreground flex items-center justify-center text-background font-black text-[9px]">
+                <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-black text-[9px]">
                   S
                 </div>
                 Symdoc

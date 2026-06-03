@@ -48,6 +48,7 @@ export interface Prompt {
   tags: string[];
   resultImageUrl?: string;
   resultImageAlt?: string;
+  hasImage?: boolean;
   createdAt: number;
   updatedAt: number;
   liked?: boolean;
@@ -64,6 +65,7 @@ export interface CreatePromptInput {
   tags?: string[];
   resultImageUrl?: string;
   resultImageAlt?: string;
+  hasImage?: boolean;
 }
 
 export interface UpdatePromptInput {
@@ -77,6 +79,7 @@ export interface UpdatePromptInput {
   tags?: string[];
   resultImageUrl?: string;
   resultImageAlt?: string;
+  hasImage?: boolean;
 }
 
 export const CATEGORIES: {

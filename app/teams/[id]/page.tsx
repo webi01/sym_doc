@@ -244,7 +244,7 @@ export default function TeamDashboardPage({ params }: { params: Promise<{ id: st
               </p>
             </div>
             <Link href={`/chat?teamId=${id}`}>
-              <Button className="hidden sm:flex bg-foreground text-background hover:bg-foreground/90 font-bold px-4">
+              <Button className="hidden sm:flex bg-primary text-primary-foreground hover:bg-primary/90 font-bold px-4">
                 <Plus className="w-4 h-4 mr-2" />
                 New Team Prompt
               </Button>

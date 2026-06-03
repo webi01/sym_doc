@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { getPromptById, isPromptLikedByUser } from "@/lib/prompts-db";
 import { auth } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
-import { Heart, Copy, Image as ImageIcon } from "lucide-react";
+import { Heart, Copy, Image as ImageIcon, Calendar, User, Code2 } from "lucide-react";
 import { CATEGORIES } from "@/types/prompt";
 import { PromptDetailActions } from "@/components/prompts/PromptDetailActions";
 import { PromptVariableForm } from "@/components/prompts/PromptVariableForm";
@@ -38,10 +38,12 @@ export default async function PromptDetailPage({
     prompt.category;
 
   return (
-    <div className="flex-1 min-h-[calc(100vh-56px)] bg-dots">
-      <div className="max-w-4xl mx-auto p-4 sm:p-6 pt-8 sm:pt-12 pb-12">
-        <div className="mb-6 sm:mb-8 border-b border-border pb-6 sm:pb-8">
-          <div className="flex flex-wrap items-center gap-2 mb-3 sm:mb-4">
+    <div className="flex-1 min-h-[calc(100vh-56px)] bg-dots pb-20">
+      <div className="max-w-7xl mx-auto p-4 sm:p-6 pt-8 sm:pt-10">
+        
+        {/* Top Header Section */}
+        <div className="mb-8">
+          <div className="flex flex-wrap items-center gap-2 mb-4">
             {prompt.isOfficial && (
               <Badge
                 variant="outline"
@@ -58,98 +60,143 @@ export default async function PromptDetailPage({
             </Badge>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-sans font-extrabold tracking-tight mb-4 text-foreground wrap-break-word">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-sans font-extrabold tracking-tight mb-6 text-foreground break-words max-w-4xl">
             {prompt.title}
           </h1>
-
-          <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-[10px] sm:text-xs font-sans font-semibold text-muted-foreground">
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block shrink-0" />
-              AUTHOR: {prompt.authorName}
-            </span>
-            <span className="hidden sm:inline">{`//`}</span>
-            <span>
-              {new Date(prompt.createdAt)
-                .toLocaleDateString(undefined, {
-                  year: "numeric",
-                  month: "2-digit",
-                  day: "2-digit",
-                })
-                .replace(/\//g, "-")}
-            </span>
-            <span className="hidden sm:inline">{`//`}</span>
-            <span className="flex items-center gap-1.5">
-              <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              {prompt.likes} LIKES
-            </span>
-            <span className="hidden sm:inline">{`//`}</span>
-            <span className="flex items-center gap-1.5">
-              <Copy className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              {prompt.copyCount} DEPLOYMENTS
-            </span>
-          </div>
         </div>
 
-        <div className="mb-8 sm:mb-12">
-          {prompt.description && (
-            <div className="bg-card border border-border p-5 sm:p-6 mb-6 sm:mb-8 rounded-2xl">
-              <p className="font-sans font-bold text-base sm:text-lg mb-2 text-foreground">
-                Overview
-              </p>
-              <p className="font-sans text-sm sm:text-base leading-relaxed text-muted-foreground">
-                {prompt.description}
-              </p>
-            </div>
-          )}
+        {/* Main Two-Column Layout */}
+        <div className="flex flex-col lg:flex-row gap-8 items-start">
+          
+          {/* Left Column (Canvas) */}
+          <div className="flex-1 w-full min-w-0 space-y-8">
+            
+            {/* Overview Box */}
+            {prompt.description && (
+              <div className="bg-card border border-border p-5 sm:p-6 rounded-2xl">
+                <p className="font-sans font-bold text-base sm:text-lg mb-2 text-foreground">
+                  Overview
+                </p>
+                <p className="font-sans text-sm sm:text-base leading-relaxed text-muted-foreground">
+                  {prompt.description}
+                </p>
+              </div>
+            )}
 
-          {prompt.resultImageUrl && (
-            <div className="bg-card border border-border p-0 mb-6 sm:mb-8 rounded-2xl relative overflow-hidden">
-              <div className="border-b border-border bg-muted/40 p-4 flex items-center gap-3">
-                <ImageIcon className="w-4 h-4 text-muted-foreground" />
-                <div className="min-w-0">
-                  <span className="font-sans font-bold text-sm sm:text-base truncate block text-foreground">
-                    Result preview
-                  </span>
-                  <span className="font-sans text-[10px] text-muted-foreground block">
-                    Example output from the author
-                  </span>
+            {/* Main Prompt Block */}
+            <div className="bg-card border border-border rounded-2xl relative overflow-hidden">
+              <div className="border-b border-border bg-muted/40 p-4 flex justify-between items-center">
+                <div className="flex items-center gap-2 text-foreground font-sans font-bold text-sm sm:text-base">
+                  <Code2 className="w-4 h-4 text-accent" />
+                  System prompt
+                </div>
+                <div className="flex gap-1.5 shrink-0 ml-2">
+                  <div className="w-2.5 h-2.5 rounded-full bg-border" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-border" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-accent/80" />
                 </div>
               </div>
-              <img
-                src={prompt.resultImageUrl}
-                alt={
-                  prompt.resultImageAlt || `${prompt.title} result screenshot`
-                }
-                className="w-full max-h-130 object-contain bg-foreground/5"
-              />
-              <p className="border-t border-border p-3 sm:p-4 text-xs font-sans font-medium text-muted-foreground">
-                {prompt.resultImageAlt ||
-                  "No additional screenshot notes provided."}
-              </p>
+              <pre className="p-4 sm:p-6 overflow-x-auto text-xs sm:text-sm font-mono text-foreground leading-relaxed whitespace-pre-wrap selection:bg-accent/20">
+                {prompt.content}
+              </pre>
             </div>
-          )}
 
-          <div className="bg-card border border-border p-0 mb-6 sm:mb-8 rounded-2xl relative overflow-hidden">
-            <div className="border-b border-border bg-muted/40 p-4 flex justify-between items-center">
-              <span className="font-sans font-bold text-sm sm:text-base truncate text-foreground">
-                System prompt
-              </span>
-              <div className="flex gap-1.5 shrink-0 ml-2">
-                <div className="w-2 h-2 rounded-full bg-accent" />
-                <div className="w-2 h-2 rounded-full bg-accent/30" />
-              </div>
-            </div>
-            <pre className="p-4 sm:p-6 overflow-x-auto text-xs sm:text-sm font-mono text-foreground leading-relaxed whitespace-pre-wrap">
-              {prompt.content}
-            </pre>
+            {/* Variable Playground */}
+            <PromptVariableForm content={prompt.content} />
           </div>
 
-          <PromptVariableForm content={prompt.content} />
-          <PromptExportTabs content={prompt.content} />
-        </div>
+          {/* Right Column (Inspector/Sticky Sidebar) */}
+          <div className="w-full lg:w-[380px] shrink-0 space-y-6 lg:sticky lg:top-24">
+            
+            {/* Primary Actions Block */}
+            <div className="bg-card border border-border p-5 rounded-2xl shadow-sm">
+              <PromptDetailActions prompt={prompt} currentUserId={currentUserId} />
+            </div>
 
-        <div className="border-t border-border pt-6 sm:pt-8">
-          <PromptDetailActions prompt={prompt} currentUserId={currentUserId} />
+            {/* Stats & Meta Information Grid */}
+            <div className="bg-card border border-border rounded-2xl p-5">
+              <h3 className="font-sans font-bold text-xs uppercase tracking-wider text-muted-foreground mb-4">
+                Metadata
+              </h3>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5 text-muted-foreground">
+                    <User className="w-3.5 h-3.5" />
+                    <span className="text-[10px] font-sans font-bold uppercase tracking-wider">Author</span>
+                  </div>
+                  <p className="text-sm font-sans font-semibold text-foreground truncate" title={prompt.authorName}>
+                    {prompt.authorName}
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5 text-muted-foreground">
+                    <Calendar className="w-3.5 h-3.5" />
+                    <span className="text-[10px] font-sans font-bold uppercase tracking-wider">Date</span>
+                  </div>
+                  <p className="text-sm font-sans font-semibold text-foreground">
+                    {new Date(prompt.createdAt).toLocaleDateString(undefined, {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })}
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5 text-muted-foreground">
+                    <Heart className="w-3.5 h-3.5" />
+                    <span className="text-[10px] font-sans font-bold uppercase tracking-wider">Likes</span>
+                  </div>
+                  <p className="text-sm font-sans font-semibold text-foreground">
+                    {prompt.likes.toLocaleString()}
+                  </p>
+                </div>
+
+                <div className="space-y-1">
+                  <div className="flex items-center gap-1.5 text-muted-foreground">
+                    <Copy className="w-3.5 h-3.5" />
+                    <span className="text-[10px] font-sans font-bold uppercase tracking-wider">Deployments</span>
+                  </div>
+                  <p className="text-sm font-sans font-semibold text-foreground">
+                    {prompt.copyCount.toLocaleString()}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Optional Result Preview Thumbnail */}
+            {prompt.resultImageUrl && (
+              <div className="bg-card border border-border rounded-2xl overflow-hidden group">
+                <div className="border-b border-border bg-muted/40 px-4 py-3 flex items-center gap-2">
+                  <ImageIcon className="w-4 h-4 text-muted-foreground" />
+                  <span className="font-sans font-bold text-xs uppercase tracking-wider text-foreground">
+                    Result Preview
+                  </span>
+                </div>
+                <div className="relative aspect-video bg-foreground/5 p-2">
+                  <img
+                    src={prompt.resultImageUrl}
+                    alt={prompt.resultImageAlt || `${prompt.title} result screenshot`}
+                    className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-lighten"
+                  />
+                  <div className="absolute inset-0 bg-background/0 group-hover:bg-background/10 transition-colors pointer-events-none" />
+                </div>
+                {prompt.resultImageAlt && (
+                  <p className="p-3 text-[10px] font-sans font-medium text-muted-foreground bg-muted/20 border-t border-border line-clamp-2">
+                    {prompt.resultImageAlt}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* SDK Snippets Box */}
+            <div className="pt-2">
+              <PromptExportTabs content={prompt.content} />
+            </div>
+
+          </div>
         </div>
       </div>
     </div>

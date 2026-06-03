@@ -68,6 +68,7 @@ interface ChatPanelProps {
   onWorkspaceChange?: (id: string) => void;
   onTeamUpdated?: () => void;
   onTeamDeleted?: () => void;
+  activeChatId?: string | null;
 }
 
 // Heuristic: does this assistant message look like a generated system prompt?
@@ -233,7 +234,7 @@ function MarkdownMessage({ content }: { content: string }) {
         thead: ({ children }) => <thead>{children}</thead>,
         tbody: ({ children }) => <tbody>{children}</tbody>,
         th: ({ children }) => (
-          <th className="border border-foreground px-3 py-2 bg-foreground text-background font-black uppercase tracking-widest text-left whitespace-nowrap">
+          <th className="border border-border px-3 py-2 bg-muted text-muted-foreground font-black uppercase tracking-widest text-left whitespace-nowrap">
             {children}
           </th>
         ),
@@ -272,6 +273,7 @@ export function ChatPanel({
   onWorkspaceChange,
   onTeamUpdated,
   onTeamDeleted,
+  activeChatId,
 }: ChatPanelProps) {
   const router = useRouter();
   const [showTeamModal, setShowTeamModal] = useState(false);
@@ -297,15 +299,35 @@ export function ChatPanel({
     scrollToBottom();
   }, [messages, scrollToBottom]);
 
+  const creatingChatRef = useRef(false);
+
   // Auto-send any message the user typed in the home search box
   useEffect(() => {
-    if (!chat || isTyping) return;
     const pending = sessionStorage.getItem("pendingChatMessage");
     if (!pending) return;
+
+    // For authenticated users, we need a chat instance to send messages
+    if (!isGuest && !chat) {
+      if (onNewChat && !creatingChatRef.current) {
+        creatingChatRef.current = true;
+        onNewChat();
+      }
+      return;
+    }
+
+    // Wait until the chat is actually the active one in the URL before sending.
+    // This prevents sending on a component instance that is about to unmount during navigation.
+    if (!isGuest && chat && chat.id !== activeChatId) {
+      return;
+    }
+
+    if (isTyping) return;
+
+    creatingChatRef.current = false;
     sessionStorage.removeItem("pendingChatMessage");
     handleSend(pending);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chat]);
+  }, [chat, isGuest, isTyping, onNewChat, activeChatId]);
 
   const handleScroll = () => {
     const el = messagesContainerRef.current;
@@ -761,7 +783,7 @@ export function ChatPanel({
                 >
                   {/* Avatar */}
                   <div
-                    className={`shrink-0 w-9 h-9 rounded-full flex items-center justify-center mt-1 shadow-none ${isUser ? "bg-accent text-accent-foreground" : "bg-card border border-border text-foreground"}`}
+                    className={`shrink-0 w-9 h-9 rounded-full flex items-center justify-center mt-1 shadow-none ${isUser ? "bg-primary text-primary-foreground" : "bg-card border border-border text-foreground"}`}
                   >
                     {isUser ? (
                       <User className="h-4 w-4 text-current" />
@@ -777,7 +799,7 @@ export function ChatPanel({
                     <div
                       className={`px-4 py-3 text-sm leading-relaxed w-full ${
                         isUser
-                          ? "bg-accent text-accent-foreground font-sans font-medium rounded-2xl rounded-tr-none shadow-none border-0"
+                          ? "bg-primary text-primary-foreground font-sans font-medium rounded-2xl rounded-tr-none shadow-none border-0"
                           : "bg-card text-foreground font-sans rounded-2xl rounded-tl-none border border-border shadow-none"
                       }`}
                     >
@@ -820,7 +842,7 @@ export function ChatPanel({
                                     setDetectedPromptMsgId(null);
                                   }
                                 }}
-                                className="text-[10px] font-sans font-bold rounded-lg px-3 py-1 bg-accent text-accent-foreground hover:bg-accent/90 transition-all"
+                                className="text-[10px] font-sans font-bold rounded-lg px-3 py-1 bg-primary text-primary-foreground hover:bg-primary/90 transition-all"
                               >
                                 Load into Panel →
                               </button>
@@ -845,7 +867,7 @@ export function ChatPanel({
                           onClick={() => copyToClipboard(msg.content, msg.id)}
                           className={`flex items-center gap-1.5 text-[10px] font-sans font-semibold px-2.5 py-1 rounded-lg border transition-all ${
                             copiedId === msg.id
-                              ? "bg-accent text-accent-foreground border-accent"
+                              ? "bg-primary text-primary-foreground border-accent"
                               : "border-border bg-card text-foreground/60 hover:text-accent"
                           }`}
                           title="Copy response"
@@ -959,7 +981,7 @@ export function ChatPanel({
               onClick={() => handleSend()}
               size="icon"
               disabled={!input.trim() || isTyping}
-              className="rounded-xl border border-border/10 h-9 w-9 bg-accent text-accent-foreground hover:bg-accent/90 transition-all shrink-0 ml-1.5 self-end disabled:opacity-40 disabled:cursor-not-allowed shadow-none"
+              className="rounded-xl border border-border/10 h-9 w-9 bg-primary text-primary-foreground hover:bg-primary/90 transition-all shrink-0 ml-1.5 self-end disabled:opacity-40 disabled:cursor-not-allowed shadow-none"
             >
               <Send className="h-4.5 w-4.5" />
             </Button>

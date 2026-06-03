@@ -10,7 +10,11 @@ export async function GET(request: NextRequest) {
 
   try {
     const teams = await getUserTeams(auth.user.id);
-    return NextResponse.json(teams);
+    return NextResponse.json(teams, {
+      headers: {
+        "Cache-Control": "private, max-age=5, stale-while-revalidate=30",
+      },
+    });
   } catch (err: any) {
     return NextResponse.json({ error: err.message || "Failed to load teams" }, { status: 500 });
   }
