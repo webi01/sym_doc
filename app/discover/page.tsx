@@ -124,7 +124,7 @@ function DiscoverContent() {
   }, [loadPrompts]);
 
   return (
-    <div className="flex-1 min-h-[calc(100vh-48px)] bg-dots">
+    <div className="flex-1 min-h-screen bg-dots pt-16">
       <div className="max-w-7xl mx-auto p-4 sm:p-6 pt-8 sm:pt-12 pb-12">
         {/* Page Title Header */}
         <div className="mb-8 pb-4">
@@ -159,21 +159,6 @@ function DiscoverContent() {
               mobileFiltersOpen ? "block" : "hidden"
             )}>
               
-              {/* Registry Control Panel Panel */}
-              <div className="border border-border bg-card p-5 rounded-2xl shadow-none space-y-2 hidden lg:block">
-                <div className="flex items-center justify-between border-b border-border/60 pb-2">
-                  <p className="text-[10px] font-sans font-bold uppercase tracking-wider text-accent">
-                    Registry Panel
-                  </p>
-                  <span className="h-5 inline-flex items-center rounded-full bg-accent/10 px-2 py-0.5 text-[9px] font-sans font-bold text-accent">
-                    Live Index
-                  </span>
-                </div>
-                <p className="text-[11px] font-sans font-medium text-muted-foreground leading-relaxed">
-                  Search, filter, and inspect optimized protocols.
-                </p>
-              </div>
-
               {/* Source selection */}
               <div className="border border-border bg-card p-5 rounded-2xl shadow-none space-y-3">
                 <h3 className="text-xs font-sans font-bold text-foreground/75 flex items-center gap-2">
@@ -338,21 +323,13 @@ function DiscoverContent() {
             </div>
 
             {/* View State Summary Panel */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border border-border bg-card/50 rounded-xl px-4 py-2.5 text-[11px] font-sans font-semibold text-muted-foreground/70 select-none">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border border-border bg-card/50 rounded-xl px-4 py-2.5 text-xs font-sans font-semibold text-muted-foreground/70 select-none">
               <p>
                 Viewing: {tab === "official" ? "Official" : "Community"} ·{" "}
                 {categoryLabel} · {sortLabel}
                 {hasImage ? " · With Snapshots" : ""}
                 {debouncedSearch ? ` · Search: ${debouncedSearch}` : ""}
               </p>
-              {(debouncedSearch || category || sort !== "popular" || hasImage) && (
-                <button
-                  onClick={resetFilters}
-                  className="self-start sm:self-auto text-[11px] font-sans font-bold text-accent hover:text-foreground transition-colors"
-                >
-                  Reset filters
-                </button>
-              )}
             </div>
 
             {/* Results Grid */}
@@ -369,7 +346,7 @@ function DiscoverContent() {
                     ? `No matches for “${debouncedSearch}”`
                     : tab === "community"
                       ? "No Community Uploads"
-                      : "No Official Protocols"}
+                      : "No Official Prompts"}
                 </p>
                 <p className="font-sans text-xs text-muted-foreground/60 mb-6 max-w-lg mx-auto leading-relaxed">
                   {tab === "community"

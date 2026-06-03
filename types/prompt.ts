@@ -1,3 +1,27 @@
+export type ArtifactType = "system-message" | "task-template" | "ai-skill";
+
+export const ARTIFACT_TYPES: {
+  value: ArtifactType;
+  label: string;
+  description: string;
+}[] = [
+  {
+    value: "system-message",
+    label: "System Message",
+    description: "Defines the AI's core behavior, rules, and persona",
+  },
+  {
+    value: "task-template",
+    label: "Task Template",
+    description: "Structured prompt with variable slots for users to run",
+  },
+  {
+    value: "ai-skill",
+    label: "AI Skill",
+    description: "Reusable custom guidelines, instructions, or actions",
+  },
+];
+
 export type PromptCategory =
   | "coding-agent"
   | "support-agent"
@@ -9,6 +33,8 @@ export type PromptCategory =
 
 export interface Prompt {
   id: string;
+  type?: ArtifactType; // Optional on database read to support legacy entries (fallback to task-template or system-message)
+  teamId?: string | null; // Optional on database read to support legacy entries
   title: string;
   content: string;
   description: string;
@@ -32,6 +58,8 @@ export interface CreatePromptInput {
   content: string;
   description?: string;
   category?: PromptCategory;
+  type?: ArtifactType;
+  teamId?: string | null;
   isPublic?: boolean;
   tags?: string[];
   resultImageUrl?: string;
@@ -43,6 +71,8 @@ export interface UpdatePromptInput {
   content?: string;
   description?: string;
   category?: PromptCategory;
+  type?: ArtifactType;
+  teamId?: string | null;
   isPublic?: boolean;
   tags?: string[];
   resultImageUrl?: string;

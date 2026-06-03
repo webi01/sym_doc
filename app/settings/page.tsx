@@ -123,7 +123,7 @@ export default function SettingsPage() {
   ];
 
   return (
-    <div className="flex-1 min-h-[calc(100vh-56px)] bg-dots">
+    <div className="flex-1 min-h-screen bg-dots pt-16">
       <div className="max-w-5xl mx-auto p-4 sm:p-6 pt-8 sm:pt-12 pb-12">
         {/* Page header */}
         <div className="mb-8 border-b border-border pb-6">

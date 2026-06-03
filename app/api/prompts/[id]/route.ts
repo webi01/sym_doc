@@ -6,6 +6,7 @@ import {
   deletePrompt,
   isPromptLikedByUser,
 } from "@/lib/prompts-db";
+import { getUserRoleInTeam } from "@/lib/teams-db";
 
 function validateResultImage(resultImageUrl: unknown) {
   if (!resultImageUrl || typeof resultImageUrl !== "string") return null;
@@ -44,6 +45,17 @@ export async function GET(
     liked = await isPromptLikedByUser(id, auth.user.id);
   }
 
+  // If it belongs to a team, make sure user has access to it (is team member or prompt is public)
+  if (prompt.teamId && !prompt.isPublic) {
+    if (!auth || !auth.user) {
+      return NextResponse.json({ error: "Access Denied" }, { status: 403 });
+    }
+    const role = await getUserRoleInTeam(prompt.teamId, auth.user.id);
+    if (!role) {
+      return NextResponse.json({ error: "Access Denied. Private Team Prompt." }, { status: 403 });
+    }
+  }
+
   return NextResponse.json({ ...prompt, liked });
 }
 
@@ -61,12 +73,48 @@ export async function PATCH(
   const imageError = validateResultImage(body.resultImageUrl);
   if (imageError) return imageError;
 
-  const prompt = await updatePrompt(id, auth.user.id, body);
+  const existingPrompt = await getPromptById(id);
+  if (!existingPrompt) {
+    return NextResponse.json({ error: "Prompt not found" }, { status: 404 });
+  }
+
+  let canEdit = false;
+  let bypassAuthorCheck = false;
+
+  if (existingPrompt.authorId === auth.user.id) {
+    canEdit = true;
+  } else if (existingPrompt.teamId) {
+    const role = await getUserRoleInTeam(existingPrompt.teamId, auth.user.id);
+    if (role === "owner" || role === "admin" || role === "member") {
+      canEdit = true;
+      bypassAuthorCheck = true;
+    }
+  }
+
+  if (!canEdit) {
+    return NextResponse.json(
+      { error: "Unauthorized. You do not have permission to edit this prompt." },
+      { status: 403 }
+    );
+  }
+
+  // Prevent moving prompt to a team the user does not belong to
+  if (body.teamId && body.teamId !== existingPrompt.teamId) {
+    const role = await getUserRoleInTeam(body.teamId, auth.user.id);
+    if (!role) {
+      return NextResponse.json(
+        { error: "Access denied. You are not a member of the target team." },
+        { status: 403 }
+      );
+    }
+  }
+
+  const prompt = await updatePrompt(id, bypassAuthorCheck ? null : auth.user.id, body);
 
   if (!prompt) {
     return NextResponse.json(
-      { error: "Prompt not found or unauthorized" },
-      { status: 404 },
+      { error: "Failed to update prompt" },
+      { status: 400 },
     );
   }
 
@@ -83,12 +131,37 @@ export async function DELETE(
   }
 
   const { id } = await params;
-  const deleted = await deletePrompt(id, auth.user.id);
+  const existingPrompt = await getPromptById(id);
+  if (!existingPrompt) {
+    return NextResponse.json({ error: "Prompt not found" }, { status: 404 });
+  }
+
+  let canDelete = false;
+  let bypassAuthorCheck = false;
+
+  if (existingPrompt.authorId === auth.user.id) {
+    canDelete = true;
+  } else if (existingPrompt.teamId) {
+    const role = await getUserRoleInTeam(existingPrompt.teamId, auth.user.id);
+    if (role === "owner" || role === "admin") {
+      canDelete = true;
+      bypassAuthorCheck = true;
+    }
+  }
+
+  if (!canDelete) {
+    return NextResponse.json(
+      { error: "Unauthorized. Only the owner, team owners, or team admins can delete this prompt." },
+      { status: 403 }
+    );
+  }
+
+  const deleted = await deletePrompt(id, bypassAuthorCheck ? null : auth.user.id);
 
   if (!deleted) {
     return NextResponse.json(
-      { error: "Prompt not found or unauthorized" },
-      { status: 404 },
+      { error: "Failed to delete prompt" },
+      { status: 400 },
     );
   }
 

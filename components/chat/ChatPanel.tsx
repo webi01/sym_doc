@@ -15,12 +15,28 @@ import {
   RotateCcw,
   ChevronDown,
   Menu,
+  Search,
   Wand2,
   Loader2,
   Plus,
+  Shield,
+  Users,
+  ChevronsUpDown,
+  Settings
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { TeamDashboardModal } from "@/components/teams/TeamDashboardModal";
+import { Team } from "@/types/team";
+import { useRouter } from "next/navigation";
 
 interface Message {
   role: "user" | "assistant";
@@ -47,6 +63,11 @@ interface ChatPanelProps {
   onLoadPromptFromChat?: (content: string) => void;
   isLoading?: boolean;
   isLayoutLoading?: boolean;
+  teamId?: string | null;
+  workspaces?: Team[];
+  onWorkspaceChange?: (id: string) => void;
+  onTeamUpdated?: () => void;
+  onTeamDeleted?: () => void;
 }
 
 // Heuristic: does this assistant message look like a generated system prompt?
@@ -246,7 +267,14 @@ export function ChatPanel({
   onLoadPromptFromChat,
   isLoading = false,
   isLayoutLoading = false,
+  teamId,
+  workspaces = [],
+  onWorkspaceChange,
+  onTeamUpdated,
+  onTeamDeleted,
 }: ChatPanelProps) {
+  const router = useRouter();
+  const [showTeamModal, setShowTeamModal] = useState(false);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -527,13 +555,124 @@ export function ChatPanel({
 
   return (
     <div className="flex-1 flex flex-col h-full bg-background min-w-0 border-x border-border relative">
+      {/* Top Header with Workspace Switcher */}
+      <div className="h-12 bg-background flex items-center justify-between px-3 shrink-0">
+        <div className="flex items-center">
+          {/* Mobile Sidebar Toggle */}
+          <Button
+            onClick={onToggleSidebar}
+            size="sm"
+            variant="ghost"
+            className="h-8 w-8 p-0 mr-2 md:hidden"
+          >
+            <Menu className="h-4 w-4 text-foreground" />
+          </Button>
+
+          {/* Workspace Switcher */}
+          {!isGuest && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="flex items-center gap-2 px-2 h-8 border border-transparent hover:bg-card hover:shadow-sm transition-all rounded-lg"
+                >
+                  <div className="flex items-center gap-2 truncate">
+                    <div className="w-5 h-5 rounded bg-accent/10 text-accent flex items-center justify-center shrink-0">
+                      {teamId ? <Users className="w-3.5 h-3.5" /> : <Shield className="w-3.5 h-3.5" />}
+                    </div>
+                    <span className="font-sans font-bold text-xs truncate">
+                      {teamId ? workspaces.find(w => w.id === teamId)?.name : "Personal Node"}
+                    </span>
+                  </div>
+                  <ChevronsUpDown className="w-3.5 h-3.5 text-muted-foreground shrink-0 opacity-50" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-[216px] font-sans rounded-xl border-border bg-card brutal-shadow" align="start">
+                <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground font-black px-2 py-1.5">
+                  Workspaces
+                </DropdownMenuLabel>
+                <DropdownMenuItem 
+                  onClick={() => onWorkspaceChange?.("personal")}
+                  className="text-xs font-semibold cursor-pointer flex justify-between items-center rounded-lg px-2 py-2"
+                >
+                  <span className="flex items-center gap-2">
+                    <Shield className="w-3.5 h-3.5 text-muted-foreground" />
+                    Personal Node
+                  </span>
+                  {!teamId && <Check className="w-3.5 h-3.5 text-accent" />}
+                </DropdownMenuItem>
+                {workspaces.map((w) => (
+                  <DropdownMenuItem 
+                    key={w.id} 
+                    onClick={() => onWorkspaceChange?.(w.id)}
+                    className="text-xs font-semibold cursor-pointer flex justify-between items-center rounded-lg px-2 py-2"
+                  >
+                    <span className="flex items-center gap-2 truncate">
+                      <Users className="w-3.5 h-3.5 text-muted-foreground" />
+                      <span className="truncate">{w.name}</span>
+                    </span>
+                    {teamId === w.id && <Check className="w-3.5 h-3.5 text-accent" />}
+                  </DropdownMenuItem>
+                ))}
+
+                <DropdownMenuSeparator className="bg-border/60" />
+
+                {teamId && (
+                  <>
+                    <DropdownMenuItem 
+                      onClick={() => setShowTeamModal(true)}
+                      className="text-xs font-semibold cursor-pointer text-muted-foreground rounded-lg px-2 py-2 focus:text-foreground"
+                    >
+                      <Settings className="w-3.5 h-3.5 mr-2" />
+                      Workspace Settings
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator className="bg-border/60" />
+                  </>
+                )}
+
+                <DropdownMenuItem 
+                  onClick={() => router.push("/teams")}
+                  className="text-xs font-semibold cursor-pointer text-accent focus:text-accent focus:bg-accent/10 rounded-lg px-2 py-2"
+                >
+                  <Plus className="w-3.5 h-3.5 mr-2" />
+                  Create Workspace
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2">
+          {/* Global Registry Shortcut inside ChatPanel Header */}
+          <Button
+            onClick={() => router.push("/discover")}
+            variant="ghost"
+            size="sm"
+            className="h-8 text-[10px] font-sans font-bold text-muted-foreground hover:text-foreground hidden sm:flex"
+          >
+            <Search className="w-3.5 h-3.5 mr-1.5" />
+            Registry
+          </Button>
+          
+          {/* Mobile Prompt Toggle */}
+          <Button
+            onClick={onTogglePrompt}
+            size="sm"
+            variant="outline"
+            className="h-8 md:hidden text-[10px] font-sans font-bold"
+          >
+            {systemPrompt ? "System Prompt" : "Setup Prompt"}
+          </Button>
+        </div>
+      </div>
+
       {/* Guest banner */}
       {isGuest && (
         <div className="px-4 py-3 bg-accent/10 border-b border-accent/20 text-center">
           <p className="text-sm font-sans font-semibold tracking-wide text-foreground">
             GUEST MODE —{" "}
             <a
-              href="/signin"
+              href="/auth/login"
               className="underline hover:text-accent/80 transition-colors px-1"
             >
               Sign in to save chats
@@ -542,32 +681,7 @@ export function ChatPanel({
         </div>
       )}
 
-      {/* Mobile header */}
-      <div className="md:hidden px-3 py-2.5 border-b border-border flex items-center gap-2 bg-background">
-        {!isGuest && (
-          <Button
-            onClick={onToggleSidebar}
-            size="sm"
-            variant="outline"
-            className="font-sans font-semibold text-xs h-9 w-9 p-0 border border-border rounded-xl bg-card hover:bg-foreground/5 brutal-shadow-sm-hover shrink-0"
-            aria-label="Open sessions"
-          >
-            <Menu className="w-4 h-4" />
-          </Button>
-        )}
-        <span className="text-sm font-sans font-bold tracking-tight truncate text-foreground flex-1 min-w-0">
-          {chat?.title ?? "New Chat"}
-        </span>
-        <Button
-          onClick={onTogglePrompt}
-          size="sm"
-          variant="outline"
-          className="font-sans font-semibold text-xs h-9 border border-border rounded-xl bg-card hover:bg-foreground/5 brutal-shadow-sm-hover shrink-0 px-3"
-        >
-          <FileText className="w-4 h-4 mr-1.5" />
-          Prompt
-        </Button>
-      </div>
+      {/* Mobile header (Removed as it is merged into Top Header) */}
 
       {/* Messages area */}
       <div
@@ -795,8 +909,17 @@ export function ChatPanel({
                         )}
                     </div>
                   </div>
-                </div>
-              );
+      {teamId && (
+        <TeamDashboardModal
+          teamId={teamId}
+          isOpen={showTeamModal}
+          onClose={() => setShowTeamModal(false)}
+          onTeamUpdated={onTeamUpdated}
+          onTeamDeleted={onTeamDeleted}
+        />
+      )}
+    </div>
+  );
             })}
 
             {/* Typing indicator */}

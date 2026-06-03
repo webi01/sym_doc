@@ -169,7 +169,7 @@ export default function MyPromptsPage() {
   ];
 
   return (
-    <div className="flex-1 min-h-[calc(100vh-56px)] bg-dots">
+    <div className="flex-1 min-h-screen bg-dots pt-16">
       <div className="max-w-7xl mx-auto p-4 sm:p-6 pt-8 pb-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           

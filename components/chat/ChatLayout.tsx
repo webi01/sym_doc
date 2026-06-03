@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Chat } from "@/types/chat";
-import { Prompt } from "@/types/prompt";
+import { Prompt, ArtifactType } from "@/types/prompt";
+import { Team } from "@/types/team";
 import { ChatSidebar } from "./ChatSidebar";
 import { ChatPanel } from "./ChatPanel";
 import { PromptPanel } from "./PromptPanel";
@@ -19,6 +20,7 @@ interface ChatLayoutProps {
   initialPrompt?: Prompt | null;
   isGuest?: boolean;
   activeChatId?: string | null;
+  teamId?: string | null;
 }
 
 // Client-side cache for chats to prevent sidebar reloading on dynamic route navigation
@@ -30,6 +32,7 @@ export function ChatLayout({
   initialPrompt,
   isGuest,
   activeChatId = null,
+  teamId = null,
 }: ChatLayoutProps) {
   const router = useRouter();
   const [chats, setChats] = useState<Chat[]>(cachedChats || []);
@@ -46,6 +49,75 @@ export function ChatLayout({
   const [isMobilePromptOpen, setIsMobilePromptOpen] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
+  // Workspace additions
+  const [workspaces, setWorkspaces] = useState<Team[]>([]);
+  const [activeAssets, setActiveAssets] = useState<Prompt[]>([]);
+  const [activeAssetsLoading, setActiveAssetsLoading] = useState(false);
+
+  // Fetch workspaces list
+  useEffect(() => {
+    if (!isGuest) {
+      fetch("/api/teams")
+        .then((res) => (res.ok ? res.json() : []))
+        .then((data) => setWorkspaces(data))
+        .catch(() => {});
+    }
+  }, [isGuest]);
+
+  // Load active assets for the selected workspace
+  const loadActiveAssets = async () => {
+    if (isGuest) return;
+    setActiveAssetsLoading(true);
+    try {
+      const url = teamId ? `/api/prompts?teamId=${teamId}` : `/api/prompts?tab=my`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        setActiveAssets(data.prompts || []);
+      }
+    } catch (err) {
+      console.error("Failed to load workspace assets", err);
+    } finally {
+      setActiveAssetsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadActiveAssets();
+  }, [teamId, isGuest]);
+
+  // Select a prompt/system message/skill asset to load in Studio
+  const handleSelectAsset = async (assetId: string) => {
+    try {
+      const res = await fetch(`/api/prompts/${assetId}`);
+      if (res.ok) {
+        const prompt = await res.json();
+        setLoadedPrompt(prompt);
+        setSystemPrompt(prompt.content);
+        if (currentChat) {
+          await fetch(`/api/chats/${currentChat.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              loadedPromptId: prompt.id,
+              systemPromptSnapshot: prompt.content,
+            }),
+          });
+        }
+        toast.success(`Loaded asset: ${prompt.title}`);
+      }
+    } catch {
+      toast.error("Failed to load asset");
+    }
+  };
+
+  // Create a new asset in the current workspace context
+  const handleNewAsset = (type: ArtifactType) => {
+    setLoadedPrompt(null);
+    setSystemPrompt("");
+    toast.success(`Studio ready to engineer a new ${type.replace("-", " ")}`);
+  };
+
   useEffect(() => {
     if (isGuest) {
       setIsLoading(false);
@@ -59,7 +131,7 @@ export function ChatLayout({
         if (exists) {
           await selectChat(activeChatId);
         } else {
-          router.replace("/chat");
+          router.replace(teamId ? `/teams/${teamId}` : "/");
         }
       } else {
         if (initialPrompt) {
@@ -133,7 +205,7 @@ export function ChatLayout({
         setLoadedPrompt(promptToLoad || null);
         setSystemPrompt(promptToLoad?.content || "");
         
-        router.push(`/chat/${newChat.id}`);
+        router.push(teamId ? `/teams/${teamId}?chatId=${newChat.id}` : `/chat/${newChat.id}`);
       }
     } catch (error) {
       console.error("Failed to create chat:", error);
@@ -180,9 +252,9 @@ export function ChatLayout({
 
     if (currentChat?.id === chatId) {
       if (remainingChats.length > 0) {
-        router.push(`/chat/${remainingChats[0].id}`);
+        router.push(teamId ? `/teams/${teamId}?chatId=${remainingChats[0].id}` : `/chat/${remainingChats[0].id}`);
       } else {
-        router.push("/chat");
+        router.push(teamId ? `/teams/${teamId}` : "/");
       }
     }
 
@@ -267,7 +339,7 @@ export function ChatLayout({
   };
 
   return (
-    <div className="flex h-[calc(100dvh-48px)] w-full bg-background overflow-hidden">
+    <div className="fixed inset-0 h-screen w-full bg-background z-40 overflow-hidden flex">
       <ChatSidebar
         chats={chats}
         currentChatId={currentChat?.id || null}
@@ -285,6 +357,14 @@ export function ChatLayout({
         isGuest={isGuest}
         isMobileOpen={isMobileSidebarOpen}
         onMobileClose={() => setIsMobileSidebarOpen(false)}
+        
+        teamId={teamId}
+        workspaces={workspaces}
+        activeAssets={activeAssets}
+        activeAssetsLoading={activeAssetsLoading}
+        onSelectAsset={handleSelectAsset}
+        onNewAsset={handleNewAsset}
+        onTeamUpdated={loadActiveAssets}
       />
 
       <ChatPanel
@@ -322,6 +402,17 @@ export function ChatLayout({
             }).catch(console.error);
           }
         }}
+        teamId={teamId}
+        workspaces={workspaces}
+        onWorkspaceChange={(id) => {
+          if (id === "personal") {
+            router.push("/");
+          } else {
+            router.push(`/teams/${id}`);
+          }
+        }}
+        onTeamUpdated={loadActiveAssets}
+        onTeamDeleted={() => router.push("/")}
       />
 
       <PromptPanel
@@ -331,6 +422,7 @@ export function ChatLayout({
         isAuthenticated={!isGuest}
         onSaveSuccess={async (prompt) => {
           setLoadedPrompt(prompt);
+          loadActiveAssets();
           if (currentChat) {
             setCurrentChat((prev) => {
               if (!prev) return null;

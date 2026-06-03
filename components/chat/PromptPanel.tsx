@@ -2,8 +2,10 @@
 
 /* eslint-disable @next/next/no-img-element -- User screenshots are stored as data URLs and should render directly. */
 import { useState, useEffect, useRef } from "react";
+import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Prompt } from "@/types/prompt";
+import { Prompt, ArtifactType, ARTIFACT_TYPES } from "@/types/prompt";
+import { Team } from "@/types/team";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -165,6 +167,9 @@ export function PromptPanel({
   onSaveSuccess,
 }: PromptPanelProps) {
   const [localPrompt, setLocalPrompt] = useState(systemPrompt);
+  const searchParams = useSearchParams();
+  const queryTeamId = searchParams ? searchParams.get("teamId") : null;
+  const [userTeams, setUserTeams] = useState<Team[]>([]);
 
   // Resize handler state
   const [width, setWidth] = useState(380); // Default to w-95 equivalent
@@ -236,12 +241,31 @@ export function PromptPanel({
     title: "",
     description: "",
     category: "general" as Prompt["category"],
+    type: "system-message" as ArtifactType,
+    teamId: "" as string,
     isPublic: false,
     resultImageUrl: "",
     resultImageAlt: "",
   });
 
   const exportMenuRef = useRef<HTMLDivElement>(null);
+
+  // Fetch teams on modal open
+  useEffect(() => {
+    if (isAuthenticated && showSaveModal) {
+      fetch("/api/teams")
+        .then((res) => (res.ok ? res.json() : []))
+        .then((teams) => setUserTeams(teams))
+        .catch(() => {});
+    }
+  }, [isAuthenticated, showSaveModal]);
+
+  // Automatically pre-select team from URL query parameters
+  useEffect(() => {
+    if (queryTeamId && !loadedPrompt) {
+      setSaveForm((prev) => ({ ...prev, teamId: queryTeamId }));
+    }
+  }, [queryTeamId, loadedPrompt]);
 
   // ── Variable extraction ───────────────────────────────────────────────────
   useEffect(() => {
@@ -276,6 +300,8 @@ export function PromptPanel({
         title: loadedPrompt.title,
         description: loadedPrompt.description || "",
         category: loadedPrompt.category || "general",
+        type: loadedPrompt.type || "system-message",
+        teamId: loadedPrompt.teamId || "",
         isPublic: loadedPrompt.isPublic || false,
         resultImageUrl: loadedPrompt.resultImageUrl || "",
         resultImageAlt: loadedPrompt.resultImageAlt || "",
@@ -285,12 +311,14 @@ export function PromptPanel({
         title: "",
         description: "",
         category: "general",
+        type: "system-message",
+        teamId: queryTeamId || "",
         isPublic: false,
         resultImageUrl: "",
         resultImageAlt: "",
       });
     }
-  }, [loadedPrompt]);
+  }, [loadedPrompt, queryTeamId]);
 
   // ── Debounced parent sync ─────────────────────────────────────────────────
   useEffect(() => {
@@ -462,6 +490,8 @@ export function PromptPanel({
             title: "",
             description: "",
             category: "general",
+            type: "system-message",
+            teamId: "",
             isPublic: false,
             resultImageUrl: "",
             resultImageAlt: "",
@@ -1026,6 +1056,49 @@ export function PromptPanel({
                   {CATEGORIES.map((cat) => (
                     <option key={cat.value} value={cat.value}>
                       {cat.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block mb-1.5">
+                  Artifact Type
+                </label>
+                <select
+                  value={saveForm.type}
+                  onChange={(e) =>
+                    setSaveForm((p) => ({
+                      ...p,
+                      type: e.target.value as ArtifactType,
+                    }))
+                  }
+                  className="w-full h-11 px-3 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all"
+                >
+                  {ARTIFACT_TYPES.map((t) => (
+                    <option key={t.value} value={t.value}>
+                      {t.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block mb-1.5">
+                  Save Location (Workspace / Team)
+                </label>
+                <select
+                  value={saveForm.teamId}
+                  onChange={(e) =>
+                    setSaveForm((p) => ({
+                      ...p,
+                      teamId: e.target.value,
+                    }))
+                  }
+                  className="w-full h-11 px-3 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all"
+                >
+                  <option value="">Private Workspace (Personal)</option>
+                  {userTeams.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      Team: {t.name}
                     </option>
                   ))}
                 </select>

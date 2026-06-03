@@ -120,7 +120,7 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
             {liked ? "Liked" : "Like"}{likes > 0 && ` (${likes})`}
           </Button>
         ) : (
-          <Link href="/signin">
+          <Link href="/auth/login">
             <Button variant="outline" className="rounded-xl border border-border font-sans font-bold h-12 px-6 brutal-shadow-hover transition-all bg-card hover:bg-foreground/5 text-foreground">
               <Heart className="w-4 h-4 mr-2" />
               Like (sign in)

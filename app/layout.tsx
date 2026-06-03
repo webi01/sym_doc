@@ -12,9 +12,9 @@ const plusJakartaSans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--fon
 const firaCode = Fira_Code({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "System Message Library",
+  title: "System Prompt Library",
   description:
-    "A developer-focused documentation site for system message templates",
+    "A developer-focused documentation site for system prompt templates",
   generator: "v0.app",
   icons: {
     icon: [
@@ -63,7 +63,7 @@ export default function RootLayout({
                 },
               }}
             />
-            <main className="pt-12 pb-12 sm:pb-0 min-h-screen flex flex-col w-full">
+            <main className="min-h-screen flex flex-col w-full bg-background pt-16 pb-14 sm:pb-0">
               {children}
             </main>
           </SidebarProvider>

@@ -301,8 +301,8 @@ export function PromptCard({
               onClick={handleLike}
               className={`flex items-center gap-2 text-sm font-sans font-semibold transition-all duration-150 ${
                 liked
-                  ? "text-accent scale-110"
-                  : "hover:text-accent hover:scale-105"
+                  ? "text-accent"
+                  : "hover:text-accent"
               }`}
               title={liked ? "Unlike" : "Like"}
             >

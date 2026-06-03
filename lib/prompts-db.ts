@@ -5,6 +5,7 @@ import {
   PromptCategory,
   CreatePromptInput,
   UpdatePromptInput,
+  ArtifactType,
 } from "@/types/prompt";
 
 interface PromptDocument extends Omit<Prompt, "id"> {
@@ -15,6 +16,8 @@ export async function getPrompts(options: {
   tab?: "official" | "community";
   search?: string;
   category?: PromptCategory;
+  type?: ArtifactType;
+  teamId?: string | null;
   sort?: "popular" | "newest" | "copies";
   page?: number;
   limit?: number;
@@ -30,6 +33,18 @@ export async function getPrompts(options: {
   } else if (options.tab === "community") {
     query.isOfficial = false;
     query.isPublic = true;
+    query.teamId = { $in: [null, undefined, ""] };
+  }
+
+  if (options.teamId) {
+    query.teamId = options.teamId;
+  } else if (options.tab === "community") {
+    // If querying community and no explicit team, make sure we only show general community prompts
+    query.teamId = { $in: [null, undefined, ""] };
+  }
+
+  if (options.type) {
+    query.type = options.type;
   }
 
   if (options.search) {
@@ -78,6 +93,8 @@ export async function getPrompts(options: {
       return {
         ...rest,
         id: _id.toString(),
+        type: p.type || "system-message",
+        teamId: p.teamId || null,
       };
     }),
     total,
@@ -94,6 +111,8 @@ export async function getPromptById(id: string): Promise<Prompt | null> {
     return {
       ...rest,
       id: _id.toString(),
+      type: prompt.type || "system-message",
+      teamId: prompt.teamId || null,
     };
   } catch {
     return null;
@@ -111,6 +130,8 @@ export async function createPrompt(
     content: input.content,
     description: input.description || "",
     category: input.category || "other",
+    type: input.type || "system-message",
+    teamId: input.teamId || null,
     isOfficial: false,
     authorId: input.authorId,
     authorName: input.authorName,
@@ -134,7 +155,7 @@ export async function createPrompt(
 
 export async function updatePrompt(
   id: string,
-  authorId: string,
+  authorId: string | null,
   input: UpdatePromptInput,
 ): Promise<Prompt | null> {
   const collection = db.collection<PromptDocument>("prompts");
@@ -144,8 +165,13 @@ export async function updatePrompt(
     updatedAt: Date.now(),
   };
 
+  const query: Record<string, unknown> = { _id: new ObjectId(id) };
+  if (authorId) {
+    query.authorId = authorId;
+  }
+
   const result = await collection.findOneAndUpdate(
-    { _id: new ObjectId(id), authorId },
+    query,
     { $set: updateData },
     { returnDocument: "after" },
   );
@@ -155,19 +181,23 @@ export async function updatePrompt(
   return {
     ...rest,
     id: _id.toString(),
+    type: rest.type || "system-message",
+    teamId: rest.teamId || null,
   };
 }
 
 export async function deletePrompt(
   id: string,
-  authorId: string,
+  authorId: string | null,
 ): Promise<boolean> {
   const collection = db.collection<PromptDocument>("prompts");
 
-  const result = await collection.deleteOne({
-    _id: new ObjectId(id),
-    authorId,
-  });
+  const query: Record<string, unknown> = { _id: new ObjectId(id) };
+  if (authorId) {
+    query.authorId = authorId;
+  }
+
+  const result = await collection.deleteOne(query);
   return result.deletedCount > 0;
 }
 

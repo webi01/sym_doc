@@ -25,8 +25,13 @@ function ChatContent({ params }: ChatPageProps) {
 
   if (isGuest === null || isGuest) {
     return (
-      <div className="flex items-center justify-center h-[calc(100dvh-56px)] bg-dots">
-        <p className="text-muted-foreground font-mono">Loading...</p>
+      <div className="flex items-center justify-center h-screen bg-background">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-accent to-accent/60 flex items-center justify-center text-accent-foreground font-black text-xs brutal-shadow-sm animate-pulse">
+            S
+          </div>
+          <p className="text-muted-foreground font-sans font-semibold text-xs tracking-wider uppercase">Loading Studio...</p>
+        </div>
       </div>
     );
   }
@@ -43,8 +48,8 @@ export default function DynamicChatPage({ params }: ChatPageProps) {
   return (
     <Suspense
       fallback={
-        <div className="flex items-center justify-center h-[calc(100dvh-56px)] bg-dots">
-          <p className="text-muted-foreground font-mono">Loading...</p>
+        <div className="flex items-center justify-center h-screen bg-background">
+          <p className="text-muted-foreground font-sans font-semibold text-xs tracking-wider uppercase animate-pulse">Loading...</p>
         </div>
       }
     >

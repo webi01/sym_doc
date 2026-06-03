@@ -7,53 +7,40 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { UserPlus } from "lucide-react";
+import { LogIn } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
-function SignUpForm() {
+function SignInForm() {
   const searchParams = useSearchParams();
   const redirectTo = searchParams.get("redirect") || "/chat";
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const signUpHref =
+    redirectTo !== "/chat"
+      ? `/auth/register?redirect=${encodeURIComponent(redirectTo)}`
+      : "/auth/register";
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setLoading(true);
 
-    if (!formData.name || !formData.email || !formData.password) {
+    if (!email || !password) {
       setError("Please fill in all fields");
       setLoading(false);
       return;
     }
 
-    if (formData.password !== confirmPassword) {
-      setError("Passwords do not match");
-      setLoading(false);
-      return;
-    }
-
-    if (formData.password.length < 8) {
-      setError("Password must be at least 8 characters");
-      setLoading(false);
-      return;
-    }
-
-    const { error: signUpError } = await authClient.signUp.email({
-      email: formData.email,
-      password: formData.password,
-      name: formData.name,
+    const { error: signInError } = await authClient.signIn.email({
+      email,
+      password,
       callbackURL: redirectTo,
     });
 
-    if (signUpError) {
-      setError(signUpError.message || "Failed to create account");
+    if (signInError) {
+      setError(signInError.message || "Failed to sign in");
       setLoading(false);
       return;
     }
@@ -61,46 +48,31 @@ function SignUpForm() {
     window.location.href = redirectTo;
   };
 
-  const signInHref =
-    redirectTo !== "/chat"
-      ? `/signin?redirect=${encodeURIComponent(redirectTo)}`
-      : "/signin";
-
   return (
-    <main className="min-h-screen bg-dots pt-8 sm:pt-16 pb-16 sm:pb-12 flex items-center justify-center font-sans">
+    <main className="flex-1 bg-dots py-12 flex items-center justify-center font-sans">
       <div className="w-full max-w-md px-4 sm:px-6 z-10">
-        <Card className="bg-card border border-border p-0 rounded-2xl brutal-shadow overflow-hidden">
+        
+        {/* Simple Brand Logo above card */}
+        <div className="flex justify-center mb-8">
+          <Link href="/" className="font-sans font-bold text-base tracking-tight text-foreground hover:text-accent transition-colors flex items-center gap-2">
+            <div className="w-6 h-6 rounded-full bg-foreground flex items-center justify-center text-background font-black text-[10px]">
+              S
+            </div>
+            SYMDOC
+          </Link>
+        </div>
+
+        <Card className="bg-card border border-border p-0 rounded-2xl overflow-hidden">
           <div className="p-8 border-b border-border bg-accent/10 text-accent">
             <h1 className="text-2xl font-bold tracking-tight mb-2 leading-none">
-              Register
+              Authenticate
             </h1>
             <p className="text-sm font-sans font-semibold text-accent">
-              Create operator profile
+              Access your protocols
             </p>
           </div>
 
           <form onSubmit={handleSubmit} className="p-8 space-y-6">
-            <div className="space-y-2">
-              <label
-                htmlFor="name"
-                className="text-xs font-sans font-bold text-foreground/75 flex items-center gap-2"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
-                Name
-              </label>
-              <Input
-                id="name"
-                type="text"
-                placeholder="Operator Name"
-                value={formData.name}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, name: e.target.value }))
-                }
-                className="rounded-xl border border-border bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all placeholder:text-muted-foreground/50"
-                disabled={loading}
-              />
-            </div>
-
             <div className="space-y-2">
               <label
                 htmlFor="email"
@@ -113,10 +85,8 @@ function SignUpForm() {
                 id="email"
                 type="email"
                 placeholder="you@example.com"
-                value={formData.email}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, email: e.target.value }))
-                }
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 className="rounded-xl border border-border bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all placeholder:text-muted-foreground/50"
                 disabled={loading}
               />
@@ -134,32 +104,8 @@ function SignUpForm() {
                 id="password"
                 type="password"
                 placeholder="••••••••"
-                value={formData.password}
-                onChange={(e) =>
-                  setFormData((prev) => ({ ...prev, password: e.target.value }))
-                }
-                className="rounded-xl border border-border bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all placeholder:text-muted-foreground/50"
-                disabled={loading}
-              />
-              <p className="text-[10px] font-sans font-semibold text-muted-foreground mt-2">
-                * Minimum 8 characters required
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <label
-                htmlFor="confirmPassword"
-                className="text-xs font-sans font-bold text-foreground/75 flex items-center gap-2"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
-                Confirm Password
-              </label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                placeholder="••••••••"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="rounded-xl border border-border bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all placeholder:text-muted-foreground/50"
                 disabled={loading}
               />
@@ -183,8 +129,8 @@ function SignUpForm() {
                 </>
               ) : (
                 <>
-                  <UserPlus className="w-5 h-5 mr-3" />
-                  Create Operator
+                  <LogIn className="w-5 h-5 mr-3" />
+                  Log In
                 </>
               )}
             </Button>
@@ -236,14 +182,14 @@ function SignUpForm() {
 
           <div className="p-6 border-t border-border bg-background">
             <p className="text-xs font-sans font-bold text-center mb-4 text-muted-foreground/80">
-              EXISTING OPERATOR?
+              UNAUTHORIZED USER?
             </p>
-            <Link href={signInHref}>
+            <Link href={signUpHref}>
               <Button
                 variant="outline"
                 className="w-full rounded-xl border border-border font-sans font-bold text-sm h-12 bg-card hover:bg-accent hover:text-accent-foreground hover:border-accent transition-all brutal-shadow-sm-hover"
               >
-                Log In
+                Request Access
               </Button>
             </Link>
           </div>
@@ -253,7 +199,7 @@ function SignUpForm() {
   );
 }
 
-export default function SignUpPage() {
+export default function SignInPage() {
   return (
     <Suspense
       fallback={
@@ -262,7 +208,7 @@ export default function SignUpPage() {
         </div>
       }
     >
-      <SignUpForm />
+      <SignInForm />
     </Suspense>
   );
 }
