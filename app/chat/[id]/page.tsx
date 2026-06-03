@@ -3,7 +3,7 @@
 import { use, useEffect, Suspense } from "react";
 import { ChatLayout } from "@/components/chat/ChatLayout";
 import { authClient } from "@/lib/auth-client";
-import { useRouter } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 
 interface ChatPageProps {
   params: Promise<{ id: string }>;
@@ -11,6 +11,8 @@ interface ChatPageProps {
 
 function ChatContent({ params }: ChatPageProps) {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const teamId = searchParams.get("teamId");
   const { id } = use(params);
   const { data: session, isPending: authPending } = authClient.useSession();
 
@@ -40,6 +42,7 @@ function ChatContent({ params }: ChatPageProps) {
     <ChatLayout
       activeChatId={id}
       isGuest={false}
+      teamId={teamId}
     />
   );
 }

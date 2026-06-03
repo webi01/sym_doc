@@ -1,12 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
-import { ThemeToggle } from "./theme-toggle";
 import { Button } from "./ui/button";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Menu, Home, MessageSquare, Search, Folder, Info } from "lucide-react";
+import { Menu, Home, MessageSquare, Search, Folder, Info, Users } from "lucide-react";
 import { useSidebar } from "./ui/sidebar";
 import { ProfileMenu } from "./profilemenu";
 import { authClient } from "@/lib/auth-client";
@@ -15,6 +14,7 @@ const navItems = [
   { title: "Home", href: "/", icon: Home },
   { title: "Registry", href: "/discover", icon: Search },
   { title: "Workspace", href: "/my-prompts", icon: Folder },
+  { title: "Teams", href: "/teams", icon: Users },
   { title: "About", href: "/about", icon: Info },
 ];
 
@@ -63,7 +63,7 @@ export function NavBar() {
                   pathname === item.href ||
                   (item.href === "/chat" && pathname.startsWith("/chat/"));
 
-                if (item.href === "/my-prompts" && !session?.user) {
+                if ((item.href === "/my-prompts" || item.href === "/teams") && !session?.user) {
                   return null;
                 }
 
@@ -88,9 +88,8 @@ export function NavBar() {
             </div>
           </div>
 
-          {/* Right side: Auth & Theme */}
+          {/* Right side: Auth */}
           <div className="flex items-center gap-4">
-            <ThemeToggle />
             {isPending ? (
               <div className="h-8 w-24 bg-foreground/10 animate-pulse rounded-full" />
             ) : session?.user ? (
@@ -148,7 +147,6 @@ export function NavBar() {
           SYMDOC
         </Link>
         <div className="flex items-center gap-1.5">
-          <ThemeToggle />
           {isPending ? (
             <div className="h-7 w-7 bg-foreground/10 animate-pulse" />
           ) : session?.user ? (

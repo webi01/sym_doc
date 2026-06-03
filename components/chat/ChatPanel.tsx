@@ -335,7 +335,14 @@ export function ChatPanel({
   const handleSend = async (customInput?: string) => {
     const textToSend = customInput !== undefined ? customInput : input.trim();
     if (!textToSend || isTyping) return;
-    if (!chat && !isGuest) return;
+    
+    // Auto-initialize chat if the user sends a message while not in an active session
+    if (!chat && !isGuest) {
+      if (customInput === undefined) setInput("");
+      sessionStorage.setItem("pendingChatMessage", textToSend);
+      onNewChat?.();
+      return;
+    }
 
     const userMessage = {
       role: "user" as const,
@@ -513,38 +520,6 @@ export function ChatPanel({
           <Loader2 className="w-8 h-8 animate-spin text-accent mx-auto" />
           <p className="text-sm font-sans font-semibold text-muted-foreground animate-pulse">
             Initializing Chat Studio...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!chat && !isGuest) {
-    return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-background bg-dots p-6">
-        <div className="w-full max-w-sm sm:max-w-md p-8 sm:p-10 rounded-2xl bg-card border border-border flex flex-col gap-6 text-center">
-          <div className="mx-auto w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center">
-            <Sparkles className="w-6 h-6 text-accent" />
-          </div>
-          <div className="space-y-2">
-            <h2 className="text-xl sm:text-2xl font-bold font-sans tracking-tight text-foreground">
-              Chat Studio
-            </h2>
-            <p className="text-sm text-muted-foreground font-sans font-medium">
-              Start a new prompt engineering session or select an active sequence from the sidebar.
-            </p>
-          </div>
-          
-          <Button
-            onClick={() => onNewChat?.()}
-            className="bg-accent text-accent-foreground font-sans font-bold text-sm h-12 rounded-xl hover:bg-accent/90 transition-all flex items-center justify-center gap-2 w-full"
-          >
-            <Plus className="w-4 h-4" />
-            Create New Session
-          </Button>
-
-          <p className="text-xs font-sans text-muted-foreground/60 leading-relaxed">
-            Refined prompts are saved in the right panel. Start a session to begin.
           </p>
         </div>
       </div>
@@ -910,17 +885,8 @@ export function ChatPanel({
                         )}
                     </div>
                   </div>
-      {teamId && (
-        <TeamDashboardModal
-          teamId={teamId}
-          isOpen={showTeamModal}
-          onClose={() => setShowTeamModal(false)}
-          onTeamUpdated={onTeamUpdated}
-          onTeamDeleted={onTeamDeleted}
-        />
-      )}
-    </div>
-  );
+                </div>
+              );
             })}
 
             {/* Typing indicator */}
@@ -1000,6 +966,16 @@ export function ChatPanel({
           </div>
         </div>
       </div>
+      
+      {teamId && (
+        <TeamDashboardModal
+          teamId={teamId}
+          isOpen={showTeamModal}
+          onClose={() => setShowTeamModal(false)}
+          onTeamUpdated={onTeamUpdated}
+          onTeamDeleted={onTeamDeleted}
+        />
+      )}
     </div>
   );
 }

@@ -7,7 +7,6 @@ import { Prompt, ArtifactType } from "@/types/prompt";
 import { Team } from "@/types/team";
 import { Button } from "@/components/ui/button";
 import { TeamDashboardModal } from "@/components/teams/TeamDashboardModal";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { ProfileMenu } from "@/components/profilemenu";
 import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
@@ -163,7 +162,6 @@ export function ChatSidebar({
             SYMDOC
           </div>
         </Link>
-        <ThemeToggle />
       </div>
 
 

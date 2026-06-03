@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { authClient } from "@/lib/auth-client";
-import { ThemeToggle } from "./theme-toggle";
 import { ProfileMenu } from "./profilemenu";
 import { openSettingsModal } from "./SettingsModal";
 import { Button } from "./ui/button";
@@ -27,7 +26,6 @@ export function TemporalSidebar() {
             SYMDOC
           </div>
         </Link>
-        <ThemeToggle />
       </div>
 
       <div className="p-4">

@@ -32,7 +32,7 @@ export default async function Home() {
       </div>
 
       {/* 1. Hero Section */}
-      <section className="relative pt-[22vh] pb-[12vh] px-6 flex flex-col items-center justify-center text-center z-10 max-w-[900px] mx-auto">
+      <section className="relative w-full min-h-screen px-6 flex flex-col items-center justify-center text-center z-10 max-w-[900px] mx-auto">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-foreground/5 border border-foreground/10 text-foreground text-xs font-semibold mb-6 backdrop-blur-sm animate-in fade-in slide-in-from-bottom-4 duration-1000">
           <TerminalSquare className="w-3.5 h-3.5 opacity-70" />
           <span>Symdoc Protocol Infrastructure 1.0</span>

@@ -131,7 +131,7 @@ export function ChatLayout({
         if (exists) {
           await selectChat(activeChatId);
         } else {
-          router.replace(teamId ? `/teams/${teamId}` : "/");
+          router.replace(teamId ? `/chat?teamId=${teamId}` : "/chat");
         }
       } else {
         if (initialPrompt) {
@@ -205,7 +205,7 @@ export function ChatLayout({
         setLoadedPrompt(promptToLoad || null);
         setSystemPrompt(promptToLoad?.content || "");
         
-        router.push(teamId ? `/teams/${teamId}?chatId=${newChat.id}` : `/chat/${newChat.id}`);
+        router.push(teamId ? `/chat/${newChat.id}?teamId=${teamId}` : `/chat/${newChat.id}`);
       }
     } catch (error) {
       console.error("Failed to create chat:", error);
@@ -252,9 +252,9 @@ export function ChatLayout({
 
     if (currentChat?.id === chatId) {
       if (remainingChats.length > 0) {
-        router.push(teamId ? `/teams/${teamId}?chatId=${remainingChats[0].id}` : `/chat/${remainingChats[0].id}`);
+        router.push(teamId ? `/chat/${remainingChats[0].id}?teamId=${teamId}` : `/chat/${remainingChats[0].id}`);
       } else {
-        router.push(teamId ? `/teams/${teamId}` : "/");
+        router.push(teamId ? `/chat?teamId=${teamId}` : "/chat");
       }
     }
 
@@ -344,7 +344,7 @@ export function ChatLayout({
         chats={chats}
         currentChatId={currentChat?.id || null}
         onSelectChat={(id) => {
-          router.push(`/chat/${id}`);
+          router.push(teamId ? `/chat/${id}?teamId=${teamId}` : `/chat/${id}`);
           setIsMobileSidebarOpen(false);
         }}
         onNewChat={() => {
@@ -406,13 +406,13 @@ export function ChatLayout({
         workspaces={workspaces}
         onWorkspaceChange={(id) => {
           if (id === "personal") {
-            router.push("/");
+            router.push("/chat");
           } else {
-            router.push(`/teams/${id}`);
+            router.push(`/chat?teamId=${id}`);
           }
         }}
         onTeamUpdated={loadActiveAssets}
-        onTeamDeleted={() => router.push("/")}
+        onTeamDeleted={() => router.push("/chat")}
       />
 
       <PromptPanel
