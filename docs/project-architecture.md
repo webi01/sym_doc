@@ -38,7 +38,8 @@ The core loop: users open a chat session, load or generate a system prompt, conv
 - **Next.js API Routes** — REST endpoints
 - **MongoDB 7.1.0** — MongoDB Atlas cluster
 - **Better Auth 1.4.18** — email/password auth, session management
-- **Anthropic SDK / OpenAI SDK** — AI completions for the Chat Studio
+- **Google GenAI SDK** — primary AI completions for the Chat Studio (using `@google/genai`)
+- **Anthropic / OpenAI APIs** — direct HTTP-based streaming completions without SDK dependencies
 
 ### Dev Tools
 - **Bun** — package manager & runtime
@@ -57,10 +58,11 @@ MONGODB_URI=
 BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=
 
-# AI Provider (choose one or support both)
+# AI Provider (choose one or support all three)
+GEMINI_API_KEY=
 ANTHROPIC_API_KEY=
 OPENAI_API_KEY=
-AI_MODEL=claude-3-5-sonnet-20241022   # or gpt-4o
+AI_MODEL=gemini-2.5-flash             # or gpt-4o / claude-3-5-sonnet-20241022
 
 # App
 NEXT_PUBLIC_APP_URL=
@@ -88,8 +90,10 @@ interface PromptDocument {
   likes: number;
   copyCount: number;
   tags: string[];
-  createdAt: Date;
-  updatedAt: Date;
+  resultImageUrl?: string;   // optional screenshot data URL showing output result
+  resultImageAlt?: string;   // optional description of the result screenshot
+  createdAt: number;         // unix milliseconds timestamp
+  updatedAt: number;         // unix milliseconds timestamp
 }
 
 type PromptCategory =
@@ -117,8 +121,8 @@ interface ChatDocument {
   title: string;                  // user-editable name, defaults to "New Chat"
   loadedPromptId: string | null;  // reference to prompts._id
   systemPromptSnapshot: string;   // editable live copy of the prompt in this chat
-  createdAt: Date;
-  updatedAt: Date;
+  createdAt: number;              // unix milliseconds timestamp
+  updatedAt: number;              // unix milliseconds timestamp
 }
 ```
 
@@ -141,7 +145,7 @@ interface MessageDocument {
   userId: string;
   role: "user" | "assistant";
   content: string;
-  createdAt: Date;
+  createdAt: number;        // unix milliseconds timestamp
 }
 ```
 
@@ -149,7 +153,46 @@ interface MessageDocument {
 
 ---
 
-### 4.4 Better Auth Collections (unchanged)
+### 4.4 Extra System Collections
+
+#### Collection: `prompt_likes`
+Tracks user likes for system prompts.
+```typescript
+interface PromptLikeDocument {
+  _id: ObjectId;
+  promptId: string;
+  userId: string;
+  createdAt: Date;
+}
+```
+
+#### Collection: `prompt_reports`
+Stores user reports submitted for public system prompts.
+```typescript
+interface PromptReportDocument {
+  _id: ObjectId;
+  promptId: string;
+  userId: string;
+  userEmail: string;
+  reason: string;
+  createdAt: Date;
+}
+```
+
+#### Collection: `user_settings`
+Stores account-specific API credentials for Bring Your Own Key (BYOK) execution and user configuration.
+```typescript
+interface UserSettingsDocument {
+  _id: ObjectId;
+  userId: string;
+  openaiKey?: string;
+  anthropicKey?: string;
+  geminiKey?: string;
+  preferredModel?: string;   // e.g. "gemini-2.5-flash", "gpt-4o", etc.
+}
+```
+
+### 4.5 Better Auth Collections (unchanged)
 
 `users`, `sessions`, `accounts`, `verifications` — managed by Better Auth.
 
@@ -161,13 +204,16 @@ interface MessageDocument {
 
 | Method | Route | Auth | Description |
 |---|---|---|---|
-| GET | `/api/prompts` | Public | List prompts. Query: `?tab=official\|community`, `?search=`, `?category=`, `?sort=popular\|newest`, `?page=`, `?limit=` |
+| GET | `/api/prompts` | Public | List prompts. Query: `?tab=official\|community\|my`, `?search=`, `?category=`, `?sort=popular\|newest\|copies`, `?page=`, `?limit=`, `?hasImage=` |
 | GET | `/api/prompts/[id]` | Public | Single prompt detail |
 | POST | `/api/prompts` | Required | Create prompt (draft or publish) |
-| PATCH | `/api/prompts/[id]` | Required (owner) | Update title, content, description, isPublic |
+| PATCH | `/api/prompts/[id]` | Required (owner) | Update title, content, description, category, isPublic, resultImageUrl, resultImageAlt |
 | DELETE | `/api/prompts/[id]` | Required (owner) | Delete prompt |
 | POST | `/api/prompts/[id]/like` | Required | Toggle like (increment or decrement) |
 | POST | `/api/prompts/[id]/copy` | Public | Increment copy count |
+| POST | `/api/prompts/[id]/report` | Required | Report a public prompt for inappropriate content |
+| POST | `/api/prompts/generate` | Public/Optional Auth | Streams newly generated prompt using AI based on a description. Streams SSE data. |
+| POST | `/api/prompts/improve` | Public/Optional Auth | Streams an optimized/refined prompt using AI based on an input prompt. Streams SSE data. |
 
 ---
 
@@ -188,22 +234,35 @@ interface MessageDocument {
 | Method | Route | Auth | Description |
 |---|---|---|---|
 | POST | `/api/chats/[id]/messages` | Required (owner) | Append user message, stream AI reply |
+| POST | `/api/guest/stream` | Public | Stream an AI completion for guest chat sessions without persisting history |
 
 **`POST /api/chats/[id]/messages` — Request Body:**
 ```typescript
-{ content: string }
+{
+  content: string;
+  systemPromptOverride?: string;
+  responseFormat?: "prompt-refine";
+}
 ```
 
 **Behavior:**
 1. Validate ownership of `chatId`.
-2. Load the chat's `systemPromptSnapshot`.
+2. Load the chat's `systemPromptSnapshot` (or use `systemPromptOverride` if provided).
 3. Fetch the last N messages for context (e.g., last 20).
-4. Call the AI with:
-   - `system`: the `systemPromptSnapshot` verbatim
-   - `messages`: the conversation history + new user message
-5. Stream the AI response back (Server-Sent Events or `ReadableStream`).
-6. On completion, persist both the user message and assistant message to `messages` collection.
-7. Update `chat.updatedAt`.
+4. Call the AI with the loaded or overridden system prompt.
+5. If `responseFormat` is `"prompt-refine"`, the backend passes instructions requesting structured `[EXPLANATION]...[/EXPLANATION]` and `[REFINED_PROMPT]...[/REFINED_PROMPT]` blocks.
+6. Stream the AI response back as Server-Sent Events (`data: { content: "chunk" }`).
+7. On completion, parse out the `[REFINED_PROMPT]` block if `"prompt-refine"` is active, clean the assistant's message, and persist both the user message and assistant message to the `messages` collection.
+8. Update `chat.updatedAt`.
+
+---
+
+### User Settings (BYOK)
+
+| Method | Route | Auth | Description |
+|---|---|---|---|
+| GET | `/api/user/settings` | Required | Retrieve masked API credentials and preferred fallback model |
+| POST | `/api/user/settings` | Required | Save user's own API keys (Gemini, OpenAI, Anthropic) and model preference |
 
 ---
 
@@ -250,9 +309,9 @@ interface MessageDocument {
 │  Chat 1 ●          │                        │  │ textarea: live   │  │
 │  Chat 2            │  [user]: ...           │  │ editable prompt  │  │
 │  Chat 3            │  [ai]: ...             │  └──────────────────┘  │
-│                    │                        │  [Save as Prompt]      │
-│                    │  ──────────────        │  [Publish]             │
-│                    │  [Input + Send]        │  [Copy Prompt]         │
+│                    │                        │  [AI Polish / Modes]   │
+│                    │  ──────────────        │  [Save / Load]         │
+│                    │  [Input + Send]        │  [Copy Payload / Drop] │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -268,27 +327,29 @@ interface MessageDocument {
 
 #### Chat Panel (`ChatPanel`)
 
-- Displays messages for the active chat
-- Renders `user` messages right-aligned, `assistant` messages left-aligned with markdown support
-- Streaming AI responses render token-by-token
-- **Empty state (no messages):** Shows suggested starter prompts:
-  - "Help me create a system prompt for a customer support agent"
-  - "Generate a coding assistant prompt with strict formatting rules"
-  - "Refine this prompt to be more concise"
-- **Message input:** Textarea (auto-expand), Enter to send, Shift+Enter for newline, Send button
+- **Refining vs. Chat-only Mode**: Users can toggle refine mode. When refine mode is active and the system prompt is modified, the backend utilizes `responseFormat: "prompt-refine"`. The assistant responds with `[EXPLANATION]...[/EXPLANATION]` and `[REFINED_PROMPT]...[/REFINED_PROMPT]` blocks. The frontend intercepts the refined block to load it directly into the Prompt Panel, updating the workspace live while displaying a cleaned description followed by `✓ Panel updated with refined prompt.` in the chat interface.
+- **Heuristic System Prompt Detection**: If the AI responds with standard text that matches instruction characteristics or "You are..." roles, the chat bubble displays a `"Looks like a system prompt"` alert with a `"Load into Panel →"` button, letting the user load it with a single click.
+- **Starter Suggestions**: Dynamic starters display based on whether a system prompt is loaded (e.g., "Make it more concise", "Add few-shot examples", "Harden against jailbreaks") or empty (e.g., "Create a coding assistant prompt", "Create a customer support agent").
+- **Streaming Response & Control**: Supports token-by-token streaming, a typing indicator, custom markdown blocks with copies, auto-scrolling, and retry buttons for easy repetition.
 
 #### Prompt Panel (`PromptPanel`)
 
-- **Header:** Shows `loadedPromptId` title if any (e.g., "Loaded: Senior Code Reviewer") or "New Prompt"
-- **Textarea:** Full editable `systemPromptSnapshot`. Auto-synced to `PATCH /api/chats/[id]` on blur (debounced 500ms).
-- **Character count** shown below textarea
-- **Action Buttons:**
-  - `Save as New Prompt` — opens a modal to set title, description, category, then calls `POST /api/prompts` with `isPublic: false`
-  - `Publish to Community` — same modal but sets `isPublic: true`
-  - `Copy Prompt` — copies `systemPromptSnapshot` to clipboard, increments copy count if `loadedPromptId` is set
-  - `Clear Prompt` — resets `systemPromptSnapshot` to empty
-- **Empty state:** Placeholder text "Your system prompt will appear here. Start chatting or paste a prompt."
-- **Load Prompt button (top-right):** Opens a searchable modal listing the user's saved prompts + official prompts, allowing them to load one into this chat.
+- **Interactive Variables**: Automatically parses any double curly-brace parameters (e.g. `{{variable_name}}`) in the system prompt. Renders dynamic form input fields under a collapsible "Variables" drawer, updating values in the compiled prompt output in real time.
+- **AI Polish (Refinement Modes)**: A dropdown menu lets the user instantly refine their system prompt with five presets streamed using AI:
+  - **General**: Optimizes clarity, structure, and robustness.
+  - **Concise**: Eliminates redundant sentences and tightens instructions.
+  - **Harden**: Reinforces defenses against prompt injection and jailbreaks.
+  - **Few-shot**: Appends high-quality, realistic input/output examples in a `## Examples` block.
+  - **XML Tags**: Machine-restructures prompt rules using structured markers (e.g. `<role>`, `<constraints>`).
+- **Diff Overlay & Undo**: Displays a red (removed) / green (added) line-by-line diff comparing pre-refined and currently refined prompts. Offers a single-click "Undo" to revert the operation.
+- **Version History**: Saves up to 20 local historical states (triggered before polish, generation, loading, or clears). Users can view and restore prior versions instantly.
+- **Flexible Export formats**: Copy button with a dropdown supporting format payloads:
+  - **Raw Text**: Copies only the prompt string.
+  - **JSON**: Copies `{ "system": "..." }` wrapper.
+  - **OpenAI SDK**: Generates message array boilerplate.
+  - **Anthropic SDK**: Prepares Anthropic API initialization structure.
+- **Screenshot Uploads**: Within the Save/Publish modal, users can upload a PNG, JPG, WEBP, or GIF screenshot (up to 3MB) displaying the prompt outputs in action. Saved as base64/data URI in MongoDB and rendered in the detail views.
+- **Load / Search Modal**: Prompts are searchable and loadable directly into the editor pane.
 
 #### How the AI Receives the System Prompt
 
@@ -379,6 +440,20 @@ Static page. Product story, team, open-source links.
 ### 6.8 Support — `/support`
 
 Static page. FAQ accordion, link to GitHub Issues, contact email.
+
+---
+
+### 6.9 Settings Page — `/settings`
+
+**Auth:** Required. Redirect to `/signin?redirect=/settings` if unauthenticated.
+
+**Purpose:** Allows users to configure Bring-Your-Own-Key (BYOK) API parameters and customize their prompt engineering fallback configuration.
+
+**Interface Controls:**
+- **API Provider Keys**: Custom inputs for Gemini, OpenAI, and Anthropic keys. Stored securely on a per-account database document (`user_settings` collection) and masked on retrieve.
+- **Preferred Fallback Model**: A select dropdown to specify which model handles prompt generation, improvement, and streaming sessions (including `gemini-2.5-flash`, `gemini-2.5-pro`, `gpt-4o`, `gpt-4o-mini`, `claude-3-5-sonnet`, `claude-3-5-haiku`).
+- **Operator Profile**: Standard summary metadata showing the user's display name and email.
+- **System Status**: Displays visual checks showing live statuses of the MongoDB database connection and active build nodes.
 
 ---
 
@@ -499,14 +574,18 @@ sym_doc/
 │   ├── layout.tsx
 │   ├── page.tsx                         # Home
 │   ├── chat/
+│   │   ├── [id]/
+│   │   │   └── page.tsx                 # Active Chat session page
 │   │   └── page.tsx                     # Chat Studio — main workspace
 │   ├── discover/
-│   │   └── page.tsx
+│   │   └── page.tsx                     # Discover public prompts
 │   ├── prompt/
 │   │   └── [id]/
-│   │       └── page.tsx
+│   │       └── page.tsx                 # Detailed prompt page
 │   ├── my-prompts/
-│   │   └── page.tsx
+│   │   └── page.tsx                     # User saved prompts & drafts
+│   ├── settings/
+│   │   └── page.tsx                     # User BYOK and profile settings
 │   ├── signin/
 │   │   └── page.tsx
 │   ├── signup/
@@ -518,30 +597,44 @@ sym_doc/
 │   └── api/
 │       ├── auth/
 │       │   └── [...all]/route.ts        # Better Auth handler
+│       ├── user/
+│       │   └── settings/route.ts        # GET, POST keys and model selection
+│       ├── guest/
+│       │   └── stream/route.ts          # POST — guest message AI stream (SSE)
 │       ├── prompts/
 │       │   ├── route.ts                 # GET (list), POST (create)
+│       │   ├── improve/route.ts         # POST — stream AI prompt refinement (SSE)
+│       │   ├── generate/route.ts        # POST — stream AI prompt generation (SSE)
 │       │   └── [id]/
 │       │       ├── route.ts             # GET, PATCH, DELETE
-│       │       ├── like/route.ts
-│       │       └── copy/route.ts
+│       │       ├── like/route.ts        # POST — toggle like
+│       │       ├── copy/route.ts        # POST — increment copy
+│       │       └── report/route.ts      # POST — report public prompt
 │       └── chats/
 │           ├── route.ts                 # GET (list), POST (create)
 │           └── [id]/
 │               ├── route.ts             # GET (chat+messages), PATCH, DELETE
-│               └── messages/route.ts   # POST — append + stream AI reply
+│               └── messages/route.ts   # POST — append + stream AI reply (SSE)
 │
-├── components/                          # see Component Architecture above
+├── components/                          # React Components
+│   ├── chat/
+│   │   ├── ChatLayout.tsx               # Three-panel outer shell
+│   │   ├── ChatPanel.tsx                # Message feed, streaming cursor, refine controller
+│   │   ├── ChatSidebar.tsx              # User chat history list
+│   │   └── PromptPanel.tsx              # Variable parser, AI polish preset forms, diff, undo
+│   ├── ui/                              # Shadcn UI primitives
+│   └── ...
 ├── lib/
-│   ├── db.ts                            # MongoDB connection (singleton)
-│   ├── prompts-db.ts                    # Prompt CRUD helpers
+│   ├── db.ts                            # MongoDB connection singleton
+│   ├── prompts-db.ts                    # Prompts CRUD helpers
 │   ├── chats-db.ts                      # Chat + Message CRUD helpers
-│   ├── ai.ts                            # AI client wrapper (streaming helper)
-│   └── auth.ts                          # Better Auth instance
+│   ├── ai.ts                            # Streaming AI wrapper (Gemini, OpenAI, Anthropic)
+│   └── auth.ts                          # Better Auth backend configurations
 ├── types/
 │   ├── prompt.ts
 │   ├── chat.ts
 │   └── message.ts
-├── middleware.ts                         # Route protection
+├── middleware.ts                         # Route protection and guest check
 └── .env.local
 ```
 

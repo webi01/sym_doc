@@ -56,7 +56,7 @@ export default function RootLayout({
               position="bottom-right"
               toastOptions={{
                 classNames: {
-                  toast: "!rounded-none !border-2 !border-foreground !font-mono !font-bold !text-xs !uppercase !tracking-widest !bg-background !text-foreground brutal-shadow",
+                  toast: "!rounded-xl !border !border-border !font-mono !font-medium !text-xs !bg-card !text-foreground brutal-shadow-sm",
                   success: "!border-foreground",
                   error: "!border-destructive !text-destructive",
                   info: "!border-foreground",

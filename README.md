@@ -6,28 +6,42 @@ A developer-focused, monospace-first documentation platform for system prompts. 
 
 ### Template Categories
 
-- **Safety** — Content filters, PII redaction, jailbreak guards, and adversarial defense
-- **Formatting** — Strict JSON and Markdown output enforcers for reliable parsing
-- **Roles** — Expert personas including coding assistants, QA engineers, and technical reviewers
-- **Utility** — Code explainers, email writers, summarizers, and more
-- **API** — API spec writers, JSON schema generators, SQL query generators
+- **Coding Agent** — Personnel reviewers, test architects, query optimizers, and security scanners
+- **Writing Agent** — Documentation writers, product release managers, and prompt engineers
+- **Research Agent** — Deep researchers, competitors positioning analysts, and discovery designers
+- **Data Agent** — Data pipeline debuggers, query translators, and metrics interpreters
+- **Support Agent** — Empathetic support desk handlers, technical triagers, and incident commanders
+- **General** — Socratic tutors, Devil's advocates, and executive decision framers
 
 ### Core Functionality
 
-- **Browse Templates** — Explore system prompts organized by category with search and filtering
-- **One-Click Copy** — Copy templates instantly to clipboard
-- **Customize Variants** — Modify templates for specific use cases with documented variants
-- **User Authentication** — Sign up and login to save personalized workspace
-- **Workspace** — Save and manage your favorite prompts
-- **Dark/Light Theme** — Toggle between themes for comfortable viewing
+- **Live Chat Studio & Refine Mode** — Converse with AI under your active system prompt. With **Refine Mode** enabled, AI modifications and optimizations update your prompt editor live in real time.
+- **AI Polish Presets** — Polish prompts instantly with five targeted preset optimization modes:
+  - *General*: Enhance clarity, layout, and robustness.
+  - *Concise*: Eliminate verbose instructions and filler language.
+  - *Harden*: Add adversarial guardrails against prompt injection and jailbreaks.
+  - *Few-shot*: Incorporate detailed high-quality examples in a dedicated section.
+  - *XML Tags*: Restructure instructions using clean machine-readable tags.
+- **Diff & Undo** — Inspect changes made by AI polishing in a line-by-line red/green diff viewer and instantly roll back using a single-click undo.
+- **Dynamic Variable Extraction** — Write parameters like `{{user_name}}` or `{{preferred_language}}` and watch the panel dynamically generate input forms to compile output payloads.
+- **Version History** — Automatically tracks up to 20 local historical states (e.g., before polishing or loading) for fast restoring.
+- **Bring-Your-Own-Keys (BYOK)** — Custom settings panel to supply your own keys for Gemini, OpenAI, and Anthropic APIs, and select from fallback models (e.g., `gemini-2.5-flash`, `gpt-4o`, `claude-3-5-sonnet`).
+- **Screenshot Proofs** — Upload optional result screenshots (up to 3MB) showcase output performance for public/community prompt cards.
+- **Alternate Formats Export** — Copy system prompts directly in multiple formats, including plain text, raw JSON, OpenAI SDK schema, or Anthropic SDK message array formats.
+- **Browse & Load Registry** — Explore, search, and filter official and community-published templates, and load them into your current active chat instantly.
+- **Heuristic Prompt Detection** — Conversational messages containing prompt characteristics trigger an overlay banner to instantly import them into your active workspace.
+- **User Authentication & Workspace** — Secure account creation and workspace management to store your prompt drafts privately or publish them to the public catalog.
+- **Dark/Light Theme** — Monospace-first layout with smooth toggle support for dark and light UI viewing.
 
 ## Tech Stack
 
-- **Framework**: Next.js 16 with App Router
-- **UI**: React 19, Tailwind CSS 4, Radix UI
-- **Authentication**: Better Auth
-- **Database**: MongoDB
-- **Styling**: Tailwind CSS with custom monospace design system
+- **Framework**: Next.js 16.1.6 (App Router)
+- **UI**: React 19.2.3, Radix UI
+- **Authentication**: Better Auth 1.4.18
+- **Database**: MongoDB via MongoDB Atlas
+- **AI Integration**: Google GenAI SDK (for Gemini support) + custom direct streaming connections for Anthropic and OpenAI
+- **Styling**: Tailwind CSS v4 with custom monospace design system
+- **Package Manager**: Bun
 
 ## Getting Started
 
@@ -62,6 +76,14 @@ MONGODB_URI=mongodb://localhost:27017/sym_doc
 # Better Auth Configuration
 BETTER_AUTH_SECRET=your-secret-key-min-32-chars
 BETTER_AUTH_BASE_URL=http://localhost:3000
+
+# AI Provider Keys (at least one is required)
+GEMINI_API_KEY=your-gemini-api-key
+ANTHROPIC_API_KEY=your-anthropic-api-key
+OPENAI_API_KEY=your-openai-api-key
+
+# Fallback AI Model configuration
+AI_MODEL=gemini-2.5-flash
 ```
 
 ### Run Development Server
@@ -85,52 +107,75 @@ bun start
 
 ```
 sym_doc/
-├── app/                    # Next.js App Router pages
-│   ├── api/               # API routes (auth, docs)
-│   ├── auth/             # Login/Signup pages
-│   ├── chat/             # Chat interface
-│   ├── docs/             # Documentation pages
-│   ├── workspace/        # User workspace
-│   └── page.tsx          # Home page
-├── components/            # React components
-│   └── ui/               # Shadcn-style UI components
-├── docs/                  # MDX documentation templates
-│   ├── api/              # API-related prompts
-│   ├── formatting/       # Output formatting prompts
-│   ├── roles/            # Role-based prompts
-│   ├── safety/           # Safety & security prompts
-│   └── utility/          # Utility prompts
-├── lib/                   # Utility functions
-│   ├── auth.ts           # Auth configuration
-│   └── prompts.ts        # Prompt utilities
-└── types/                 # TypeScript type definitions
+├── app/                      # Next.js App Router pages
+│   ├── api/                 # API routes (prompts, chats, auth, user settings, guest streaming)
+│   ├── chat/                # Live Chat Studio workspace
+│   ├── discover/            # Discover/Browse prompt registry
+│   ├── my-prompts/          # User-saved personal prompts & drafts
+│   ├── prompt/[id]/         # Detailed view for single prompts
+│   ├── settings/            # Masked BYOK and fallback model settings
+│   ├── signin/ & signup/    # Authentication templates
+│   ├── about/ & support/    # Information & static pages
+│   └── page.tsx             # Main promotional and onboarding landing page
+├── components/               # React components
+│   ├── chat/                # Live Chat, Prompt panels, variables drawer, versions, and lists
+│   ├── ui/                  # Monospace-first customized design primitives
+│   └── ...
+├── docs/                     # Documentation and specifications
+│   └── project-architecture.md
+├── lib/                      # Common helpers and server connectors
+│   ├── ai.ts                # Custom streaming AI adapters (Gemini, OpenAI, Anthropic)
+│   ├── auth.ts              # Better Auth configuration
+│   ├── auth-client.ts       # Better Auth client library
+│   ├── chats-db.ts          # Chats and messages db adapter
+│   ├── prompts-db.ts        # System prompts CRUD and query helpers
+│   └── utils.ts             # Tailwind class utilities
+└── types/                    # TypeScript schema definitions
 ```
 
-## Available Templates
+## Available Templates (Seeded in Catalog)
 
-### Safety
-- Content Filter Guard — Blocks harmful, explicit, or policy-violating content
-- PII Redaction — Removes personally identifiable information
-- Jailbreak Guard — Prevents prompt injection attacks
+### Coding Agent
+- **Senior Code Reviewer** — Battle-tested TS/React review covering performance, security, and accessibility
+- **Test Suite Architect** — Generates complete spec-ready unit test suites using Jest or Vitest
+- **SQL Query Optimizer** — Evaluates bottlenecks and rewrites slow relational database queries
+- **API Design Consultant** — Formulates REST or GraphQL interfaces following REST/OpenAPI 3.1 specs
+- **Security Vulnerability Scanner** — Scans logic for OWASP Top 10 breaches and secrets leakage
 
-### Formatting
-- Strict JSON Output — Enforces valid JSON without markdown
-- Strict Markdown Output — Structured markdown with specific rules
+### Writing Agent
+- **Technical Documentation Writer** — Produces professional-grade READMEs and API technical reference guides
+- **Product Announcement Writer** — Formulates changelogs, marketing announcements, and release notes
+- **Prompt Engineer** — Critiques, optimizes, and builds highly robust instructions for LLMs
 
-### Roles
-- Expert Coding Assistant — Senior software engineer persona
-- QA Engineer — Quality assurance and testing expert
-- Technical Reviewer — Code and documentation review specialist
+### Research Agent
+- **Deep Research Analyst** — Prepares rigorous research reports with confidence scoring and source checks
+- **Competitive Intelligence Analyst** — Outlines business SWOT models, feature comparisons, and positioning
 
-### Utility
-- Code Explainer — Analyzes and explains code snippets
-- Email Writer — Professional email composition
-- Summarizer — Concise content summarization
+### Data Agent
+- **Data Pipeline Debugger** — Triage and resolve broken ETL steps, timezone shifts, and schema drift
+- **Business Metrics Interpreter** — Compiles raw KPI numbers into highly readable business narrative tables
 
-### API
-- API Spec Writer — OpenAPI/Swagger specification generation
-- JSON Schema Generator — JSON Schema creation
-- SQL Query Generator — SQL query construction
+### Support Agent
+- **Tier-1 Customer Support Agent** — Empathetic, structured ticket responses with clear escalation logic
+- **Technical Support Engineer** — Deep technical troubleshooting flows bridging development and support teams
+
+### General
+- **Socratic Tutor** — Teaches complex engineering concepts through adaptive questioning loops
+- **Devil's Advocate** — Steelmans opposing perspectives to stress-test logical theories
+- **Executive Decision Framer** — Structures critical choices into tradeoff criteria matrices
+
+---
+
+### Community Highlights
+- **Git Commit Message Writer** — Builds conventional-compliant commits from active diffs
+- **Code Explainer for Onboarding** — Explains complex features using clean intuitive mental models
+- **Regex Builder & Explainer** — Crafts annotated regular expressions from English specifications
+- **Meeting Notes Distiller** — Distills transcripts into clean action items and decisions
+- **Cold Email Personalizer** — Personalizes warm B2B cold-outreach campaigns with critique
+- **PRD Writer** — Drafts strict product requirements documents with testable acceptance criteria
+- **SQL to Natural Language** — Translates obscure SQL operations into plain business explanations
+- **Incident Response Commander** — Guides production triage following high-severity blameless incident runbooks
+- **System Design Interviewer** — Conducts mock staff-level system architecture interview loops
 
 ## License
 

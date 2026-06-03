@@ -4,50 +4,66 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Slightly cooler off-white background */
-  --background: #fdfdfc;
-  --foreground: #111111;
-  --card: #ffffff;
-  --card-foreground: #111111;
-  --popover: #ffffff;
-  --popover-foreground: #111111;
-  --primary: #111111;
-  --primary-foreground: #fdfdfc;
-  --secondary: #e2e8f0;
-  --secondary-foreground: #111111;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #3377FF; /* Lighter, brighter blue for better contrast against black */
+  /* Cool gray-blue neumorphic background */
+  --background: #eef2f6;
+  --foreground: #1c222e;
+  --card: #eef2f6;
+  --card-foreground: #1c222e;
+  --popover: #eef2f6;
+  --popover-foreground: #1c222e;
+  --primary: #1c222e;
+  --primary-foreground: #eef2f6;
+  --secondary: #dce3eb;
+  --secondary-foreground: #1c222e;
+  --muted: #e2e8f0;
+  --muted-foreground: #5a6e85;
+  --accent: #2563eb; /* Royal Blue */
   --accent-foreground: #ffffff;
-  --destructive: #ff0000;
+  --destructive: #dc2626;
   --destructive-foreground: #ffffff;
-  --border: #111111;
-  --input: #111111;
-  --ring: #3377FF;
-  --radius: 0px; /* Brutalism: No rounded corners */
+  --border: rgba(28, 34, 46, 0.06);
+  --input: rgba(28, 34, 46, 0.08);
+  --ring: #2563eb;
+  --radius: 16px; /* Smooth Neumorphic curves */
+
+  /* Neumorphic Shadow Variables - Light Theme */
+  --neu-shadow-dark: #cbd4e1;
+  --neu-shadow-light: #ffffff;
+  --neu-shadow-inset-dark: inset 4px 4px 8px #cbd4e1;
+  --neu-shadow-inset-light: inset -4px -4px 8px #ffffff;
+  --neu-shadow-inset-dark-sm: inset 2px 2px 4px #cbd4e1;
+  --neu-shadow-inset-light-sm: inset -2px -2px 4px #ffffff;
 }
 
 .dark {
-  /* Deep, slightly blue-tinted dark background */
-  --background: #0f1115;
-  --foreground: #f8fafc;
-  --card: #181a20;
-  --card-foreground: #f8fafc;
-  --popover: #181a20;
-  --popover-foreground: #f8fafc;
-  --primary: #f8fafc;
-  --primary-foreground: #0f1115;
-  --secondary: #272a35;
-  --secondary-foreground: #f8fafc;
-  --muted: #272a35;
-  --muted-foreground: #94a3b8;
-  --accent: #FFD600; /* Vibrant Cyber Yellow */
-  --accent-foreground: #000000;
-  --destructive: #ff3333;
+  /* Soft dark slate carbon background */
+  --background: #1b1e24;
+  --foreground: #f1f5f9;
+  --card: #1b1e24;
+  --card-foreground: #f1f5f9;
+  --popover: #1b1e24;
+  --popover-foreground: #f1f5f9;
+  --primary: #f1f5f9;
+  --primary-foreground: #1b1e24;
+  --secondary: #242933;
+  --secondary-foreground: #f1f5f9;
+  --muted: #242933;
+  --muted-foreground: #8aa0b7;
+  --accent: #38bdf8; /* Soft Sky Blue */
+  --accent-foreground: #0c0e12;
+  --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  --border: #334155;
-  --input: #334155;
-  --ring: #FFD600;
+  --border: rgba(241, 255, 255, 0.04);
+  --input: rgba(241, 255, 255, 0.05);
+  --ring: #38bdf8;
+
+  /* Neumorphic Shadow Variables - Dark Theme */
+  --neu-shadow-dark: #0f1115;
+  --neu-shadow-light: #272c36;
+  --neu-shadow-inset-dark: inset 4px 4px 8px #0f1115;
+  --neu-shadow-inset-light: inset -4px -4px 8px #272c36;
+  --neu-shadow-inset-dark-sm: inset 2px 2px 4px #0f1115;
+  --neu-shadow-inset-light-sm: inset -2px -2px 4px #272c36;
 }
 
 @theme inline {
@@ -56,7 +72,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
+  --color-card-foreground: var(--color-card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -72,10 +88,11 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 3px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
   
   --animate-marquee: marquee 20s linear infinite;
 
@@ -87,14 +104,15 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    border-color: var(--border);
   }
   body {
-    @apply bg-background text-foreground;
+    background-color: var(--background);
+    color: var(--foreground);
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply tracking-tight;
+    @apply tracking-tight font-sans font-bold;
   }
 
   code {
@@ -102,54 +120,95 @@
   }
 
   pre {
-    @apply font-mono text-sm bg-card border-2 border-border p-4 rounded-none;
+    @apply font-mono text-sm bg-card border border-border p-4 rounded-xl;
   }
 }
 
 @layer utilities {
   .bg-dots {
-    background-image: radial-gradient(var(--border) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(28, 34, 46, 0.05) 1.5px, transparent 1.5px);
     background-size: 24px 24px;
+  }
+
+  .dark .bg-dots {
+    background-image: radial-gradient(rgba(241, 245, 249, 0.03) 1.5px, transparent 1.5px);
   }
   
   .bg-grid {
     background-size: 40px 40px;
-    background-image: linear-gradient(to right, var(--border) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--border) 1px, transparent 1px);
+    background-image: linear-gradient(to right, rgba(28, 34, 46, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(28, 34, 46, 0.03) 1px, transparent 1px);
   }
 
-  /* The shadow colors will automatically pick up the new accent colors */
+  .dark .bg-grid {
+    background-size: 40px 40px;
+    background-image: linear-gradient(to right, rgba(241, 245, 249, 0.015) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(241, 245, 249, 0.015) 1px, transparent 1px);
+  }
+
+  /* High-fidelity Spring-physics Neumorphic Shadows */
   .brutal-shadow {
-    box-shadow: 8px 8px 0px 0px var(--accent);
+    box-shadow: 10px 10px 24px var(--neu-shadow-dark), -10px -10px 24px var(--neu-shadow-light);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
   }
 
   .brutal-shadow-sm {
-    box-shadow: 4px 4px 0px 0px var(--accent);
+    box-shadow: 4px 4px 10px var(--neu-shadow-dark), -4px -4px 10px var(--neu-shadow-light);
+    border-radius: calc(var(--radius) - 4px);
+    border: 1px solid var(--border);
   }
 
-  .brutal-shadow-sm-hover:hover {
-    box-shadow: 4px 4px 0px 0px var(--accent);
-    transform: translate(-1px, -1px);
+  /* Tactile Interactive States with High-fidelity Spring Physics */
+  .brutal-shadow-hover {
+    box-shadow: 6px 6px 16px var(--neu-shadow-dark), -6px -6px 16px var(--neu-shadow-light);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   }
 
   .brutal-shadow-hover:hover {
-    box-shadow: 6px 6px 0px 0px var(--accent);
-    transform: translate(-2px, -2px);
+    box-shadow: 3px 3px 8px var(--neu-shadow-dark), -3px -3px 8px var(--neu-shadow-light);
+    transform: translateY(0.5px);
   }
 
+  .brutal-shadow-hover:active {
+    box-shadow: var(--neu-shadow-inset-dark), var(--neu-shadow-inset-light);
+    transform: translateY(1.5px);
+  }
+
+  .brutal-shadow-sm-hover {
+    box-shadow: 4px 4px 10px var(--neu-shadow-dark), -4px -4px 10px var(--neu-shadow-light);
+    border-radius: calc(var(--radius) - 4px);
+    border: 1px solid var(--border);
+    transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .brutal-shadow-sm-hover:hover {
+    box-shadow: 2px 2px 5px var(--neu-shadow-dark), -2px -2px 5px var(--neu-shadow-light);
+    transform: translateY(0.5px);
+  }
+
+  .brutal-shadow-sm-hover:active {
+    box-shadow: var(--neu-shadow-inset-dark-sm), var(--neu-shadow-inset-light-sm);
+    transform: translateY(1px);
+  }
+
+  /* Sunken/Inset Neumorphism */
   .brutal-shadow-border {
-    box-shadow: 4px 4px 0px 0px var(--foreground);
+    box-shadow: var(--neu-shadow-inset-dark-sm), var(--neu-shadow-inset-light-sm);
+    border-radius: calc(var(--radius) - 4px);
+    border: 1px solid var(--border);
   }
 
-  /* Text stroke uses foreground so it's always visible in both themes */
+  /* Typography softeners */
   .text-stroke {
-    -webkit-text-stroke: 1.5px var(--foreground);
-    color: transparent;
+    color: var(--foreground);
+    -webkit-text-stroke: 0px;
   }
 
-  /* On accent backgrounds (CTA section etc.) stroke must be black */
   .text-stroke-black {
-    -webkit-text-stroke: 1.5px #000000;
-    color: transparent;
+    color: #000000;
+    -webkit-text-stroke: 0px;
   }
 }

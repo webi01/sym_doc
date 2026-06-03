@@ -148,10 +148,10 @@ function DiscoverContent() {
             <div className="lg:hidden w-full">
               <Button
                 onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
-                className="w-full rounded-none border-2 border-foreground bg-accent text-black hover:bg-white brutal-shadow-sm font-sans font-bold uppercase tracking-wider text-sm h-12 flex items-center justify-center gap-2"
+                className="w-full rounded-xl border border-border bg-accent text-accent-foreground hover:bg-accent/90 brutal-shadow-sm font-sans font-bold text-sm h-12 flex items-center justify-center gap-2"
               >
                 <SlidersHorizontal className="h-4 w-4" />
-                {mobileFiltersOpen ? "HIDE FILTERS [-]" : "SHOW FILTERS [+]"}
+                {mobileFiltersOpen ? "Hide Filters [-]" : "Show Filters [+]"}
               </Button>
             </div>
 
@@ -162,24 +162,24 @@ function DiscoverContent() {
             )}>
               
               {/* Registry Control Panel Panel */}
-              <div className="border-4 border-foreground bg-background p-4 brutal-shadow space-y-2 hidden lg:block">
-                <div className="flex items-center justify-between border-b-2 border-foreground pb-2">
-                  <p className="text-[10px] font-mono font-black uppercase tracking-widest text-accent">
+              <div className="border border-border bg-card p-5 rounded-2xl brutal-shadow space-y-2 hidden lg:block">
+                <div className="flex items-center justify-between border-b border-border pb-2">
+                  <p className="text-[10px] font-sans font-bold uppercase tracking-wider text-accent">
                     Registry Panel
                   </p>
-                  <span className="h-5 inline-flex items-center border-2 border-foreground bg-accent px-1.5 text-[9px] font-mono font-black uppercase tracking-widest text-black">
+                  <span className="h-5 inline-flex items-center rounded-full bg-accent/15 px-2 py-0.5 text-[9px] font-sans font-bold text-accent">
                     Live Index
                   </span>
                 </div>
-                <p className="text-[11px] font-mono uppercase tracking-widest text-foreground/50 leading-relaxed">
+                <p className="text-[11px] font-sans font-medium text-muted-foreground leading-relaxed">
                   Search, filter, and inspect optimized protocols.
                 </p>
               </div>
 
               {/* Source selection */}
-              <div className="border-4 border-foreground bg-background p-4 brutal-shadow space-y-3">
-                <h3 className="text-xs font-mono font-black uppercase tracking-widest text-foreground flex items-center gap-2">
-                  <span className="w-2 h-2 bg-accent inline-block border border-foreground" />
+              <div className="border border-border bg-card p-5 rounded-2xl brutal-shadow space-y-3">
+                <h3 className="text-xs font-sans font-bold text-foreground/75 flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
                   Source
                 </h3>
                 <div className="flex flex-col gap-2">
@@ -191,10 +191,10 @@ function DiscoverContent() {
                       key={item.value}
                       onClick={() => setTab(item.value)}
                       className={cn(
-                        "w-full text-left px-3 py-2 border-2 text-xs font-mono font-bold uppercase tracking-widest transition-all brutal-shadow-sm",
+                        "w-full text-left px-3 py-2 border text-xs font-sans font-bold rounded-xl transition-all brutal-shadow-sm-hover",
                         tab === item.value
-                          ? "border-foreground bg-accent text-black"
-                          : "border-foreground/30 bg-background text-foreground/60 hover:border-foreground hover:text-foreground hover:border-2"
+                          ? "border-accent/20 bg-accent/10 text-accent brutal-shadow-border"
+                          : "border-border bg-card text-muted-foreground hover:bg-foreground/5"
                       )}
                     >
                       {tab === item.value ? "[•] " : "[ ] "}
@@ -205,18 +205,18 @@ function DiscoverContent() {
               </div>
 
               {/* Media Selection (Snapshots toggle) */}
-              <div className="border-4 border-foreground bg-background p-4 brutal-shadow space-y-3">
-                <h3 className="text-xs font-mono font-black uppercase tracking-widest text-foreground flex items-center gap-2">
-                  <span className="w-2 h-2 bg-accent inline-block border border-foreground" />
+              <div className="border border-border bg-card p-5 rounded-2xl brutal-shadow space-y-3">
+                <h3 className="text-xs font-sans font-bold text-foreground/75 flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
                   Media
                 </h3>
                 <button
                   onClick={() => setHasImage((val) => !val)}
                   className={cn(
-                    "w-full text-left px-3 py-2 border-2 text-xs font-mono font-bold uppercase tracking-widest transition-all brutal-shadow-sm flex items-center justify-between",
+                    "w-full text-left px-3 py-2 border text-xs font-sans font-bold rounded-xl transition-all brutal-shadow-sm flex items-center justify-between",
                     hasImage
-                      ? "border-foreground bg-accent text-black"
-                      : "border-foreground/30 bg-background text-foreground/60 hover:border-foreground hover:text-foreground hover:border-2"
+                      ? "border-accent/20 bg-accent/10 text-accent brutal-shadow-border"
+                      : "border-border bg-card text-muted-foreground hover:bg-foreground/5"
                   )}
                 >
                   <span className="flex items-center gap-2">
@@ -227,9 +227,9 @@ function DiscoverContent() {
               </div>
 
               {/* Sort selection */}
-              <div className="border-4 border-foreground bg-background p-4 brutal-shadow space-y-3">
-                <h3 className="text-xs font-mono font-black uppercase tracking-widest text-foreground flex items-center gap-2">
-                  <span className="w-2 h-2 bg-accent inline-block border border-foreground" />
+              <div className="border border-border bg-card p-5 rounded-2xl brutal-shadow space-y-3">
+                <h3 className="text-xs font-sans font-bold text-foreground/75 flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
                   Sort Order
                 </h3>
                 <div className="flex flex-col gap-2">
@@ -242,10 +242,10 @@ function DiscoverContent() {
                       key={item.value}
                       onClick={() => setSort(item.value)}
                       className={cn(
-                        "w-full text-left px-3 py-2 border-2 text-xs font-mono font-bold uppercase tracking-widest transition-all brutal-shadow-sm",
+                        "w-full text-left px-3 py-2 border text-xs font-sans font-bold rounded-xl transition-all brutal-shadow-sm-hover",
                         sort === item.value
-                          ? "border-foreground bg-accent text-black"
-                          : "border-foreground/30 bg-background text-foreground/60 hover:border-foreground hover:text-foreground hover:border-2"
+                          ? "border-accent/20 bg-accent/10 text-accent brutal-shadow-border"
+                          : "border-border bg-card text-muted-foreground hover:bg-foreground/5"
                       )}
                     >
                       {sort === item.value ? "[•] " : "[ ] "}
@@ -256,19 +256,19 @@ function DiscoverContent() {
               </div>
 
               {/* Categories selection */}
-              <div className="border-4 border-foreground bg-background p-4 brutal-shadow space-y-3">
-                <h3 className="text-xs font-mono font-black uppercase tracking-widest text-foreground flex items-center gap-2">
-                  <span className="w-2 h-2 bg-accent inline-block border border-foreground" />
+              <div className="border border-border bg-card p-5 rounded-2xl brutal-shadow space-y-3">
+                <h3 className="text-xs font-sans font-bold text-foreground/75 flex items-center gap-2">
+                  <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
                   Categories
                 </h3>
                 <div className="flex flex-col gap-2 max-h-[300px] overflow-y-auto pr-1 custom-scrollbar">
                   <button
                     onClick={() => setCategory("")}
                     className={cn(
-                      "w-full text-left px-3 py-2 border-2 text-xs font-mono font-bold uppercase tracking-widest transition-all text-ellipsis overflow-hidden whitespace-nowrap brutal-shadow-sm",
+                      "w-full text-left px-3 py-2 border text-xs font-sans font-bold rounded-xl transition-all text-ellipsis overflow-hidden whitespace-nowrap brutal-shadow-sm",
                       category === ""
-                        ? "border-foreground bg-accent text-black"
-                        : "border-foreground/30 bg-background text-foreground/60 hover:border-foreground hover:text-foreground hover:border-2"
+                        ? "border-accent/20 bg-accent/10 text-accent brutal-shadow-border"
+                        : "border-border bg-card text-muted-foreground hover:bg-foreground/5"
                     )}
                   >
                     {category === "" ? "[•] " : "[ ] "}
@@ -281,10 +281,10 @@ function DiscoverContent() {
                         setCategory(category === cat.value ? "" : cat.value)
                       }
                       className={cn(
-                        "w-full text-left px-3 py-2 border-2 text-xs font-mono font-bold uppercase tracking-widest transition-all text-ellipsis overflow-hidden whitespace-nowrap brutal-shadow-sm",
+                        "w-full text-left px-3 py-2 border text-xs font-sans font-bold rounded-xl transition-all text-ellipsis overflow-hidden whitespace-nowrap brutal-shadow-sm",
                         category === cat.value
-                          ? "border-foreground bg-accent text-black"
-                          : "border-foreground/30 bg-background text-foreground/60 hover:border-foreground hover:text-foreground hover:border-2"
+                          ? "border-accent/20 bg-accent/10 text-accent brutal-shadow-border"
+                          : "border-border bg-card text-muted-foreground hover:bg-foreground/5"
                       )}
                     >
                       {category === cat.value ? "[•] " : "[ ] "}
@@ -298,10 +298,10 @@ function DiscoverContent() {
               {(debouncedSearch || category || sort !== "popular" || hasImage) && (
                 <Button
                   onClick={resetFilters}
-                  className="w-full rounded-none border-2 border-foreground bg-foreground text-background hover:bg-accent hover:text-black brutal-shadow-sm font-sans font-black uppercase tracking-widest text-xs h-12 flex items-center justify-center gap-2"
+                  className="w-full rounded-xl border border-border bg-primary text-primary-foreground hover:bg-accent hover:text-accent-foreground brutal-shadow-sm-hover font-sans font-bold text-xs h-12 flex items-center justify-center gap-2"
                 >
                   <Trash2 className="h-4 w-4" />
-                  RESET FILTER DECK
+                  Reset Filter Deck
                 </Button>
               )}
             </div>
@@ -311,19 +311,19 @@ function DiscoverContent() {
           <main className="flex-1 w-full space-y-6">
             
             {/* Search Input Bar */}
-            <div className="relative border-4 border-foreground bg-background brutal-shadow-sm">
+            <div className="relative border border-border bg-card brutal-shadow-sm rounded-2xl overflow-hidden">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="SEARCH BY TITLE, TASK, TAG, OR PROMPT CONTENT..."
-                className="pl-12 pr-12 font-sans font-bold uppercase tracking-wider text-sm sm:text-base h-14 rounded-none border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
+                placeholder="Search by title, task, tag, or prompt content..."
+                className="pl-12 pr-12 font-sans font-medium text-sm sm:text-base h-14 rounded-none border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
               />
               {search && (
                 <button
                   onClick={() => setSearch("")}
                   aria-label="Clear registry search"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 border-2 border-foreground bg-background hover:bg-foreground hover:text-background flex items-center justify-center transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 h-8 w-8 rounded-lg border border-border bg-background hover:bg-foreground/5 flex items-center justify-center transition-all brutal-shadow-sm-hover"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -331,7 +331,7 @@ function DiscoverContent() {
             </div>
 
             {/* View State Summary Panel */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-2 border-foreground/20 bg-foreground/5 px-3 py-2 text-[10px] font-mono font-black uppercase tracking-widest text-foreground/60">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border border-border bg-card rounded-xl px-4 py-2 text-[10px] font-sans font-bold text-muted-foreground/80">
               <p>
                 Viewing: {tab === "official" ? "Official" : "Community"} ·{" "}
                 {categoryLabel} · {sortLabel}
@@ -341,7 +341,7 @@ function DiscoverContent() {
               {(debouncedSearch || category || sort !== "popular" || hasImage) && (
                 <button
                   onClick={resetFilters}
-                  className="self-start sm:self-auto text-[10px] font-mono font-black uppercase tracking-widest text-accent hover:text-foreground transition-colors"
+                  className="self-start sm:self-auto text-[10px] font-sans font-bold text-accent hover:text-foreground transition-colors"
                 >
                   Reset filters
                 </button>
@@ -356,15 +356,15 @@ function DiscoverContent() {
                 ))}
               </div>
             ) : prompts.length === 0 ? (
-              <div className="text-center py-24 sm:py-32 border-4 border-dashed border-foreground/20 bg-background/70 px-4">
-                <p className="text-muted-foreground font-sans font-bold text-2xl uppercase tracking-widest mb-4">
+              <div className="text-center py-24 sm:py-32 border border-dashed border-border bg-card rounded-2xl px-4 brutal-shadow-sm">
+                <p className="text-muted-foreground font-sans font-bold text-2xl mb-4">
                   {debouncedSearch
-                    ? `NO MATCHES FOR “${debouncedSearch}”`
+                    ? `No matches for “${debouncedSearch}”`
                     : tab === "community"
-                      ? "NO COMMUNITY UPLOADS"
-                      : "NO OFFICIAL PROTOCOLS"}
+                      ? "No Community Uploads"
+                      : "No Official Protocols"}
                 </p>
-                <p className="font-mono text-xs uppercase tracking-widest text-foreground/50 mb-6 max-w-lg mx-auto leading-relaxed">
+                <p className="font-sans text-xs text-muted-foreground/60 mb-6 max-w-lg mx-auto leading-relaxed">
                   {tab === "community"
                     ? "Publish a prompt from the Studio to make it appear in the community registry."
                     : "Try removing filters or searching for a broader prompt objective."}
@@ -372,7 +372,7 @@ function DiscoverContent() {
                 <Button
                   onClick={resetFilters}
                   variant="outline"
-                  className="rounded-none border-2 border-foreground bg-background hover:bg-foreground hover:text-background font-sans font-black uppercase tracking-widest brutal-shadow-hover"
+                  className="rounded-xl border border-border bg-card hover:bg-foreground/5 font-sans font-bold brutal-shadow-sm-hover h-10 px-5"
                 >
                   Reset Search
                 </Button>
@@ -380,8 +380,8 @@ function DiscoverContent() {
             ) : (
               <>
                 <div className="flex items-center gap-4 mb-4">
-                  <span className="w-4 h-4 bg-accent inline-block border-2 border-foreground" />
-                  <p className="text-sm font-mono font-bold uppercase tracking-widest">
+                  <span className="w-2.5 h-2.5 rounded-full bg-accent inline-block" />
+                  <p className="text-xs font-sans font-bold text-muted-foreground/80">
                     {total} RECORDS FOUND
                   </p>
                 </div>

@@ -13,15 +13,15 @@ export default function SupportPage() {
         {/* Header */}
         <div>
           <div className="mb-4">
-            <code className="text-sm bg-accent/10 text-accent border border-accent px-3 py-1 rounded-none font-mono">
+            <code className="text-sm bg-accent/10 text-accent border border-accent/20 px-3 py-1 rounded-full font-sans">
               /support
             </code>
           </div>
-          <h1 className="text-4xl font-bold font-mono text-foreground mb-4 leading-tight flex items-center gap-3">
+          <h1 className="text-3xl font-bold font-sans text-foreground mb-4 leading-tight flex items-center gap-3">
             <HelpCircle className="w-8 h-8 text-accent" />
             Help & Support
           </h1>
-          <p className="text-muted-foreground font-mono text-sm max-w-xl">
+          <p className="text-muted-foreground font-sans text-sm max-w-xl">
             Have questions about SYMDOC? We&apos;ve got answers. Browse our FAQ or get in touch with the core development team.
           </p>
         </div>
@@ -29,24 +29,24 @@ export default function SupportPage() {
         {/* Quick Links cards */}
         <div className="grid md:grid-cols-2 gap-4">
           <Link href="/chat">
-            <div className="p-5 border border-border bg-card hover:border-accent/40 transition-colors cursor-pointer group">
+            <div className="p-6 border border-border bg-card hover:border-accent/40 rounded-2xl brutal-shadow-sm-hover transition-all cursor-pointer group">
               <MessageSquare className="w-6 h-6 text-accent mb-3" />
-              <h3 className="font-bold font-mono text-sm group-hover:text-accent transition-colors mb-1">
+              <h3 className="font-bold font-sans text-sm group-hover:text-accent transition-colors mb-1">
                 Refine in Chat Studio
               </h3>
-              <p className="text-xs text-muted-foreground font-mono">
+              <p className="text-xs text-muted-foreground font-sans">
                 Start chatting with the AI right away to prototype, test, and improve your prompts.
               </p>
             </div>
           </Link>
 
           <Link href="/discover">
-            <div className="p-5 border border-border bg-card hover:border-accent/40 transition-colors cursor-pointer group">
+            <div className="p-6 border border-border bg-card hover:border-accent/40 rounded-2xl brutal-shadow-sm-hover transition-all cursor-pointer group">
               <Shield className="w-6 h-6 text-accent mb-3" />
-              <h3 className="font-bold font-mono text-sm group-hover:text-accent transition-colors mb-1">
+              <h3 className="font-bold font-sans text-sm group-hover:text-accent transition-colors mb-1">
                 Explore Core Library
               </h3>
-              <p className="text-xs text-muted-foreground font-mono">
+              <p className="text-xs text-muted-foreground font-sans">
                 Discover security guards, strict JSON formatters, coding expert personas, and more.
               </p>
             </div>
@@ -61,7 +61,7 @@ export default function SupportPage() {
         {/* Footer actions */}
         <div className="pt-6 border-t border-border flex justify-start">
           <Link href="/">
-            <Button variant="outline" className="font-mono rounded-none text-xs h-9">
+            <Button variant="outline" className="font-sans rounded-xl text-xs h-10 px-4 brutal-shadow-sm-hover">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Home
             </Button>

@@ -23,7 +23,7 @@ export function ProfileMenu({ name }: { name: string | undefined }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button className="flex items-center gap-2 px-2 py-1 rounded-md hover:bg-accent/10 transition">
+        <button className="flex items-center justify-center rounded-full h-9 w-9 bg-card border border-border hover:bg-foreground/5 transition-all brutal-shadow-sm-hover">
           <User className="h-4 w-4" />
         </button>
       </DropdownMenuTrigger>

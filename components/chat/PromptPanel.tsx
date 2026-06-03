@@ -232,6 +232,29 @@ export function PromptPanel({
     setLocalPrompt(systemPrompt);
   }, [systemPrompt]);
 
+  // ── Sync loadedPrompt to saveForm ─────────────────────────────────────────
+  useEffect(() => {
+    if (loadedPrompt) {
+      setSaveForm({
+        title: loadedPrompt.title,
+        description: loadedPrompt.description || "",
+        category: loadedPrompt.category || "general",
+        isPublic: loadedPrompt.isPublic || false,
+        resultImageUrl: loadedPrompt.resultImageUrl || "",
+        resultImageAlt: loadedPrompt.resultImageAlt || "",
+      });
+    } else {
+      setSaveForm({
+        title: "",
+        description: "",
+        category: "general",
+        isPublic: false,
+        resultImageUrl: "",
+        resultImageAlt: "",
+      });
+    }
+  }, [loadedPrompt]);
+
   // ── Debounced parent sync ─────────────────────────────────────────────────
   useEffect(() => {
     if (refining || generating) return;
@@ -350,13 +373,19 @@ export function PromptPanel({
       "image/webp",
       "image/gif",
     ];
-    if (!allowedTypes.includes(file.type)) {
+    const fileExt = file.name.split('.').pop()?.toLowerCase();
+    const allowedExts = ["png", "jpg", "jpeg", "webp", "gif"];
+    
+    const isAllowedType = allowedTypes.includes(file.type) || 
+                          (fileExt && allowedExts.includes(fileExt));
+
+    if (!isAllowedType) {
       toast.error("Please upload a PNG, JPG, WEBP, or GIF image");
       return;
     }
 
-    if (file.size > 1_000_000) {
-      toast.error("Screenshot must be smaller than 1MB");
+    if (file.size > 3_000_000) {
+      toast.error("Screenshot must be smaller than 3MB");
       return;
     }
 
@@ -378,28 +407,51 @@ export function PromptPanel({
   const handleSave = async () => {
     if (!saveForm.title.trim()) return;
     try {
-      const res = await fetch("/api/prompts", {
-        method: "POST",
+      const isEditing = !!loadedPrompt;
+      const url = isEditing ? `/api/prompts/${loadedPrompt.id}` : "/api/prompts";
+      const method = isEditing ? "PATCH" : "POST";
+
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...saveForm, content: localPrompt }),
       });
+
       if (res.ok) {
         setShowSaveModal(false);
-        setSaveForm({
-          title: "",
-          description: "",
-          category: "general",
-          isPublic: false,
-          resultImageUrl: "",
-          resultImageAlt: "",
-        });
+        if (!isEditing) {
+          setSaveForm({
+            title: "",
+            description: "",
+            category: "general",
+            isPublic: false,
+            resultImageUrl: "",
+            resultImageAlt: "",
+          });
+        }
         toast.success(
-          saveForm.isPublic
-            ? "Prompt published to registry"
-            : "Prompt saved to workspace",
+          isEditing
+            ? "Prompt updated successfully"
+            : saveForm.isPublic
+              ? "Prompt published to registry"
+              : "Prompt saved to workspace",
         );
+      } else if (res.status === 404 && isEditing) {
+        // If updating failed because they don't own the prompt, save as a copy instead
+        const createRes = await fetch("/api/prompts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...saveForm, content: localPrompt }),
+        });
+        if (createRes.ok) {
+          setShowSaveModal(false);
+          toast.success("Saved as a new copy in your workspace");
+        } else {
+          toast.error("Failed to save copy");
+        }
       } else {
-        toast.error("Failed to save");
+        const data = await res.json().catch(() => ({}));
+        toast.error(data.error || "Failed to save");
       }
     } catch {
       toast.error("Failed to save");
@@ -487,28 +539,28 @@ export function PromptPanel({
 
   // ── Panel content ──────────────────────────────────────────────────────────
   const panelContent = (
-    <div className="flex flex-col h-full bg-background border-l-2 border-foreground relative overflow-hidden">
+    <div className="flex flex-col h-full bg-background border-l border-border relative overflow-hidden">
       {/* Header */}
-      <div className="px-4 pt-4 pb-3 border-b-2 border-foreground bg-accent shrink-0">
-        <h2 className="font-black font-sans uppercase tracking-tighter text-black text-lg leading-none">
+      <div className="px-4 pt-4 pb-4 border-b border-border bg-card/50 shrink-0">
+        <h2 className="font-bold font-sans tracking-tight text-foreground text-lg leading-none">
           System Protocol
         </h2>
         {loadedPrompt && (
-          <p className="text-[10px] text-black/70 font-mono font-bold uppercase tracking-widest mt-1 truncate">
+          <p className="text-[10px] text-muted-foreground font-sans font-semibold mt-1 truncate">
             LOADED: {loadedPrompt.title}
           </p>
         )}
       </div>
 
       {/* Action rows */}
-      <div className="border-b-4 border-foreground bg-accent shrink-0 px-3 pt-3 pb-3 space-y-2">
+      <div className="border-b border-border bg-card shrink-0 px-4 py-4 space-y-3">
         {/* Row 1: Generate / Load / Save */}
         <div className="flex gap-2">
           <Button
             onClick={() => setShowGenerateModal(true)}
             size="sm"
             variant="outline"
-            className="flex-1 min-w-0 font-mono font-bold text-[10px] uppercase tracking-wider rounded-none border-2 border-foreground bg-background text-foreground hover:bg-foreground hover:text-background brutal-shadow-hover transition-all h-9"
+            className="flex-1 min-w-0 font-sans font-semibold text-[11px] rounded-xl border border-border bg-card text-foreground hover:bg-foreground/5 brutal-shadow-sm-hover transition-all h-9"
           >
             <Wand2 className="w-3 h-3 mr-1 shrink-0" />
             Generate
@@ -517,7 +569,7 @@ export function PromptPanel({
             onClick={openLoadModal}
             size="sm"
             variant="outline"
-            className="flex-1 min-w-0 font-mono font-bold text-[10px] uppercase tracking-wider rounded-none border-2 border-foreground bg-background text-foreground hover:bg-foreground hover:text-background brutal-shadow-hover transition-all h-9"
+            className="flex-1 min-w-0 font-sans font-semibold text-[11px] rounded-xl border border-border bg-card text-foreground hover:bg-foreground/5 brutal-shadow-sm-hover transition-all h-9"
           >
             <Upload className="w-3 h-3 mr-1 shrink-0" />
             Load
@@ -527,7 +579,7 @@ export function PromptPanel({
             size="sm"
             variant="outline"
             disabled={!localPrompt.trim()}
-            className="flex-1 min-w-0 font-mono font-bold text-[10px] uppercase tracking-wider rounded-none border-2 border-foreground bg-background text-foreground hover:bg-foreground hover:text-background brutal-shadow-hover transition-all h-9"
+            className="flex-1 min-w-0 font-sans font-semibold text-[11px] rounded-xl border border-border bg-card text-foreground hover:bg-foreground/5 brutal-shadow-sm-hover transition-all h-9"
           >
             <Save className="w-3 h-3 mr-1 shrink-0" />
             Save
@@ -544,7 +596,7 @@ export function PromptPanel({
               if (id) handleAIRefine(id);
               e.target.value = "";
             }}
-            className="w-0 flex-1 min-w-0 h-9 px-2 border-2 border-foreground bg-background font-mono font-bold text-[10px] uppercase tracking-wider rounded-none focus:outline-none focus:border-accent cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-0 flex-1 min-w-0 h-9 px-3 rounded-xl border border-border bg-card font-sans font-semibold text-[11px] focus:outline-none focus:border-accent cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed brutal-shadow-sm-hover"
           >
             <option value="" disabled>
               {refining ? "Polishing…" : "AI Polish — pick a mode"}
@@ -567,22 +619,22 @@ export function PromptPanel({
           value={localPrompt}
           onChange={(e) => setLocalPrompt(e.target.value)}
           placeholder="INPUT SYSTEM PARAMETERS... or click Generate to create one from scratch"
-          className="flex-1 min-h-48 resize-none font-mono font-bold text-sm bg-background border-4 border-foreground brutal-shadow p-4 focus-visible:ring-0 focus-visible:border-accent"
+          className="flex-1 min-h-48 resize-none font-mono text-sm bg-background border border-border brutal-shadow-border p-4 focus-visible:ring-0 focus-visible:border-accent"
         />
 
         {/* Variables — P existing */}
         {variables.length > 0 && (
-          <div className="border-4 border-foreground bg-accent/20 brutal-shadow shrink-0">
-            <div className="flex items-center gap-2 bg-accent text-black px-3 py-2 border-b-2 border-foreground">
+          <div className="rounded-2xl border border-border bg-card brutal-shadow shrink-0 overflow-hidden">
+            <div className="flex items-center gap-2 bg-accent/10 text-accent px-4 py-2.5 border-b border-border">
               <Sliders className="w-3.5 h-3.5 shrink-0" />
-              <span className="text-[10px] font-black font-sans uppercase tracking-widest">
+              <span className="text-[11px] font-bold font-sans">
                 Variables ({variables.length})
               </span>
             </div>
             <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
               {variables.map((v) => (
                 <div key={v} className="space-y-1">
-                  <span className="text-[10px] font-black font-mono uppercase tracking-widest text-foreground block">
+                  <span className="text-[10px] font-sans font-bold text-foreground/75 block">
                     {v.replace(/[-_]/g, " ")}
                   </span>
                   <Input
@@ -594,7 +646,7 @@ export function PromptPanel({
                       }))
                     }
                     placeholder={`Enter ${v}`}
-                    className="rounded-none border-2 border-foreground bg-background font-mono text-xs h-8 px-2 font-bold focus-visible:ring-0 brutal-shadow-sm"
+                    className="rounded-lg border border-border bg-background font-mono text-xs h-8 px-2.5 focus-visible:ring-0 brutal-shadow-sm-hover"
                   />
                 </div>
               ))}
@@ -605,8 +657,8 @@ export function PromptPanel({
         {/* Diff — P3/P4 */}
         {preRefinedPrompt && preRefinedPrompt !== localPrompt && (
           <div className="shrink-0 space-y-2">
-            <div className="flex justify-between items-center bg-accent/20 border-2 border-foreground p-2">
-              <span className="text-[9px] font-mono font-black uppercase tracking-widest">
+            <div className="flex justify-between items-center bg-accent/10 border border-accent/20 rounded-xl p-3">
+              <span className="text-[10px] font-sans font-bold text-accent">
                 AI Refinement Applied
               </span>
               <div className="flex gap-2">
@@ -614,7 +666,7 @@ export function PromptPanel({
                   onClick={() => setShowDiff((v) => !v)}
                   variant="outline"
                   size="sm"
-                  className="font-mono text-[9px] uppercase tracking-wider border-2 border-foreground h-6 rounded-none font-bold bg-background hover:bg-foreground hover:text-background transition-all px-2"
+                  className="font-sans text-[10px] border border-border h-7 rounded-lg font-semibold bg-card hover:bg-foreground/5 transition-all px-3 brutal-shadow-sm-hover"
                 >
                   {showDiff ? "Hide" : "Diff"}
                 </Button>
@@ -695,9 +747,9 @@ export function PromptPanel({
           <span
             className={`text-[10px] font-mono font-bold uppercase tracking-widest ${isNearLimit ? "text-destructive" : "text-foreground"}`}
           >
-            CHARS: {charCount.toLocaleString()} / {charLimit.toLocaleString()}
+          CHARS: {charCount.toLocaleString()} / {charLimit.toLocaleString()}
           </span>
-          <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/60">
+          <span className="text-[10px] font-sans font-semibold text-muted-foreground">
             TOKENS: {Math.round(charCount / 4).toLocaleString()}
           </span>
         </div>
@@ -708,7 +760,7 @@ export function PromptPanel({
             <Button
               onClick={() => handleExport("text")}
               disabled={!localPrompt.trim()}
-              className="flex-1 bg-foreground text-background font-sans font-black uppercase tracking-widest text-sm rounded-none border-2 border-r-0 border-foreground brutal-shadow-hover hover:bg-accent hover:text-black transition-all h-12"
+              className="flex-1 bg-primary text-primary-foreground font-sans font-semibold text-sm rounded-l-xl border border-r-0 border-border brutal-shadow-sm-hover hover:bg-accent hover:text-accent-foreground transition-all h-12"
             >
               {copied ? (
                 <Check className="w-4 h-4 mr-2" />
@@ -721,12 +773,12 @@ export function PromptPanel({
               <Button
                 onClick={() => setShowExportMenu((v) => !v)}
                 disabled={!localPrompt.trim()}
-                className="bg-foreground text-background font-sans font-black rounded-none border-2 border-foreground brutal-shadow-hover hover:bg-accent hover:text-black transition-all h-12 px-2"
+                className="bg-primary text-primary-foreground font-sans rounded-r-xl border border-border brutal-shadow-sm-hover hover:bg-accent hover:text-accent-foreground transition-all h-12 px-2.5"
               >
                 <ChevronDown className="w-4 h-4" />
               </Button>
               {showExportMenu && (
-                <div className="absolute bottom-full right-0 mb-1 bg-background border-2 border-foreground brutal-shadow z-30 min-w-48 divide-y divide-foreground/10">
+                <div className="absolute bottom-full right-0 mb-1.5 bg-card border border-border rounded-xl brutal-shadow z-30 min-w-48 divide-y divide-border overflow-hidden">
                   {[
                     {
                       id: "text" as ExportFormat,
@@ -756,14 +808,14 @@ export function PromptPanel({
                     <button
                       key={id}
                       onClick={() => handleExport(id)}
-                      className="w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-accent hover:text-black transition-colors"
+                      className="w-full flex items-start gap-3 px-4 py-3 text-left hover:bg-foreground/5 transition-colors"
                     >
                       <Icon className="w-4 h-4 mt-0.5 shrink-0" />
                       <div>
-                        <span className="text-[10px] font-black font-mono uppercase tracking-widest block">
+                        <span className="text-[11px] font-bold font-sans block">
                           {label}
                         </span>
-                        <span className="text-[10px] font-mono text-foreground/50 group-hover:text-black/60">
+                        <span className="text-[10px] font-mono text-muted-foreground">
                           {desc}
                         </span>
                       </div>
@@ -778,7 +830,7 @@ export function PromptPanel({
             onClick={handleClear}
             variant="outline"
             disabled={!localPrompt.trim()}
-            className="font-sans font-black rounded-none border-2 border-foreground bg-background hover:bg-destructive hover:text-destructive-foreground brutal-shadow-hover transition-all w-12 h-12 p-0"
+            className="font-sans font-bold rounded-xl border border-border bg-card hover:bg-destructive hover:text-destructive-foreground brutal-shadow-sm-hover transition-all w-12 h-12 p-0 flex items-center justify-center"
           >
             <Trash2 className="w-5 h-5" />
           </Button>
@@ -933,7 +985,7 @@ export function PromptPanel({
                   </label>
                 </div>
                 <p className="text-[10px] font-mono uppercase tracking-widest text-foreground/50 leading-relaxed">
-                  Add a small PNG/JPG under 1MB showing what this prompt
+                  Add a small PNG/JPG under 3MB showing what this prompt
                   produced in your own project. Avoid sensitive project data.
                 </p>
                 <label htmlFor="result-screenshot-upload" className="sr-only">

@@ -7,31 +7,19 @@ import {
 } from "@/lib/prompts-db";
 import { PromptCategory } from "@/types/prompt";
 
-const ALLOWED_RESULT_IMAGE_PREFIXES = [
-  "data:image/png;base64,",
-  "data:image/jpeg;base64,",
-  "data:image/jpg;base64,",
-  "data:image/webp;base64,",
-  "data:image/gif;base64,",
-];
-
 function validateResultImage(resultImageUrl: unknown) {
   if (!resultImageUrl || typeof resultImageUrl !== "string") return null;
 
-  if (
-    !ALLOWED_RESULT_IMAGE_PREFIXES.some((prefix) =>
-      resultImageUrl.startsWith(prefix),
-    )
-  ) {
+  if (!resultImageUrl.startsWith("data:image/") || !resultImageUrl.includes(";base64,")) {
     return NextResponse.json(
       { error: "Result image must be a PNG, JPG, WEBP, or GIF upload" },
       { status: 400 },
     );
   }
 
-  if (resultImageUrl.length > 1_500_000) {
+  if (resultImageUrl.length > 6_000_000) {
     return NextResponse.json(
-      { error: "Result image must be smaller than 1MB" },
+      { error: "Result image must be smaller than 3MB" },
       { status: 400 },
     );
   }

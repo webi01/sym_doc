@@ -51,12 +51,12 @@ function SignInForm() {
   return (
     <main className="min-h-screen bg-dots pt-8 sm:pt-16 pb-12 flex items-center justify-center font-sans">
       <div className="w-full max-w-md px-4 sm:px-6 z-10">
-        <Card className="bg-background border-4 border-foreground p-0 rounded-none brutal-shadow">
-          <div className="p-8 border-b-4 border-foreground bg-accent text-black">
-            <h1 className="text-4xl font-black uppercase tracking-tighter mb-2 leading-none">
+        <Card className="bg-card border border-border p-0 rounded-2xl brutal-shadow overflow-hidden">
+          <div className="p-8 border-b border-border bg-accent/10 text-accent">
+            <h1 className="text-2xl font-bold tracking-tight mb-2 leading-none">
               Authenticate
             </h1>
-            <p className="text-sm font-mono font-bold opacity-80 uppercase tracking-widest">
+            <p className="text-sm font-sans font-semibold text-accent">
               Access your protocols
             </p>
           </div>
@@ -65,9 +65,9 @@ function SignInForm() {
             <div className="space-y-2">
               <label
                 htmlFor="email"
-                className="text-xs font-bold font-mono uppercase tracking-widest text-foreground flex items-center gap-2"
+                className="text-xs font-sans font-bold text-foreground/75 flex items-center gap-2"
               >
-                <span className="w-2 h-2 bg-accent inline-block" />
+                <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
                 Email
               </label>
               <Input
@@ -76,7 +76,7 @@ function SignInForm() {
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="rounded-none border-2 border-foreground bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all placeholder:text-muted-foreground/50"
+                className="rounded-xl border border-border bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all placeholder:text-muted-foreground/50"
                 disabled={loading}
               />
             </div>
@@ -84,9 +84,9 @@ function SignInForm() {
             <div className="space-y-2">
               <label
                 htmlFor="password"
-                className="text-xs font-bold font-mono uppercase tracking-widest text-foreground flex items-center gap-2"
+                className="text-xs font-sans font-bold text-foreground/75 flex items-center gap-2"
               >
-                <span className="w-2 h-2 bg-accent inline-block" />
+                <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
                 Password
               </label>
               <Input
@@ -95,41 +95,41 @@ function SignInForm() {
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="rounded-none border-2 border-foreground bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all placeholder:text-muted-foreground/50"
+                className="rounded-xl border border-border bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all placeholder:text-muted-foreground/50"
                 disabled={loading}
               />
             </div>
 
             {error && (
-              <div className="p-4 bg-destructive text-destructive-foreground border-2 border-foreground font-mono font-bold text-xs uppercase tracking-wider">
-                [ERROR]: {error}
+              <div className="p-4 bg-destructive/10 text-destructive border border-destructive/25 rounded-xl font-sans font-bold text-xs">
+                [Error]: {error}
               </div>
             )}
 
             <Button
               type="submit"
-              className="w-full bg-foreground text-background border-2 border-foreground rounded-none hover:bg-accent hover:text-black font-sans font-black text-lg h-14 uppercase tracking-widest brutal-shadow-hover transition-all"
+              className="w-full bg-primary text-primary-foreground border border-border rounded-xl hover:bg-accent hover:text-accent-foreground font-sans font-bold text-base h-14 brutal-shadow-hover transition-all"
               disabled={loading}
             >
               {loading ? (
                 <>
                   <span className="inline-block animate-spin mr-3">⚙</span>
-                  PROCESSING...
+                  Processing...
                 </>
               ) : (
                 <>
                   <LogIn className="w-5 h-5 mr-3" />
-                  INITIATE LOGIN
+                  Log In
                 </>
               )}
             </Button>
 
             <div className="relative my-8">
               <span className="absolute inset-0 flex items-center">
-                <span className="w-full border-t-2 border-foreground" />
+                <span className="w-full border-t border-border" />
               </span>
-              <span className="relative flex justify-center text-xs font-mono font-bold uppercase tracking-widest text-foreground bg-background px-4 mx-auto w-fit">
-                EXTERNAL AUTH
+              <span className="relative flex justify-center text-xs font-sans font-bold text-muted-foreground/60 bg-card px-4 mx-auto w-fit">
+                External Auth
               </span>
             </div>
 
@@ -137,7 +137,7 @@ function SignInForm() {
               <Button
                 type="button"
                 variant="outline"
-                className="rounded-none border-2 border-foreground font-sans font-bold uppercase h-12 bg-background hover:bg-foreground hover:text-background brutal-shadow-hover transition-all tracking-wider"
+                className="rounded-xl border border-border font-sans font-bold h-12 bg-card hover:bg-foreground/5 brutal-shadow-sm-hover transition-all text-foreground"
                 disabled={loading}
                 onClick={async () => {
                   setLoading(true);
@@ -153,7 +153,7 @@ function SignInForm() {
               <Button
                 type="button"
                 variant="outline"
-                className="rounded-none border-2 border-foreground font-sans font-bold uppercase h-12 bg-background hover:bg-foreground hover:text-background brutal-shadow-hover transition-all tracking-wider"
+                className="rounded-xl border border-border font-sans font-bold h-12 bg-card hover:bg-foreground/5 brutal-shadow-sm-hover transition-all text-foreground"
                 disabled={loading}
                 onClick={async () => {
                   setLoading(true);
@@ -169,16 +169,16 @@ function SignInForm() {
             </div>
           </form>
 
-          <div className="p-6 border-t-4 border-foreground bg-background">
-            <p className="text-xs font-mono font-bold uppercase tracking-widest text-center mb-4 text-foreground/70">
+          <div className="p-6 border-t border-border bg-background">
+            <p className="text-xs font-sans font-bold text-center mb-4 text-muted-foreground/80">
               UNAUTHORIZED USER?
             </p>
             <Link href={signUpHref}>
               <Button
                 variant="outline"
-                className="w-full rounded-none border-2 border-foreground font-sans font-black text-sm h-12 bg-background hover:bg-accent hover:text-black hover:border-accent transition-all tracking-widest uppercase brutal-shadow-hover"
+                className="w-full rounded-xl border border-border font-sans font-bold text-sm h-12 bg-card hover:bg-accent hover:text-accent-foreground hover:border-accent transition-all brutal-shadow-sm-hover"
               >
-                REQUEST ACCESS
+                Request Access
               </Button>
             </Link>
           </div>

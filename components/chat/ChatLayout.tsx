@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Chat } from "@/types/chat";
 import { Prompt } from "@/types/prompt";
 import { ChatSidebar } from "./ChatSidebar";
@@ -17,14 +18,20 @@ interface ChatLayoutProps {
   }[];
   initialPrompt?: Prompt | null;
   isGuest?: boolean;
+  activeChatId?: string | null;
 }
+
+// Client-side cache for chats to prevent sidebar reloading on dynamic route navigation
+let cachedChats: Chat[] | null = null;
 
 export function ChatLayout({
   initialMessages,
   initialPrompt,
   isGuest,
+  activeChatId = null,
 }: ChatLayoutProps) {
-  const [chats, setChats] = useState<Chat[]>([]);
+  const router = useRouter();
+  const [chats, setChats] = useState<Chat[]>(cachedChats || []);
   const [currentChat, setCurrentChat] = useState<Chat | null>(null);
   const [messages, setMessages] = useState(initialMessages || []);
   const [loadedPrompt, setLoadedPrompt] = useState<Prompt | null>(
@@ -33,7 +40,8 @@ export function ChatLayout({
   const [systemPrompt, setSystemPrompt] = useState(
     initialPrompt?.content || "",
   );
-  const [isLoading, setIsLoading] = useState(!isGuest);
+  const [isLoading, setIsLoading] = useState(!cachedChats && !isGuest);
+  const [isChatLoading, setIsChatLoading] = useState(false);
   const [isMobilePromptOpen, setIsMobilePromptOpen] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
@@ -44,17 +52,38 @@ export function ChatLayout({
     }
     const init = async () => {
       const loadedChats = await loadChats();
-      if (initialPrompt) {
-        await createNewChat(initialPrompt);
-      } else if (loadedChats.length > 0) {
-        await selectChat(loadedChats[0].id);
+      
+      if (activeChatId) {
+        const exists = loadedChats.some((c) => c.id === activeChatId);
+        if (exists) {
+          await selectChat(activeChatId);
+        } else {
+          if (loadedChats.length > 0) {
+            router.replace(`/chat/${loadedChats[0].id}`);
+          } else {
+            await createNewChat();
+          }
+        }
+      } else {
+        if (initialPrompt) {
+          await createNewChat(initialPrompt);
+        } else if (loadedChats.length > 0) {
+          router.replace(`/chat/${loadedChats[0].id}`);
+        } else {
+          await createNewChat();
+        }
       }
     };
     init();
-    // Run once on mount. isGuest and initialPrompt are stable because the parent
-    // (chat/page.tsx) waits for session + prompt to resolve before mounting this.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isGuest]);
+
+  useEffect(() => {
+    if (activeChatId && currentChat?.id !== activeChatId) {
+      selectChat(activeChatId);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeChatId]);
 
   const loadChats = async (): Promise<Chat[]> => {
     try {
@@ -62,6 +91,7 @@ export function ChatLayout({
       if (response.ok) {
         const data: Chat[] = await response.json();
         setChats(data);
+        cachedChats = data;
         return data;
       }
     } catch (error) {
@@ -94,11 +124,17 @@ export function ChatLayout({
 
       if (response.ok) {
         const newChat = await response.json();
-        setChats((prev) => [newChat, ...prev]);
+        setChats((prev) => {
+          const updated = [newChat, ...prev];
+          cachedChats = updated;
+          return updated;
+        });
         setCurrentChat(newChat);
         setMessages([]);
         setLoadedPrompt(promptToLoad || null);
         setSystemPrompt(promptToLoad?.content || "");
+        
+        router.push(`/chat/${newChat.id}`);
       }
     } catch (error) {
       console.error("Failed to create chat:", error);
@@ -106,6 +142,7 @@ export function ChatLayout({
   };
 
   const selectChat = async (chatId: string) => {
+    setIsChatLoading(true);
     try {
       const response = await fetch(`/api/chats/${chatId}`);
       if (response.ok) {
@@ -117,6 +154,8 @@ export function ChatLayout({
       }
     } catch (error) {
       console.error("Failed to load chat:", error);
+    } finally {
+      setIsChatLoading(false);
     }
   };
 
@@ -129,15 +168,13 @@ export function ChatLayout({
     const remainingChats = previousChats.filter((c) => c.id !== chatId);
 
     setChats(remainingChats);
+    cachedChats = remainingChats;
 
     if (currentChat?.id === chatId) {
       if (remainingChats.length > 0) {
-        await selectChat(remainingChats[0].id);
+        router.push(`/chat/${remainingChats[0].id}`);
       } else {
-        setCurrentChat(null);
-        setMessages([]);
-        setSystemPrompt("");
-        setLoadedPrompt(null);
+        router.push("/chat");
       }
     }
 
@@ -154,6 +191,7 @@ export function ChatLayout({
     } catch (error) {
       console.error("Failed to delete chat:", error);
       setChats(previousChats);
+      cachedChats = previousChats;
       setCurrentChat(previousCurrentChat);
       setMessages(previousMessages);
       setSystemPrompt(previousSystemPrompt);
@@ -170,9 +208,11 @@ export function ChatLayout({
         body: JSON.stringify({ title: newTitle }),
       });
       if (response.ok) {
-        setChats((prev) =>
-          prev.map((c) => (c.id === chatId ? { ...c, title: newTitle } : c)),
-        );
+        setChats((prev) => {
+          const updated = prev.map((c) => (c.id === chatId ? { ...c, title: newTitle } : c));
+          cachedChats = updated;
+          return updated;
+        });
         if (currentChat?.id === chatId) {
           setCurrentChat((prev) =>
             prev ? { ...prev, title: newTitle } : null,
@@ -221,7 +261,7 @@ export function ChatLayout({
         chats={chats}
         currentChatId={currentChat?.id || null}
         onSelectChat={(id) => {
-          selectChat(id);
+          router.push(`/chat/${id}`);
           setIsMobileSidebarOpen(false);
         }}
         onNewChat={() => {
@@ -245,6 +285,7 @@ export function ChatLayout({
         onToggleSidebar={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
         isGuest={isGuest}
         onNewChat={isGuest ? undefined : () => createNewChat()}
+        isLoading={isChatLoading}
         onLoadPromptFromChat={(content) => {
           setSystemPrompt(content);
           setLoadedPrompt(null);

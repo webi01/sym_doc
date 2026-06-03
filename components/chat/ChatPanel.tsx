@@ -42,6 +42,7 @@ interface ChatPanelProps {
   isGuest?: boolean;
   onNewChat?: () => void;
   onLoadPromptFromChat?: (content: string) => void;
+  isLoading?: boolean;
 }
 
 // Heuristic: does this assistant message look like a generated system prompt?
@@ -238,6 +239,7 @@ export function ChatPanel({
   isGuest,
   onNewChat,
   onLoadPromptFromChat,
+  isLoading = false,
 }: ChatPanelProps) {
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -461,19 +463,19 @@ export function ChatPanel({
   if (!chat && !isGuest) {
     return (
       <div className="flex-1 flex items-center justify-center bg-background bg-dots p-4">
-        <div className="text-center w-full max-w-sm sm:max-w-md p-6 sm:p-12 border-4 border-foreground bg-background brutal-shadow">
+        <div className="text-center w-full max-w-sm sm:max-w-md p-8 sm:p-12 rounded-2xl bg-card brutal-shadow">
           <Sparkles className="w-10 h-10 sm:w-16 sm:h-16 mx-auto mb-4 sm:mb-6 text-accent" />
-          <h2 className="text-2xl sm:text-3xl font-black font-sans uppercase tracking-tighter mb-3 sm:mb-4 text-foreground">
+          <h2 className="text-xl sm:text-2xl font-bold font-sans tracking-tight mb-2 text-foreground">
             Chat Studio
           </h2>
-          <p className="text-sm sm:text-base text-foreground/80 font-mono font-bold uppercase tracking-widest mb-6 sm:mb-8">
+          <p className="text-sm text-muted-foreground font-sans font-medium mb-6 sm:mb-8">
             Select a session or initialize a new sequence
           </p>
           <Button
             onClick={() => onNewChat?.()}
-            className="bg-accent text-black font-sans font-black text-base sm:text-lg h-12 sm:h-14 px-6 sm:px-8 uppercase tracking-widest rounded-none border-2 border-foreground brutal-shadow-hover hover:bg-white transition-all w-full"
+            className="bg-accent text-accent-foreground font-sans font-semibold text-base sm:text-lg h-12 sm:h-14 px-6 sm:px-8 rounded-xl brutal-shadow-hover hover:bg-accent/90 transition-all w-full"
           >
-            INITIALIZE SEQUENCE
+            Initialize Sequence
           </Button>
         </div>
       </div>
@@ -486,43 +488,43 @@ export function ChatPanel({
   );
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-background min-w-0 border-x-2 border-foreground relative">
+    <div className="flex-1 flex flex-col h-full bg-background min-w-0 border-x border-border relative">
       {/* Guest banner */}
       {isGuest && (
-        <div className="px-4 py-3 bg-accent border-b-4 border-foreground text-center">
-          <p className="text-sm font-sans font-bold uppercase tracking-widest text-black">
+        <div className="px-4 py-3 bg-accent/10 border-b border-accent/20 text-center">
+          <p className="text-sm font-sans font-semibold tracking-wide text-foreground">
             GUEST MODE —{" "}
             <a
               href="/signin"
-              className="underline decoration-2 hover:bg-black hover:text-accent px-1 transition-colors"
+              className="underline hover:text-accent/80 transition-colors px-1"
             >
-              SIGN IN TO SAVE CHATS
+              Sign in to save chats
             </a>
           </p>
         </div>
       )}
 
       {/* Mobile header */}
-      <div className="md:hidden px-3 py-2 border-b-4 border-foreground flex items-center gap-2 bg-background">
+      <div className="md:hidden px-3 py-2.5 border-b border-border flex items-center gap-2 bg-background">
         {!isGuest && (
           <Button
             onClick={onToggleSidebar}
             size="sm"
             variant="outline"
-            className="font-sans font-bold uppercase tracking-widest text-xs h-9 w-9 p-0 border-2 border-foreground rounded-none bg-background hover:bg-foreground hover:text-background brutal-shadow-hover shrink-0"
+            className="font-sans font-semibold text-xs h-9 w-9 p-0 border border-border rounded-xl bg-card hover:bg-foreground/5 brutal-shadow-sm-hover shrink-0"
             aria-label="Open sessions"
           >
             <Menu className="w-4 h-4" />
           </Button>
         )}
-        <span className="text-sm font-sans font-black uppercase tracking-tighter truncate text-foreground flex-1 min-w-0">
+        <span className="text-sm font-sans font-bold tracking-tight truncate text-foreground flex-1 min-w-0">
           {chat?.title ?? "New Chat"}
         </span>
         <Button
           onClick={onTogglePrompt}
           size="sm"
           variant="outline"
-          className="font-sans font-bold uppercase tracking-widest text-xs h-9 border-2 border-foreground rounded-none bg-background hover:bg-foreground hover:text-background brutal-shadow-hover shrink-0"
+          className="font-sans font-semibold text-xs h-9 border border-border rounded-xl bg-card hover:bg-foreground/5 brutal-shadow-sm-hover shrink-0 px-3"
         >
           <FileText className="w-4 h-4 mr-1.5" />
           Prompt
@@ -535,15 +537,51 @@ export function ChatPanel({
         onScroll={handleScroll}
         className="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-6 bg-dots"
       >
-        {messages.length === 0 ? (
-          <div className="min-h-full flex flex-col items-center justify-center text-foreground py-8 px-2">
-            <div className="w-14 h-14 sm:w-20 sm:h-20 border-4 border-foreground bg-accent flex items-center justify-center mb-4 sm:mb-6 brutal-shadow shrink-0">
-              <Sparkles className="h-7 w-7 sm:h-10 sm:w-10 text-black" />
+        {isLoading ? (
+          <div className="max-w-4xl mx-auto space-y-6 py-4 animate-pulse">
+            {/* SKELETON 1: User message */}
+            <div className="flex gap-3 flex-row-reverse pl-12 md:pl-24">
+              <div className="shrink-0 w-9 h-9 rounded-full bg-foreground/15" />
+              <div className="p-4 rounded-2xl border border-border bg-foreground/5 brutal-shadow-sm space-y-2 max-w-sm w-full">
+                <div className="h-4 bg-foreground/15 w-3/4 rounded-lg" />
+                <div className="h-3 bg-foreground/15 w-1/2 rounded-lg" />
+              </div>
             </div>
-            <p className="text-xl sm:text-2xl font-sans font-black uppercase tracking-tighter mb-2 text-center">
+
+            {/* SKELETON 2: Assistant message */}
+            <div className="flex gap-3 flex-row pr-12 md:pr-24">
+              <div className="shrink-0 w-9 h-9 rounded-full bg-accent/20 animate-pulse" />
+              <div className="p-4 rounded-2xl border border-border bg-card brutal-shadow-sm space-y-3 flex-1">
+                <div className="h-4 bg-foreground/15 w-1/4 rounded-lg" />
+                <div className="space-y-2">
+                  <div className="h-3 bg-foreground/10 w-full rounded-lg" />
+                  <div className="h-3 bg-foreground/10 w-5/6 rounded-lg" />
+                  <div className="h-3 bg-foreground/10 w-4/6 rounded-lg" />
+                </div>
+              </div>
+            </div>
+            
+            {/* SKELETON 3: Assistant message 2 */}
+            <div className="flex gap-3 flex-row pr-12 md:pr-24">
+              <div className="shrink-0 w-9 h-9 rounded-full bg-accent/20 animate-pulse" />
+              <div className="p-4 rounded-2xl border border-border bg-card brutal-shadow-sm space-y-3 flex-1">
+                <div className="h-4 bg-foreground/15 w-1/3 rounded-lg" />
+                <div className="space-y-2">
+                  <div className="h-3 bg-foreground/10 w-full rounded-lg" />
+                  <div className="h-3 bg-foreground/10 w-2/3 rounded-lg" />
+                </div>
+              </div>
+            </div>
+          </div>
+        ) : messages.length === 0 ? (
+          <div className="min-h-full flex flex-col items-center justify-center text-foreground py-8 px-2">
+            <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-accent flex items-center justify-center mb-4 sm:mb-6 brutal-shadow shrink-0">
+              <Sparkles className="h-7 w-7 sm:h-10 sm:w-10 text-accent-foreground" />
+            </div>
+            <p className="text-lg sm:text-xl font-sans font-bold tracking-tight mb-2 text-center">
               Ready to assist
             </p>
-            <p className="text-xs font-mono font-bold uppercase tracking-widest mb-6 sm:mb-10 opacity-50 text-center">
+            <p className="text-sm font-sans font-medium text-muted-foreground mb-6 sm:mb-10 text-center">
               {systemPrompt
                 ? "System prompt loaded — ask me to refine it, or describe changes you want"
                 : "Describe what you need and I'll generate a system prompt for you"}
@@ -556,9 +594,9 @@ export function ChatPanel({
                 <button
                   key={i}
                   onClick={() => selectStarter(prompt)}
-                  className="block w-full p-3 sm:p-4 text-left text-sm font-mono font-bold text-foreground bg-background hover:bg-accent hover:text-black border-2 border-foreground brutal-shadow-hover transition-all group"
+                  className="block w-full p-4 text-left text-sm font-sans font-medium text-foreground bg-card hover:bg-foreground/5 rounded-xl brutal-shadow-sm-hover transition-all group border border-border"
                 >
-                  <span className="text-accent group-hover:text-black mr-2 font-black">
+                  <span className="text-accent group-hover:text-accent/80 mr-2 font-bold">
                     {i + 1}.
                   </span>
                   {prompt}
@@ -569,10 +607,10 @@ export function ChatPanel({
         ) : (
           <div className="max-w-4xl mx-auto space-y-6 py-2">
             {systemPrompt && messages.length < 3 && (
-              <div className="p-4 bg-foreground/5 border-2 border-foreground/20 flex items-start gap-3">
+              <div className="p-4 bg-foreground/5 rounded-xl border border-border flex items-start gap-3">
                 <Sparkles className="h-4 w-4 text-foreground/60 mt-0.5 shrink-0" />
                 <div>
-                  <span className="text-[10px] font-sans font-black uppercase tracking-widest text-foreground block mb-1">
+                  <span className="text-[11px] font-sans font-bold text-foreground block mb-1">
                     System prompt active
                   </span>
                   <p className="text-xs text-foreground/60 font-mono">
@@ -595,12 +633,12 @@ export function ChatPanel({
                 >
                   {/* Avatar */}
                   <div
-                    className={`shrink-0 w-9 h-9 border-2 border-foreground flex items-center justify-center mt-1 ${isUser ? "bg-foreground" : "bg-accent"}`}
+                    className={`shrink-0 w-9 h-9 rounded-full flex items-center justify-center mt-1 brutal-shadow-sm ${isUser ? "bg-primary text-primary-foreground border border-border" : "bg-accent text-accent-foreground"}`}
                   >
                     {isUser ? (
-                      <User className="h-4 w-4 text-background" />
+                      <User className="h-4 w-4 text-current" />
                     ) : (
-                      <Bot className="h-4 w-4 text-black" />
+                      <Bot className="h-4 w-4 text-current" />
                     )}
                   </div>
 
@@ -609,10 +647,10 @@ export function ChatPanel({
                     className={`group relative min-w-0 flex flex-col ${isUser ? "items-end" : "items-start flex-1"}`}
                   >
                     <div
-                      className={`border-2 border-foreground px-4 py-3 brutal-shadow-sm text-sm leading-relaxed w-full ${
+                      className={`border border-border px-4 py-3 brutal-shadow-sm text-sm leading-relaxed w-full ${
                         isUser
-                          ? "bg-foreground text-background font-mono font-bold"
-                          : "bg-background text-foreground"
+                          ? "bg-primary text-primary-foreground font-sans font-medium rounded-2xl rounded-tr-none"
+                          : "bg-card text-foreground font-sans rounded-2xl rounded-tl-none"
                       }`}
                     >
                       {isUser ? (
@@ -620,7 +658,7 @@ export function ChatPanel({
                           {msg.content}
                         </p>
                       ) : (
-                        <div className="font-mono prose-sm min-w-0">
+                        <div className="prose-sm min-w-0">
                           <MarkdownMessage content={msg.content} />
                           {isStreaming && <StreamingCursor />}
                         </div>
@@ -631,15 +669,15 @@ export function ChatPanel({
                         !isStreaming &&
                         detectedPromptMsgId === msg.id &&
                         onLoadPromptFromChat && (
-                          <div className="mt-3 pt-3 border-t-2 border-foreground/20 flex items-center justify-between gap-3">
+                          <div className="mt-3 pt-3 border-t border-border flex items-center justify-between gap-3">
                             <div className="flex items-center gap-2">
                               <Sparkles className="h-3.5 w-3.5 text-accent shrink-0" />
-                              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/70">
+                              <span className="text-[10px] font-sans font-semibold text-foreground/70">
                                 Looks like a system prompt
                               </span>
                             </div>
                             {loadedFromChatId === msg.id ? (
-                              <span className="flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-widest text-accent">
+                              <span className="flex items-center gap-1 text-[10px] font-sans font-bold text-accent">
                                 <Check className="h-3 w-3" /> Loaded
                               </span>
                             ) : (
@@ -654,7 +692,7 @@ export function ChatPanel({
                                     setDetectedPromptMsgId(null);
                                   }
                                 }}
-                                className="text-[10px] font-mono font-bold uppercase tracking-widest px-2 py-1 border-2 border-accent bg-accent/10 text-accent hover:bg-accent hover:text-black transition-all"
+                                className="text-[10px] font-sans font-bold rounded-lg px-3 py-1 bg-accent text-accent-foreground hover:bg-accent/90 brutal-shadow-sm-hover transition-all"
                               >
                                 Load into Panel →
                               </button>
@@ -668,7 +706,7 @@ export function ChatPanel({
                       className={`flex items-center gap-3 mt-2 px-1 ${isUser ? "flex-row-reverse" : "flex-row"}`}
                     >
                       {!isStreaming && (
-                        <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/35">
+                        <span className="text-[10px] font-sans font-semibold text-muted-foreground">
                           {formatTime(msg.createdAt)}
                         </span>
                       )}
@@ -677,10 +715,10 @@ export function ChatPanel({
                       {!isUser && !isStreaming && (
                         <button
                           onClick={() => copyToClipboard(msg.content, msg.id)}
-                          className={`flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest px-2 py-1 border transition-all ${
+                          className={`flex items-center gap-1.5 text-[10px] font-sans font-semibold px-2.5 py-1 rounded-lg border transition-all ${
                             copiedId === msg.id
-                              ? "border-accent bg-accent text-black"
-                              : "border-foreground/30 bg-foreground/5 text-foreground/60 hover:border-accent hover:text-accent hover:bg-accent/10"
+                              ? "bg-accent text-accent-foreground border-accent brutal-shadow-sm"
+                              : "border-border bg-card text-foreground/60 hover:text-accent brutal-shadow-sm-hover"
                           }`}
                           title="Copy response"
                         >
@@ -711,7 +749,7 @@ export function ChatPanel({
                                 textareaRef.current?.focus();
                               }
                             }}
-                            className="flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-widest px-2 py-1 border border-foreground/30 bg-foreground/5 text-foreground/60 hover:border-foreground hover:text-foreground hover:bg-foreground/10 transition-all"
+                            className="flex items-center gap-1.5 text-[10px] font-sans font-semibold px-2.5 py-1 rounded-lg border border-border bg-card text-foreground/60 hover:text-foreground hover:bg-foreground/5 brutal-shadow-sm-hover transition-all"
                             title="Retry"
                           >
                             <RotateCcw className="h-3 w-3" /> Retry
@@ -726,20 +764,20 @@ export function ChatPanel({
             {/* Typing indicator */}
             {isTyping && (
               <div className="flex gap-3">
-                <div className="shrink-0 w-9 h-9 border-2 border-foreground bg-accent flex items-center justify-center mt-1">
-                  <Bot className="h-4 w-4 text-black" />
+                <div className="shrink-0 w-9 h-9 rounded-full bg-accent flex items-center justify-center mt-1 brutal-shadow-sm text-accent-foreground">
+                  <Bot className="h-4 w-4 text-current" />
                 </div>
-                <div className="border-2 border-foreground px-4 py-3 bg-background brutal-shadow-sm flex items-center gap-1.5 h-11.5">
+                <div className="rounded-2xl border border-border px-4 py-3 bg-card brutal-shadow-sm flex items-center gap-1.5 h-11.5">
                   <span
-                    className="w-2 h-2 bg-accent animate-bounce rounded-none"
+                    className="w-2 h-2 bg-accent animate-bounce rounded-full"
                     style={{ animationDelay: "0ms" }}
                   />
                   <span
-                    className="w-2 h-2 bg-foreground animate-bounce rounded-none"
+                    className="w-2 h-2 bg-foreground/45 animate-bounce rounded-full"
                     style={{ animationDelay: "150ms" }}
                   />
                   <span
-                    className="w-2 h-2 bg-accent animate-bounce rounded-none"
+                    className="w-2 h-2 bg-accent animate-bounce rounded-full"
                     style={{ animationDelay: "300ms" }}
                   />
                 </div>
@@ -754,26 +792,26 @@ export function ChatPanel({
       {showScrollBtn && (
         <button
           onClick={() => scrollToBottom("smooth")}
-          className="absolute bottom-24 right-6 w-10 h-10 border-2 border-foreground bg-background hover:bg-accent hover:text-black transition-all brutal-shadow flex items-center justify-center z-10"
+          className="absolute bottom-24 right-6 w-10 h-10 rounded-full border border-border bg-card hover:text-accent transition-all brutal-shadow-hover flex items-center justify-center z-10"
         >
           <ChevronDown className="h-5 w-5" />
         </button>
       )}
 
       {/* Input area */}
-      <div className="p-4 md:p-5 border-t-4 border-foreground bg-background">
+      <div className="p-4 md:p-5 border-t border-border bg-background">
         {/* Mode indicator */}
         {refineModeOn && systemPrompt && (
-          <div className="max-w-3xl mx-auto mb-3 flex items-center justify-between gap-2 px-3 py-2 bg-accent/20 border-2 border-foreground/30">
+          <div className="max-w-3xl mx-auto mb-3 flex items-center justify-between gap-2 px-4 py-2 bg-accent/10 border border-accent/25 rounded-xl">
             <div className="flex items-center gap-2">
               <Wand2 className="h-3.5 w-3.5 text-foreground/60 shrink-0" />
-              <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/60">
+              <span className="text-[10px] font-sans font-semibold text-foreground/75">
                 Prompt engineering mode — your messages update the right panel
               </span>
             </div>
             <button
               onClick={() => setRefineModeOn(false)}
-              className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/40 hover:text-foreground transition-colors shrink-0"
+              className="text-[10px] font-sans font-semibold text-foreground/40 hover:text-foreground transition-colors shrink-0"
             >
               Chat only
             </button>
@@ -792,7 +830,7 @@ export function ChatPanel({
                   ? "Ask me to refine, improve, or change the system prompt…"
                   : "Describe what you need and I'll generate a system prompt…"
               }
-              className="w-full resize-none min-h-13 max-h-50 font-mono font-bold text-sm rounded-none focus-visible:ring-0 brutal-shadow-sm px-4 py-3 overflow-y-auto transition-all border-2 border-foreground focus-visible:border-accent"
+              className="w-full resize-none min-h-13 max-h-50 font-sans text-sm rounded-2xl focus-visible:ring-0 brutal-shadow-border px-4 py-3.5 overflow-y-auto transition-all border border-border focus-visible:border-accent bg-background"
               rows={1}
               disabled={isTyping}
               style={{ height: "52px" }}
@@ -802,14 +840,14 @@ export function ChatPanel({
             onClick={handleSend}
             size="icon"
             disabled={!input.trim() || isTyping}
-            className="rounded-none border-2 border-foreground h-13 w-13 bg-accent text-black hover:bg-foreground hover:text-background brutal-shadow-hover transition-all shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
+            className="rounded-2xl border border-border h-13 w-13 bg-accent text-accent-foreground hover:bg-accent/90 brutal-shadow-hover transition-all shrink-0 disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <Send className="h-5 w-5" />
           </Button>
         </div>
-        <p className="text-[10px] text-foreground/30 mt-2 text-center font-mono font-bold uppercase tracking-widest">
+        <p className="text-[10px] text-muted-foreground/50 mt-2 text-center font-sans font-semibold">
           {systemPrompt
-            ? `${refineModeOn ? "Prompt engineering mode" : "Chat mode"} · ${systemPrompt.length} chars loaded`
+            ? `${refineModeOn ? "Prompt engineering mode" : "Chat mode"} · {systemPrompt.length} chars loaded`
             : "No system prompt — describe one and I'll generate it"}
         </p>
       </div>

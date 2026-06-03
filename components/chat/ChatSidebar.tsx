@@ -96,10 +96,10 @@ export function ChatSidebar({
   const sidebarContent = (
     <div className="flex flex-col h-full overflow-hidden">
       {/* Header */}
-      <div className="p-3 border-b-4 border-foreground bg-dots shrink-0 flex items-center gap-2">
+      <div className="p-3 border-b border-border bg-dots shrink-0 flex items-center gap-2">
         <Button
           onClick={onNewChat}
-          className="flex-1 bg-accent text-black hover:bg-white font-sans font-black text-sm uppercase tracking-widest rounded-none border-2 border-foreground brutal-shadow-hover transition-all h-10"
+          className="flex-1 bg-accent text-accent-foreground hover:bg-accent/90 font-sans font-semibold text-sm rounded-xl border border-border brutal-shadow-sm-hover transition-all h-10"
         >
           <Plus className="w-4 h-4 mr-2 shrink-0" />
           New Chat
@@ -108,7 +108,7 @@ export function ChatSidebar({
           <button
             onClick={onMobileClose}
             aria-label="Close sessions sidebar"
-            className="md:hidden p-2 border-2 border-foreground hover:bg-foreground hover:text-background transition-colors h-10 w-10 flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:border-accent"
+            className="md:hidden p-2 rounded-xl border border-border bg-card hover:bg-foreground/5 transition-colors h-10 w-10 flex items-center justify-center shrink-0 focus-visible:outline-none brutal-shadow-sm"
           >
             <X className="w-4 h-4" />
           </button>
@@ -118,20 +118,20 @@ export function ChatSidebar({
       {/* Chat list */}
       <div className="flex-1 overflow-y-auto py-2 min-h-0">
         {isLoading ? (
-          <div className="px-4 py-8 text-center text-foreground/50 font-mono font-bold uppercase tracking-widest text-[10px]">
+          <div className="px-4 py-8 text-center text-foreground/50 font-mono font-medium text-[10px]">
             <span className="inline-block animate-spin mr-2">⚙</span> Loading...
           </div>
         ) : isGuest ? (
-          <div className="mx-3 mt-4 p-4 text-center border-2 border-dashed border-foreground/20">
+          <div className="mx-3 mt-4 p-4 text-center border border-dashed border-border rounded-xl bg-background/50 brutal-shadow-border">
             <MessageSquare className="w-6 h-6 mx-auto mb-2 text-foreground/30" />
-            <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/40 leading-relaxed">
+            <p className="text-[10px] font-sans font-semibold text-foreground/40 leading-relaxed">
               Sign in to save and revisit your sessions
             </p>
           </div>
         ) : chats.length === 0 ? (
-          <div className="mx-3 mt-4 p-4 text-center border-2 border-dashed border-foreground/20">
+          <div className="mx-3 mt-4 p-4 text-center border border-dashed border-border rounded-xl bg-background/50 brutal-shadow-border">
             <Plus className="w-6 h-6 mx-auto mb-2 text-foreground/30" />
-            <p className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/40 leading-relaxed">
+            <p className="text-[10px] font-sans font-semibold text-foreground/40 leading-relaxed">
               No sessions yet — start one to begin engineering prompts
             </p>
           </div>
@@ -140,7 +140,7 @@ export function ChatSidebar({
             {groups.map(({ label, items }) => (
               <div key={label}>
                 {/* Group label */}
-                <p className="px-2 mb-1 text-[9px] font-black font-mono uppercase tracking-widest text-foreground/35">
+                <p className="px-2 mb-1 text-[9px] font-semibold font-sans uppercase tracking-wider text-foreground/45">
                   {label}
                 </p>
 
@@ -154,10 +154,10 @@ export function ChatSidebar({
                     return (
                       <div
                         key={chat.id}
-                        className={`group relative rounded-none border-2 transition-all ${
+                        className={`group relative rounded-xl border transition-all ${
                           isActive
-                            ? "bg-foreground text-background border-foreground"
-                            : "bg-background text-foreground border-transparent hover:border-foreground/40"
+                            ? "bg-accent/10 text-accent border-accent/20 brutal-shadow-border"
+                            : "bg-transparent text-foreground border-transparent hover:bg-foreground/5"
                         }`}
                       >
                         {isEditing ? (
@@ -191,7 +191,7 @@ export function ChatSidebar({
                         ) : isConfirmingDelete ? (
                           /* Delete confirmation */
                           <div className="px-3 py-2.5">
-                            <p className="text-[10px] font-mono font-bold uppercase tracking-widest mb-2 text-destructive">
+                            <p className="text-[10px] font-sans font-semibold tracking-wide mb-2 text-destructive">
                               Delete this session?
                             </p>
                             <div className="flex gap-2">
@@ -200,16 +200,16 @@ export function ChatSidebar({
                                   onDeleteChat(chat.id);
                                   setConfirmDeleteId(null);
                                 }}
-                                className="flex-1 py-1 text-[10px] font-mono font-black uppercase tracking-widest bg-destructive text-white border border-destructive hover:bg-red-700 transition-colors"
+                                className="flex-1 py-1 text-[10px] font-sans font-bold rounded-lg bg-destructive text-white hover:bg-red-700 transition-colors"
                               >
                                 Delete
                               </button>
                               <button
                                 onClick={() => setConfirmDeleteId(null)}
-                                className={`flex-1 py-1 text-[10px] font-mono font-black uppercase tracking-widest border transition-colors ${
+                                className={`flex-1 py-1 text-[10px] font-sans font-bold rounded-lg border transition-colors ${
                                   isActive
-                                    ? "border-background/40 hover:bg-background/10"
-                                    : "border-foreground/30 hover:bg-foreground/5"
+                                    ? "border-accent/20 hover:bg-accent/5"
+                                    : "border-border hover:bg-foreground/5"
                                 }`}
                               >
                                 Cancel
@@ -224,12 +224,12 @@ export function ChatSidebar({
                           >
                             {isActive && (
                               <span
-                                className="absolute left-0 top-2 bottom-2 w-1 bg-accent"
+                                className="absolute left-0 top-2 bottom-2 w-1 bg-accent rounded-full"
                                 aria-hidden="true"
                               />
                             )}
                             <MessageSquare
-                              className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-background/60" : "text-foreground/40"}`}
+                              className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-accent" : "text-foreground/40"}`}
                             />
 
                             <span className="flex-1 min-w-0 text-sm font-sans font-semibold truncate leading-tight">
@@ -240,7 +240,7 @@ export function ChatSidebar({
                             {hasPrompt && (
                               <span title="Has system prompt">
                                 <FileText
-                                  className={`w-3 h-3 shrink-0 ${isActive ? "text-background/50" : "text-accent"}`}
+                                  className={`w-3 h-3 shrink-0 ${isActive ? "text-accent/70" : "text-accent"}`}
                                 />
                               </span>
                             )}
@@ -259,7 +259,7 @@ export function ChatSidebar({
                                 aria-label={`Open actions for ${chat.title}`}
                                 className={`p-1 transition-colors focus-visible:outline-none focus-visible:text-accent ${
                                   isActive
-                                    ? "text-background/60 hover:text-background"
+                                    ? "text-accent/60 hover:text-accent"
                                     : "text-foreground/40 hover:text-foreground"
                                 }`}
                               >
@@ -267,13 +267,13 @@ export function ChatSidebar({
                               </button>
 
                               {menuOpenId === chat.id && (
-                                <div className="absolute right-0 top-full mt-1 z-50 bg-background border-2 border-foreground brutal-shadow min-w-32 flex flex-col">
+                                <div className="absolute right-0 top-full mt-1 z-50 bg-card border border-border rounded-xl brutal-shadow min-w-32 flex flex-col overflow-hidden">
                                   <button
                                     onClick={() => {
                                       startEditing(chat);
                                       setMenuOpenId(null);
                                     }}
-                                    className="flex items-center gap-2.5 px-3 py-2.5 text-left text-xs font-mono font-bold uppercase tracking-wide text-foreground hover:bg-accent hover:text-black transition-colors border-b border-foreground/10"
+                                    className="flex items-center gap-2.5 px-3 py-2.5 text-left text-xs font-sans font-semibold text-foreground hover:bg-foreground/5 transition-colors border-b border-border"
                                   >
                                     <Edit2 className="w-3.5 h-3.5 shrink-0" />
                                     Rename
@@ -283,7 +283,7 @@ export function ChatSidebar({
                                       setConfirmDeleteId(chat.id);
                                       setMenuOpenId(null);
                                     }}
-                                    className="flex items-center gap-2.5 px-3 py-2.5 text-left text-xs font-mono font-bold uppercase tracking-wide text-destructive hover:bg-destructive hover:text-white transition-colors"
+                                    className="flex items-center gap-2.5 px-3 py-2.5 text-left text-xs font-sans font-semibold text-destructive hover:bg-destructive/10 transition-colors"
                                   >
                                     <Trash2 className="w-3.5 h-3.5 shrink-0" />
                                     Delete
@@ -308,7 +308,7 @@ export function ChatSidebar({
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="w-64 border-r-4 border-foreground bg-background hidden md:flex flex-col shrink-0 z-10">
+      <aside className="w-64 border-r border-border bg-background hidden md:flex flex-col shrink-0 z-10">
         {sidebarContent}
       </aside>
 
@@ -319,7 +319,7 @@ export function ChatSidebar({
             className="absolute inset-0 bg-background/80 backdrop-blur-sm"
             onClick={onMobileClose}
           />
-          <aside className="absolute left-0 top-0 bottom-0 w-4/5 max-w-xs border-r-4 border-foreground bg-background flex flex-col brutal-shadow">
+          <aside className="absolute left-0 top-0 bottom-0 w-4/5 max-w-xs border-r border-border bg-background flex flex-col brutal-shadow">
             {sidebarContent}
           </aside>
         </div>

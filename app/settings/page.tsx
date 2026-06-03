@@ -126,11 +126,11 @@ export default function SettingsPage() {
     <div className="flex-1 min-h-[calc(100vh-56px)] bg-dots">
       <div className="max-w-5xl mx-auto p-4 sm:p-6 pt-8 sm:pt-12 pb-12">
         {/* Page header */}
-        <div className="mb-8 border-b-4 border-foreground pb-6">
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-sans font-black uppercase tracking-tighter leading-none mb-3">
+        <div className="mb-8 border-b border-border pb-6">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-sans font-extrabold tracking-tight mb-3">
             Settings
           </h1>
-          <p className="text-base sm:text-xl font-mono font-bold opacity-80 uppercase tracking-widest text-accent">
+          <p className="text-sm font-sans font-semibold text-accent">
             Configure your operator profile
           </p>
         </div>
@@ -139,15 +139,15 @@ export default function SettingsPage() {
           {/* Main form */}
           <div className="md:col-span-2 space-y-6">
             {/* BYOK card */}
-            <div className="bg-background border-4 border-foreground brutal-shadow">
-              <div className="p-4 border-b-4 border-foreground bg-foreground text-background flex items-start gap-3">
+            <div className="bg-card border border-border rounded-2xl brutal-shadow overflow-hidden">
+              <div className="p-4 border-b border-border bg-accent/10 text-accent flex items-start gap-3">
                 <Key className="w-5 h-5 text-accent shrink-0 mt-0.5" />
-                <h2 className="font-black font-sans uppercase tracking-tighter text-base sm:text-lg leading-tight">
+                <h2 className="font-bold font-sans tracking-tight text-base sm:text-lg leading-tight">
                   API Provider Keys (BYOK)
                 </h2>
               </div>
               <div className="p-6">
-                <p className="text-xs font-mono font-bold uppercase tracking-widest text-foreground/60 mb-8 leading-relaxed border-l-4 border-accent pl-4">
+                <p className="text-xs font-sans font-medium text-muted-foreground mb-8 leading-relaxed border-l-4 border-accent pl-4">
                   Bring your own keys. They are stored for your account, masked
                   after save, and used only for your AI generation and chat
                   requests.
@@ -160,9 +160,9 @@ export default function SettingsPage() {
                         <div className="flex justify-between items-center">
                           <label
                             htmlFor={`${id}-api-key`}
-                            className="text-xs font-black font-mono uppercase tracking-widest text-foreground flex items-center gap-2"
+                            className="text-xs font-sans font-bold text-foreground/75 flex items-center gap-2"
                           >
-                            <span className="w-2 h-2 bg-accent inline-block" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
                             {label}
                           </label>
                           <button
@@ -174,7 +174,7 @@ export default function SettingsPage() {
                               }))
                             }
                             aria-label={`${show[showKey] ? "Hide" : "Show"} ${label}`}
-                            className="text-[10px] font-mono font-bold uppercase tracking-widest text-foreground/50 hover:text-accent flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:text-accent"
+                            className="text-[10px] font-sans font-bold text-muted-foreground hover:text-accent flex items-center gap-1 transition-colors focus-visible:outline-none"
                           >
                             {show[showKey] ? (
                               <EyeOff className="w-3.5 h-3.5" />
@@ -195,7 +195,7 @@ export default function SettingsPage() {
                               [field]: e.target.value,
                             }))
                           }
-                          className="rounded-none border-2 border-foreground bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all"
+                          className="rounded-xl border border-border bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all"
                         />
                       </div>
                     ),
@@ -205,9 +205,9 @@ export default function SettingsPage() {
                   <div className="space-y-2">
                     <label
                       htmlFor="preferred-model"
-                      className="text-xs font-black font-mono uppercase tracking-widest text-foreground flex items-center gap-2"
+                      className="text-xs font-sans font-bold text-foreground/75 flex items-center gap-2"
                     >
-                      <span className="w-2 h-2 bg-accent inline-block" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block" />
                       Preferred Fallback Model
                     </label>
                     <select
@@ -219,7 +219,7 @@ export default function SettingsPage() {
                           preferredModel: e.target.value,
                         }))
                       }
-                      className="w-full h-12 px-4 border-2 border-foreground bg-background font-mono font-bold text-sm rounded-none focus:outline-none focus:border-accent brutal-shadow-sm uppercase tracking-wide appearance-none cursor-pointer"
+                      className="w-full h-12 px-4 border border-border bg-background font-sans font-semibold text-sm rounded-xl focus:outline-none focus:border-accent brutal-shadow-sm cursor-pointer appearance-none bg-[url('data:image/svg+xml;charset=UTF-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E')] bg-[length:1.25em] bg-[right_1em_center] bg-no-repeat"
                     >
                       <option value="gemini-2.5-flash">
                         GEMINI-2.5-FLASH (DEFAULT)
@@ -243,10 +243,10 @@ export default function SettingsPage() {
                   <Button
                     type="submit"
                     disabled={saving}
-                    className={`w-full rounded-none border-2 border-foreground font-sans font-black uppercase tracking-widest text-lg h-14 brutal-shadow-hover transition-all ${
+                    className={`w-full rounded-xl border border-border font-sans font-bold text-base h-14 brutal-shadow-hover transition-all ${
                       success
-                        ? "bg-accent text-black border-foreground"
-                        : "bg-foreground text-background hover:bg-accent hover:text-black"
+                        ? "bg-accent text-accent-foreground"
+                        : "bg-primary text-primary-foreground hover:bg-accent hover:text-accent-foreground"
                     }`}
                   >
                     {saving ? (
@@ -274,32 +274,32 @@ export default function SettingsPage() {
           {/* Sidebar */}
           <div className="space-y-6">
             {/* User profile */}
-            <div className="bg-background border-4 border-foreground brutal-shadow">
-              <div className="p-4 border-b-4 border-foreground bg-accent text-black flex items-center gap-3">
+            <div className="bg-card border border-border rounded-2xl brutal-shadow overflow-hidden">
+              <div className="p-4 border-b border-border bg-accent/10 text-accent flex items-center gap-3">
                 <Settings className="w-4 h-4" />
-                <h2 className="font-black font-sans uppercase tracking-tighter text-base">
+                <h2 className="font-bold font-sans tracking-tight text-base">
                   Operator Profile
                 </h2>
               </div>
-              <div className="p-5 space-y-4 font-mono">
+              <div className="p-5 space-y-4 font-sans text-sm">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-widest text-foreground/50 mb-1">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
                     Name
                   </p>
-                  <p className="font-bold text-foreground text-sm truncate">
+                  <p className="font-bold text-foreground truncate">
                     {session?.user.name || "—"}
                   </p>
                 </div>
-                <div className="border-t-2 border-foreground/20 pt-4">
-                  <p className="text-[10px] font-black uppercase tracking-widest text-foreground/50 mb-1">
+                <div className="border-t border-border pt-4">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
                     Email
                   </p>
-                  <p className="font-bold text-foreground text-sm truncate">
+                  <p className="font-bold text-foreground truncate">
                     {session?.user.email || "—"}
                   </p>
                 </div>
-                <div className="border-t-2 border-foreground/20 pt-4">
-                  <p className="text-[10px] font-mono text-foreground/40 leading-relaxed">
+                <div className="border-t border-border pt-4">
+                  <p className="text-[11px] text-muted-foreground/60 leading-relaxed font-medium">
                     Auth managed by Better Auth.
                   </p>
                 </div>
@@ -307,38 +307,38 @@ export default function SettingsPage() {
             </div>
 
             {/* System health */}
-            <div className="bg-background border-4 border-foreground brutal-shadow">
-              <div className="p-4 border-b-4 border-foreground bg-foreground text-background flex items-center gap-3">
-                <Cpu className="w-4 h-4 text-accent" />
-                <h2 className="font-black font-sans uppercase tracking-tighter text-base">
+            <div className="bg-card border border-border rounded-2xl brutal-shadow overflow-hidden">
+              <div className="p-4 border-b border-border bg-accent/10 text-accent flex items-center gap-3">
+                <Cpu className="w-4 h-4" />
+                <h2 className="font-bold font-sans tracking-tight text-base">
                   System Status
                 </h2>
               </div>
-              <div className="p-5 space-y-3 font-mono text-xs">
-                <div className="flex justify-between items-center border-b-2 border-foreground/10 pb-3">
-                  <span className="font-bold uppercase tracking-widest text-foreground/70 flex items-center gap-2">
+              <div className="p-5 space-y-3 font-sans text-xs">
+                <div className="flex justify-between items-center border-b border-border pb-3">
+                  <span className="font-bold uppercase tracking-wider text-foreground/70 flex items-center gap-2">
                     <Database className="w-3.5 h-3.5" />
                     Database
                   </span>
-                  <span className="font-black uppercase tracking-widest text-accent border-2 border-accent px-2 py-0.5 text-[10px]">
+                  <span className="font-bold uppercase rounded-full bg-accent/15 text-accent border border-accent/25 px-2.5 py-0.5 text-[10px]">
                     Online
                   </span>
                 </div>
-                <div className="flex justify-between items-center border-b-2 border-foreground/10 pb-3">
-                  <span className="font-bold uppercase tracking-widest text-foreground/70 flex items-center gap-2">
+                <div className="flex justify-between items-center border-b border-border pb-3">
+                  <span className="font-bold uppercase tracking-wider text-foreground/70 flex items-center gap-2">
                     <Cpu className="w-3.5 h-3.5" />
                     Studio Node
                   </span>
-                  <span className="font-black uppercase tracking-widest text-foreground/60 text-[10px]">
+                  <span className="font-semibold text-foreground/60 text-[10px]">
                     v2.0-Prod
                   </span>
                 </div>
                 <div className="flex justify-between items-center">
-                  <span className="font-bold uppercase tracking-widest text-foreground/70 flex items-center gap-2">
+                  <span className="font-bold uppercase tracking-wider text-foreground/70 flex items-center gap-2">
                     <Zap className="w-3.5 h-3.5" />
                     BYOK Engine
                   </span>
-                  <span className="font-black uppercase tracking-widest text-accent border-2 border-accent px-2 py-0.5 text-[10px]">
+                  <span className="font-bold uppercase rounded-full bg-accent/15 text-accent border border-accent/25 px-2.5 py-0.5 text-[10px]">
                     Enabled
                   </span>
                 </div>

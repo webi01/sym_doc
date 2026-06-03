@@ -99,12 +99,12 @@ print(response.content)`,
   };
 
   return (
-    <div className="border-4 border-foreground bg-background brutal-shadow mt-6">
+    <div className="rounded-2xl border border-border bg-card brutal-shadow mt-6 overflow-hidden">
       {/* Header */}
-      <div className="p-4 border-b-4 border-foreground bg-foreground text-background flex items-center justify-between">
+      <div className="p-4 border-b border-border bg-primary text-primary-foreground flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Code2 className="w-4 h-4 text-accent" />
-          <span className="font-black font-sans uppercase tracking-tighter text-base">
+          <span className="font-bold font-sans tracking-tight text-base">
             Integration Snippets
           </span>
         </div>
@@ -113,7 +113,7 @@ print(response.content)`,
           size="sm"
           variant="outline"
           aria-label={`Copy ${TAB_LABELS[activeTab]} integration snippet`}
-          className="rounded-none border-2 border-background font-mono font-bold text-[10px] uppercase tracking-widest h-8 px-3 bg-transparent text-background hover:bg-background hover:text-foreground transition-all focus-visible:ring-2 focus-visible:ring-accent"
+          className="rounded-lg border border-primary-foreground/30 font-sans font-bold text-[10px] h-8 px-3 bg-transparent text-primary-foreground hover:bg-primary-foreground hover:text-primary transition-all focus-visible:ring-2 focus-visible:ring-accent"
         >
           {copied ? (
             <>
@@ -130,16 +130,16 @@ print(response.content)`,
       </div>
 
       {/* Tabs */}
-      <div className="grid grid-cols-2 sm:flex border-b-2 border-foreground divide-x-0 sm:divide-x-2 divide-y-2 sm:divide-y-0 divide-foreground">
+      <div className="grid grid-cols-2 sm:flex border-b border-border divide-x-0 sm:divide-x divide-y sm:divide-y-0 divide-border bg-card/50">
         {TABS.map((tab) => (
           <button
             key={tab}
             onClick={() => handleTabChange(tab)}
             aria-pressed={activeTab === tab}
-            className={`flex-1 py-3 px-2 font-mono font-bold text-[10px] uppercase tracking-widest transition-all text-center focus-visible:outline-none focus-visible:bg-accent focus-visible:text-black ${
+            className={`flex-1 py-3 px-2 font-sans font-bold text-[10px] uppercase tracking-wider transition-all text-center focus-visible:outline-none ${
               activeTab === tab
-                ? "bg-accent text-black"
-                : "bg-background text-foreground/60 hover:text-foreground hover:bg-foreground/5"
+                ? "bg-accent/15 text-accent font-bold"
+                : "bg-transparent text-foreground/60 hover:text-foreground hover:bg-foreground/5"
             }`}
           >
             {TAB_LABELS[tab]}

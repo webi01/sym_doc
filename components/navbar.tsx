@@ -32,18 +32,18 @@ export function NavBar() {
   return (
     <>
       {/* ===== Desktop / Top Nav ===== */}
-      <nav className="hidden sm:flex fixed top-0 left-0 right-0 h-14 border-b-2 border-border bg-background z-50">
+      <nav className="hidden sm:flex fixed top-0 left-0 right-0 h-14 border-b border-border bg-background z-50">
         <div className="mx-auto w-full px-6 flex items-center justify-between">
           {/* Logo */}
           <Link href="/">
             <div
               className={cn(
-                "font-sans font-black text-2xl tracking-tighter uppercase text-foreground hover:text-accent transition-colors flex items-center gap-2",
+                "font-sans font-bold text-xl tracking-tight text-foreground hover:text-accent transition-colors flex items-center gap-2",
                 pathname.includes("/docs") && "hidden",
               )}
             >
-              <div className="w-6 h-6 bg-accent border-2 border-foreground flex items-center justify-center">
-                <span className="text-black text-xs font-black leading-none">
+              <div className="w-6 h-6 bg-accent rounded-lg flex items-center justify-center brutal-shadow-sm">
+                <span className="text-accent-foreground text-xs font-bold leading-none">
                   S
                 </span>
               </div>
@@ -65,10 +65,10 @@ export function NavBar() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "relative font-mono font-bold text-sm tracking-widest uppercase transition-colors duration-200 px-2 py-1",
+                    "relative font-sans font-semibold text-sm tracking-wide transition-all duration-200 px-4 py-1.5 rounded-xl",
                     isActive
-                      ? "bg-accent text-black"
-                      : "text-foreground hover:bg-foreground hover:text-background",
+                      ? "brutal-shadow-border bg-background text-accent font-bold"
+                      : "text-foreground hover:bg-foreground/5",
                   )}
                 >
                   {item.title}
@@ -97,13 +97,13 @@ export function NavBar() {
                 <Link href="/signin">
                   <Button
                     variant="outline"
-                    className="rounded-none border-2 border-foreground bg-transparent text-sm font-sans font-bold uppercase h-10 px-6 hover:bg-foreground hover:text-background transition-colors brutal-shadow-hover"
+                    className="rounded-xl border border-border bg-transparent text-sm font-sans font-semibold h-10 px-5 transition-colors brutal-shadow-sm-hover"
                   >
                     Log In
                   </Button>
                 </Link>
                 <Link href="/signup">
-                  <Button className="rounded-none border-2 border-foreground bg-accent text-black text-sm font-sans font-bold uppercase h-10 px-6 hover:bg-white transition-colors brutal-shadow-hover">
+                  <Button className="rounded-xl border border-border bg-accent text-accent-foreground text-sm font-sans font-semibold h-10 px-5 transition-colors brutal-shadow-sm-hover">
                     Deploy
                   </Button>
                 </Link>
@@ -115,11 +115,11 @@ export function NavBar() {
       </nav>
 
       {/* ===== Mobile Top Bar ===== */}
-      <div className="sm:hidden fixed top-0 left-0 right-0 h-14 border-b-2 border-border bg-background flex items-center justify-between z-50 px-3">
+      <div className="sm:hidden fixed top-0 left-0 right-0 h-14 border-b border-border bg-background flex items-center justify-between z-50 px-3">
         {pathname.includes("/docs") ? (
           <button
             onClick={() => isMobile && toggleSidebar()}
-            className="p-2 border-2 border-foreground hover:bg-foreground hover:text-background transition-colors"
+            className="p-2 rounded-xl border border-border hover:bg-foreground/5 transition-colors brutal-shadow-sm"
           >
             <Menu className="h-5 w-5" />
           </button>
@@ -129,10 +129,10 @@ export function NavBar() {
 
         <Link
           href="/"
-          className="font-sans font-black text-lg uppercase tracking-tighter text-foreground flex items-center gap-1.5"
+          className="font-sans font-bold text-base tracking-tight text-foreground flex items-center gap-1.5"
         >
-          <div className="w-5 h-5 bg-accent border-2 border-foreground flex items-center justify-center shrink-0">
-            <span className="text-black text-[10px] font-black leading-none">
+          <div className="w-5 h-5 bg-accent rounded-md flex items-center justify-center shrink-0 brutal-shadow-sm">
+            <span className="text-accent-foreground text-[9px] font-bold leading-none">
               S
             </span>
           </div>
@@ -152,7 +152,7 @@ export function NavBar() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-none border-2 border-foreground bg-transparent text-[11px] font-sans font-bold uppercase h-7 px-2"
+                  className="rounded-xl border border-border bg-transparent text-[11px] font-sans font-semibold h-8 px-3 brutal-shadow-sm-hover"
                 >
                   Log in
                 </Button>
@@ -160,7 +160,7 @@ export function NavBar() {
               <Link href="/signup">
                 <Button
                   size="sm"
-                  className="rounded-none border-2 border-foreground bg-accent text-black text-[11px] font-sans font-bold uppercase h-7 px-2"
+                  className="rounded-xl border border-border bg-accent text-accent-foreground text-[11px] font-sans font-semibold h-8 px-3 brutal-shadow-sm-hover"
                 >
                   Sign up
                 </Button>
@@ -171,7 +171,7 @@ export function NavBar() {
       </div>
 
       {/* ===== Mobile Bottom Nav ===== */}
-      <nav className="sm:hidden fixed bottom-0 left-0 right-0 h-14 border-t-2 border-border bg-background z-50">
+      <nav className="sm:hidden fixed bottom-0 left-0 right-0 h-14 border-t border-border bg-background z-50">
         <div className="flex items-center justify-around h-full">
           {navItems
             .filter((item) => {
@@ -186,10 +186,10 @@ export function NavBar() {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex flex-col items-center justify-center w-full h-full text-[10px] font-mono font-bold uppercase transition-colors px-1",
+                    "flex flex-col items-center justify-center w-full h-full text-[10px] font-sans font-semibold tracking-wide transition-all px-1",
                     isActive
-                      ? "bg-foreground text-background"
-                      : "text-foreground hover:bg-accent hover:text-black",
+                      ? "bg-accent/10 text-accent brutal-shadow-border"
+                      : "text-foreground hover:bg-foreground/5",
                   )}
                 >
                   <span className="truncate max-w-full">{item.title}</span>

@@ -40,31 +40,31 @@ export default async function PromptDetailPage({
   return (
     <div className="flex-1 min-h-[calc(100vh-56px)] bg-dots">
       <div className="max-w-4xl mx-auto p-4 sm:p-6 pt-8 sm:pt-12 pb-12">
-        <div className="mb-6 sm:mb-8 border-b-4 border-foreground pb-6 sm:pb-8">
+        <div className="mb-6 sm:mb-8 border-b border-border pb-6 sm:pb-8">
           <div className="flex flex-wrap items-center gap-2 mb-3 sm:mb-4">
             {prompt.isOfficial && (
               <Badge
                 variant="outline"
-                className="font-mono font-bold uppercase tracking-widest text-[10px] border-2 border-foreground text-background bg-foreground rounded-none px-2 sm:px-3 py-1"
+                className="font-sans font-bold text-[10px] bg-primary text-primary-foreground border border-transparent rounded-full px-2.5 py-1"
               >
                 OFFICIAL PROTOCOL
               </Badge>
             )}
             <Badge
               variant="outline"
-              className="font-mono font-bold uppercase tracking-widest text-[10px] border-2 border-foreground text-foreground bg-background rounded-none px-2 sm:px-3 py-1"
+              className="font-sans font-bold text-[10px] border border-border bg-card/45 text-foreground rounded-full px-2.5 py-1"
             >
               {categoryLabel}
             </Badge>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-6xl font-sans font-black uppercase tracking-tighter mb-4 leading-none text-foreground wrap-break-word">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-sans font-extrabold tracking-tight mb-4 text-foreground wrap-break-word">
             {prompt.title}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-[10px] sm:text-xs font-mono font-bold uppercase tracking-widest text-foreground/70">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-4 text-[10px] sm:text-xs font-sans font-semibold text-muted-foreground">
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 bg-accent inline-block border border-foreground shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-accent inline-block shrink-0" />
               AUTHOR: {prompt.authorName}
             </span>
             <span className="hidden sm:inline">{`//`}</span>
@@ -92,25 +92,25 @@ export default async function PromptDetailPage({
 
         <div className="mb-8 sm:mb-12">
           {prompt.description && (
-            <div className="bg-foreground text-background p-4 sm:p-6 mb-6 sm:mb-8 brutal-shadow">
-              <p className="font-sans font-bold text-base sm:text-lg uppercase tracking-wider mb-2 text-background">
+            <div className="bg-primary text-primary-foreground p-5 sm:p-6 mb-6 sm:mb-8 border border-border rounded-2xl brutal-shadow">
+              <p className="font-sans font-bold text-base sm:text-lg mb-2 text-primary-foreground">
                 Protocol Overview
               </p>
-              <p className="font-mono text-sm sm:text-base leading-relaxed opacity-90">
+              <p className="font-sans text-sm sm:text-base leading-relaxed opacity-90">
                 {prompt.description}
               </p>
             </div>
           )}
 
           {prompt.resultImageUrl && (
-            <div className="bg-background border-4 border-foreground p-0 mb-6 sm:mb-8 brutal-shadow relative overflow-hidden">
-              <div className="border-b-4 border-foreground bg-foreground text-background p-3 sm:p-4 flex items-center gap-2">
+            <div className="bg-card border border-border p-0 mb-6 sm:mb-8 brutal-shadow rounded-2xl relative overflow-hidden">
+              <div className="border-b border-border bg-primary text-primary-foreground p-4 flex items-center gap-3">
                 <ImageIcon className="w-4 h-4 text-accent" />
                 <div className="min-w-0">
-                  <span className="font-sans font-black text-sm sm:text-lg uppercase tracking-widest truncate block">
+                  <span className="font-sans font-bold text-sm sm:text-base truncate block">
                     RESULT_SNAPSHOT.PNG
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-widest text-background/60 block">
+                  <span className="font-sans text-[10px] text-primary-foreground/70 block">
                     Example result from the author’s project
                   </span>
                 </div>
@@ -122,21 +122,21 @@ export default async function PromptDetailPage({
                 }
                 className="w-full max-h-130 object-contain bg-foreground/5"
               />
-              <p className="border-t-2 border-foreground p-3 sm:p-4 text-xs font-mono uppercase tracking-widest text-foreground/60">
+              <p className="border-t border-border p-3 sm:p-4 text-xs font-sans font-medium text-muted-foreground">
                 {prompt.resultImageAlt ||
                   "No additional screenshot notes provided."}
               </p>
             </div>
           )}
 
-          <div className="bg-background border-4 border-foreground p-0 mb-6 sm:mb-8 brutal-shadow relative">
-            <div className="border-b-4 border-foreground bg-accent text-black p-3 sm:p-4 flex justify-between items-center">
-              <span className="font-sans font-black text-sm sm:text-lg uppercase tracking-widest truncate">
+          <div className="bg-card border border-border p-0 mb-6 sm:mb-8 brutal-shadow rounded-2xl relative overflow-hidden">
+            <div className="border-b border-border bg-accent/10 text-accent p-4 flex justify-between items-center">
+              <span className="font-sans font-bold text-sm sm:text-base truncate">
                 SYSTEM_MESSAGE.TXT
               </span>
-              <div className="flex gap-2 shrink-0 ml-2">
-                <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-black bg-white" />
-                <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-black bg-black" />
+              <div className="flex gap-1.5 shrink-0 ml-2">
+                <div className="w-2 h-2 rounded-full bg-accent" />
+                <div className="w-2 h-2 rounded-full bg-accent/30" />
               </div>
             </div>
             <pre className="p-4 sm:p-6 overflow-x-auto text-xs sm:text-sm font-mono text-foreground leading-relaxed whitespace-pre-wrap">

@@ -100,22 +100,22 @@ export function PromptCard({
   };
 
   return (
-    <Card className="bg-background border-2 border-foreground p-0 rounded-none hover:bg-foreground/5 transition-colors duration-200 group flex flex-col brutal-shadow-hover relative">
+    <Card className="bg-card border border-border p-0 rounded-2xl hover:bg-foreground/5 transition-all duration-200 group flex flex-col brutal-shadow-hover relative overflow-hidden">
       {/* Inline delete confirmation overlay */}
       {confirmDelete && (
-        <div className="absolute inset-0 z-20 bg-destructive/95 border-2 border-destructive flex flex-col items-center justify-center gap-4 p-6">
-          <p className="text-white font-sans font-black uppercase tracking-tight text-center text-lg leading-tight">
+        <div className="absolute inset-0 z-20 bg-destructive/95 rounded-2xl flex flex-col items-center justify-center gap-4 p-6">
+          <p className="text-white font-sans font-bold tracking-tight text-center text-lg leading-tight">
             Delete
             <br />“{prompt.title}”?
           </p>
-          <p className="text-white/70 font-mono text-xs uppercase tracking-widest text-center">
+          <p className="text-white/70 font-sans text-xs text-center">
             This cannot be undone.
           </p>
           <div className="flex gap-3 w-full">
             <Button
               onClick={() => setConfirmDelete(false)}
               variant="outline"
-              className="flex-1 rounded-none border-2 border-white bg-transparent text-white hover:bg-white hover:text-destructive font-sans font-black uppercase tracking-widest h-11"
+              className="flex-1 rounded-xl border border-white/35 bg-transparent text-white hover:bg-white/10 font-sans font-bold h-11 px-5"
             >
               Cancel
             </Button>
@@ -124,7 +124,7 @@ export function PromptCard({
                 onDelete?.(prompt.id);
                 setConfirmDelete(false);
               }}
-              className="flex-1 rounded-none border-2 border-white bg-white text-destructive hover:bg-white/90 font-sans font-black uppercase tracking-widest h-11"
+              className="flex-1 rounded-xl border border-transparent bg-white text-destructive hover:bg-white/90 font-sans font-bold h-11 px-5"
             >
               Delete
             </Button>
@@ -132,11 +132,11 @@ export function PromptCard({
         </div>
       )}
 
-      <div className="p-5 flex-1 flex flex-col border-b-2 border-foreground">
+      <div className="p-5 flex-1 flex flex-col border-b border-border">
         <div className="flex items-start justify-between gap-3 mb-3">
           <div className="min-w-0 flex-1">
             <Link href={`/prompt/${prompt.id}`}>
-              <h3 className="font-sans font-black text-xl uppercase tracking-tight line-clamp-2 hover:text-accent transition-colors leading-tight">
+              <h3 className="font-sans font-bold text-lg tracking-tight line-clamp-2 hover:text-accent transition-colors leading-tight">
                 {prompt.title}
               </h3>
             </Link>
@@ -144,21 +144,21 @@ export function PromptCard({
               {prompt.isOfficial && (
                 <Badge
                   variant="outline"
-                  className="text-[10px] font-mono font-bold uppercase tracking-wider border-2 border-foreground text-background bg-foreground rounded-none px-2 py-0.5"
+                  className="text-[10px] font-sans font-bold border border-transparent bg-primary text-primary-foreground rounded-full px-2.5 py-0.5"
                 >
                   OFFICIAL
                 </Badge>
               )}
               <Badge
                 variant="outline"
-                className="text-[10px] font-mono font-bold uppercase tracking-wider rounded-none px-2 py-0.5 border-2 border-foreground bg-background text-foreground"
+                className="text-[10px] font-sans font-bold rounded-full px-2.5 py-0.5 border border-border bg-card/40 text-foreground"
               >
                 {categoryLabel}
               </Badge>
               {showActions && (
                 <Badge
                   variant="outline"
-                  className={`text-[10px] font-mono font-bold uppercase tracking-wider rounded-none px-2 py-0.5 border-2 ${prompt.isPublic ? "border-accent bg-accent text-black" : "border-foreground/40 text-foreground/50 bg-background"}`}
+                  className={`text-[10px] font-sans font-bold rounded-full px-2.5 py-0.5 border ${prompt.isPublic ? "border-accent/30 bg-accent/15 text-accent" : "border-border text-muted-foreground bg-card/40"}`}
                 >
                   {prompt.isPublic ? (
                     <>
@@ -180,7 +180,7 @@ export function PromptCard({
             <div className="relative">
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
-                className="p-2 border-2 border-transparent hover:border-foreground hover:bg-foreground hover:text-background transition-colors text-foreground"
+                className="p-2 rounded-xl border border-transparent hover:border-border hover:bg-foreground/5 transition-colors text-foreground"
               >
                 <MoreVertical className="w-5 h-5" />
               </button>
@@ -190,13 +190,13 @@ export function PromptCard({
                     className="fixed inset-0 z-5"
                     onClick={() => setMenuOpen(false)}
                   />
-                  <div className="absolute right-0 top-10 z-10 bg-background border-2 border-foreground rounded-none brutal-shadow py-0 min-w-40 overflow-hidden flex flex-col divide-y-2 divide-foreground">
+                  <div className="absolute right-0 top-11 z-10 bg-card border border-border rounded-xl brutal-shadow py-0 min-w-40 overflow-hidden flex flex-col divide-y divide-border">
                     <Link
                       href={`/chat?promptId=${prompt.id}`}
-                      className="w-full px-4 py-3 text-left text-xs font-mono font-bold uppercase tracking-wide hover:bg-accent hover:text-black flex items-center gap-3 transition-colors"
+                      className="w-full px-4 py-3 text-left text-xs font-sans font-semibold hover:bg-foreground/5 flex items-center gap-3 transition-colors text-foreground"
                       onClick={() => setMenuOpen(false)}
                     >
-                      <MessageSquare className="w-4 h-4" />
+                      <MessageSquare className="w-4 h-4 text-accent" />
                       Open in Chat
                     </Link>
                     {onEdit && (
@@ -205,9 +205,9 @@ export function PromptCard({
                           onEdit(prompt);
                           setMenuOpen(false);
                         }}
-                        className="w-full px-4 py-3 text-left text-xs font-mono font-bold uppercase tracking-wide hover:bg-accent hover:text-black flex items-center gap-3 transition-colors"
+                        className="w-full px-4 py-3 text-left text-xs font-sans font-semibold hover:bg-foreground/5 flex items-center gap-3 transition-colors text-foreground"
                       >
-                        <Edit className="w-4 h-4" />
+                        <Edit className="w-4 h-4 text-accent" />
                         Edit
                       </button>
                     )}
@@ -218,9 +218,9 @@ export function PromptCard({
                           setMenuOpen(false);
                           toast.success("Prompt duplicated");
                         }}
-                        className="w-full px-4 py-3 text-left text-xs font-mono font-bold uppercase tracking-wide hover:bg-accent hover:text-black flex items-center gap-3 transition-colors"
+                        className="w-full px-4 py-3 text-left text-xs font-sans font-semibold hover:bg-foreground/5 flex items-center gap-3 transition-colors text-foreground"
                       >
-                        <Copy className="w-4 h-4" />
+                        <Copy className="w-4 h-4 text-accent" />
                         Duplicate
                       </button>
                     )}
@@ -235,16 +235,16 @@ export function PromptCard({
                               : "Published to registry",
                           );
                         }}
-                        className="w-full px-4 py-3 text-left text-xs font-mono font-bold uppercase tracking-wide hover:bg-accent hover:text-black flex items-center gap-3 transition-colors"
+                        className="w-full px-4 py-3 text-left text-xs font-sans font-semibold hover:bg-foreground/5 flex items-center gap-3 transition-colors text-foreground"
                       >
                         {prompt.isPublic ? (
                           <>
-                            <Lock className="w-4 h-4" />
+                            <Lock className="w-4 h-4 text-accent" />
                             Make Private
                           </>
                         ) : (
                           <>
-                            <Globe className="w-4 h-4" />
+                            <Globe className="w-4 h-4 text-accent" />
                             Publish
                           </>
                         )}
@@ -253,7 +253,7 @@ export function PromptCard({
                     {onDelete && (
                       <button
                         onClick={handleDelete}
-                        className="w-full px-4 py-3 text-left text-xs font-mono font-bold uppercase tracking-wide bg-destructive text-destructive-foreground hover:bg-red-700 flex items-center gap-3 transition-colors"
+                        className="w-full px-4 py-3 text-left text-xs font-sans font-semibold bg-destructive/10 text-destructive hover:bg-destructive hover:text-white flex items-center gap-3 transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                         Delete
@@ -266,16 +266,16 @@ export function PromptCard({
           )}
         </div>
 
-        <p className="text-sm text-foreground/70 font-mono line-clamp-3 mb-4 flex-1 leading-relaxed">
+        <p className="text-sm text-muted-foreground font-sans line-clamp-3 mb-4 flex-1 leading-relaxed">
           {prompt.description || "No description provided."}
         </p>
 
         {prompt.resultImageUrl && (
           <Link
             href={`/prompt/${prompt.id}`}
-            className="block border-2 border-foreground bg-foreground/5 overflow-hidden group/image"
+            className="block border border-border bg-foreground/5 overflow-hidden group/image rounded-xl"
           >
-            <div className="flex items-center justify-between gap-2 px-3 py-2 border-b-2 border-foreground bg-background text-[10px] font-mono font-black uppercase tracking-widest text-foreground/60">
+            <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-border bg-card text-[10px] font-sans font-bold text-foreground/60">
               <span className="flex items-center gap-2">
                 <ImageIcon className="w-3 h-3 text-accent" />
                 Result snapshot
@@ -294,12 +294,12 @@ export function PromptCard({
         )}
       </div>
 
-      <div className="bg-foreground text-background p-4 flex flex-col gap-3">
+      <div className="bg-card/45 border-t border-border p-4 flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
             <button
               onClick={handleLike}
-              className={`flex items-center gap-2 text-sm font-mono font-bold transition-all duration-150 ${
+              className={`flex items-center gap-2 text-sm font-sans font-semibold transition-all duration-150 ${
                 liked
                   ? "text-accent scale-110"
                   : "hover:text-accent hover:scale-105"
@@ -311,8 +311,8 @@ export function PromptCard({
               />
               {likes}
             </button>
-            <span className="flex items-center gap-2 text-sm font-mono font-bold opacity-70">
-              <Copy className="w-4 h-4" />
+            <span className="flex items-center gap-2 text-sm font-sans font-semibold opacity-70">
+              <Copy className="w-4 h-4 text-muted-foreground" />
               {prompt.copyCount}
             </span>
           </div>
@@ -321,25 +321,25 @@ export function PromptCard({
             onClick={handleCopy}
             size="sm"
             variant="outline"
-            className={`rounded-none border-2 font-sans font-bold uppercase tracking-wider text-xs h-8 px-4 transition-all ${
+            className={`rounded-xl border border-border font-sans font-bold text-xs h-8 px-4 transition-all brutal-shadow-sm-hover ${
               copied
-                ? "bg-accent text-black border-accent"
-                : "border-background bg-background text-foreground hover:bg-accent hover:text-black hover:border-accent"
+                ? "bg-accent text-accent-foreground border-accent"
+                : "bg-card hover:bg-foreground/5"
             }`}
           >
             {copied ? (
               <>
                 <Check className="w-3 h-3 mr-1.5" />
-                COPIED
+                Copied
               </>
             ) : (
-              "COPY"
+              "Copy"
             )}
           </Button>
         </div>
 
-        <div className="flex items-center justify-between text-[10px] font-mono opacity-50">
-          <p className="uppercase tracking-widest truncate">
+        <div className="flex items-center justify-between text-[10px] font-sans font-medium opacity-50">
+          <p className="truncate">
             {prompt.authorName}
           </p>
           <p>

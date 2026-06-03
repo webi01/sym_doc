@@ -129,24 +129,24 @@ export function CommandPalette() {
 
   return (
     <div className="fixed inset-0 bg-background/90 backdrop-blur-sm z-150 flex items-start justify-center p-4 pt-[15vh]">
-      <div className="bg-background border-4 border-foreground rounded-none w-full max-w-lg brutal-shadow flex flex-col max-h-[60vh] overflow-hidden animate-in fade-in zoom-in-95 duration-100">
-        <div className="p-4 border-b-4 border-foreground bg-accent flex items-center justify-between text-black">
+      <div className="bg-card border border-border rounded-2xl w-full max-w-lg brutal-shadow flex flex-col max-h-[60vh] overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+        <div className="p-4 border-b border-border bg-accent/10 flex items-center justify-between text-accent">
           <div className="flex items-center gap-2">
             <Terminal className="w-5 h-5" />
-            <span className="font-black font-sans uppercase tracking-tighter text-base">
+            <span className="font-bold font-sans tracking-tight text-base">
               Quick Navigate
             </span>
           </div>
           <button
             onClick={closePalette}
             aria-label="Close command palette"
-            className="border-2 border-transparent hover:border-black p-0.5 transition-colors focus-visible:outline-none focus-visible:border-black"
+            className="rounded-lg border border-transparent hover:border-border hover:bg-foreground/5 p-1 transition-colors focus-visible:outline-none"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <div className="relative p-4 border-b-2 border-foreground bg-muted/25">
+        <div className="relative p-4 border-b border-border bg-muted/5">
           <Search className="absolute left-7 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <input
             ref={inputRef}
@@ -155,13 +155,13 @@ export function CommandPalette() {
             value={query}
             onChange={(e) => handleQueryChange(e.target.value)}
             onKeyDown={handleInputKeyDown}
-            className="w-full h-11 pl-10 pr-4 border-2 border-foreground bg-background font-mono font-bold text-sm focus-visible:outline-none focus-visible:ring-0 brutal-shadow-sm"
+            className="w-full h-11 pl-10 pr-4 border border-border rounded-xl bg-background font-sans text-sm focus-visible:outline-none focus-visible:ring-0 brutal-shadow-border"
           />
         </div>
 
         <div className="flex-1 overflow-y-auto p-2 space-y-1 bg-dots">
           {filteredItems.length === 0 ? (
-            <div className="p-4 text-center text-muted-foreground font-mono text-xs">
+            <div className="p-4 text-center text-muted-foreground font-sans text-xs">
               No executable commands found for “{query}”
             </div>
           ) : (
@@ -173,23 +173,23 @@ export function CommandPalette() {
                   key={index}
                   onClick={() => handleSelect(index)}
                   aria-current={isSelected ? "true" : undefined}
-                  className={`w-full text-left px-4 py-3 flex items-center justify-between font-mono text-xs border-2 transition-all focus-visible:outline-none focus-visible:border-accent ${
+                  className={`w-full text-left px-4 py-3 flex items-center justify-between font-sans text-xs border rounded-xl transition-all focus-visible:outline-none ${
                     isSelected
-                      ? "bg-accent border-foreground text-black font-bold brutal-shadow-sm"
-                      : "bg-background border-transparent text-foreground hover:bg-accent/10"
+                      ? "bg-accent/10 border-accent/30 text-accent font-bold brutal-shadow-border"
+                      : "bg-transparent border-transparent text-foreground hover:bg-foreground/5"
                   }`}
                 >
                   <div className="flex items-center gap-3">
                     <Icon
-                      className={`w-4 h-4 ${isSelected ? "text-black" : "text-accent"}`}
+                      className={`w-4 h-4 ${isSelected ? "text-accent" : "text-accent/60"}`}
                     />
                     <span>{item.title}</span>
                   </div>
                   <span
-                    className={`text-[9px] uppercase tracking-widest px-2 py-0.5 border ${
+                    className={`text-[9px] uppercase tracking-wider px-2 py-0.5 border ${
                       isSelected
-                        ? "border-black/30 text-black/70 bg-black/5"
-                        : "border-border text-muted-foreground bg-muted/50"
+                        ? "border-accent/20 text-accent bg-accent/5 rounded-full px-2"
+                        : "border-border text-muted-foreground bg-muted/50 rounded-full px-2"
                     }`}
                   >
                     {item.category}
@@ -200,13 +200,13 @@ export function CommandPalette() {
           )}
         </div>
 
-        <div className="p-3 border-t-2 border-foreground bg-background flex items-center justify-between text-[10px] font-mono text-muted-foreground px-4">
+        <div className="p-3 border-t border-border bg-background flex items-center justify-between text-[10px] font-sans font-semibold text-muted-foreground px-4">
           <div className="flex gap-4">
             <span>↑↓ to navigate</span>
             <span>↵ to select</span>
             <span>esc to close</span>
           </div>
-          <span className="font-bold text-foreground/60 tracking-widest uppercase">
+          <span className="font-bold text-foreground/60">
             SYMDOC OS
           </span>
         </div>

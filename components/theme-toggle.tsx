@@ -19,7 +19,7 @@ export  function ThemeToggle() {
     <button
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
       title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-      className="rounded p-2"
+      className="rounded-full p-2 hover:bg-foreground/5 transition-all brutal-shadow-sm-hover bg-card border border-border flex items-center justify-center h-9 w-9"
     >
       {theme === "dark" ? (
         <Sun className="h-4 w-4 text-accent" />
