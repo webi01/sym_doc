@@ -152,8 +152,8 @@ function CodeBlock({
           )}
         </button>
       </div>
-      <pre className="overflow-x-auto p-4 bg-black/85 m-0">
-        <code className="text-zinc-100 font-mono text-xs leading-relaxed whitespace-pre">
+      <pre className="overflow-x-auto p-4 bg-foreground/90 m-0">
+        <code className="text-background font-mono text-xs leading-relaxed whitespace-pre">
           {children}
         </code>
       </pre>
@@ -284,8 +284,7 @@ export function ChatPanel({
     null,
   );
   const [loadedFromChatId, setLoadedFromChatId] = useState<string | null>(null);
-  // Refine mode is always on — the chat IS the prompt engineering tool
-  const [refineModeOn, setRefineModeOn] = useState(true);
+  const refineModeOn = true;
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -297,6 +296,16 @@ export function ChatPanel({
   useEffect(() => {
     scrollToBottom();
   }, [messages, scrollToBottom]);
+
+  // Auto-send any message the user typed in the home search box
+  useEffect(() => {
+    if (!chat || isTyping) return;
+    const pending = sessionStorage.getItem("pendingChatMessage");
+    if (!pending) return;
+    sessionStorage.removeItem("pendingChatMessage");
+    handleSend(pending);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [chat]);
 
   const handleScroll = () => {
     const el = messagesContainerRef.current;
@@ -513,7 +522,7 @@ export function ChatPanel({
   if (!chat && !isGuest) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center bg-background bg-dots p-6">
-        <div className="w-full max-w-sm sm:max-w-md p-8 sm:p-10 rounded-2xl bg-card border border-border brutal-shadow flex flex-col gap-6 text-center">
+        <div className="w-full max-w-sm sm:max-w-md p-8 sm:p-10 rounded-2xl bg-card border border-border flex flex-col gap-6 text-center">
           <div className="mx-auto w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center">
             <Sparkles className="w-6 h-6 text-accent" />
           </div>
@@ -528,21 +537,15 @@ export function ChatPanel({
           
           <Button
             onClick={() => onNewChat?.()}
-            className="bg-accent text-accent-foreground font-sans font-bold text-sm h-12 rounded-xl brutal-shadow-hover hover:bg-accent/90 transition-all flex items-center justify-center gap-2 w-full"
+            className="bg-accent text-accent-foreground font-sans font-bold text-sm h-12 rounded-xl hover:bg-accent/90 transition-all flex items-center justify-center gap-2 w-full"
           >
             <Plus className="w-4 h-4" />
             Create New Session
           </Button>
 
-          {/* <system-reminder> block */}
-          <div className="text-left bg-background/50 border border-border rounded-xl p-4 space-y-1.5 mt-2">
-            <span className="text-[10px] font-mono font-bold tracking-widest text-accent uppercase block">
-              &lt;system-reminder&gt;
-            </span>
-            <p className="text-[11px] font-sans font-medium text-muted-foreground leading-relaxed">
-              All refined prompts must be compiled and saved inside the right panel workspace to be permanently retained. Offline sequences are cached locally but not synced with the remote registry.
-            </p>
-          </div>
+          <p className="text-xs font-sans text-muted-foreground/60 leading-relaxed">
+            Refined prompts are saved in the right panel. Start a session to begin.
+          </p>
         </div>
       </div>
     );
@@ -555,6 +558,21 @@ export function ChatPanel({
 
   return (
     <div className="flex-1 flex flex-col h-full bg-background min-w-0 border-x border-border relative">
+      {/* Guest banner — shown first so it's immediately visible */}
+      {isGuest && (
+        <div className="px-4 py-1.5 bg-accent/10 border-b border-accent/20 text-center shrink-0">
+          <p className="text-xs font-sans font-semibold text-foreground/80">
+            You&apos;re in guest mode —{" "}
+            <a
+              href="/auth/login"
+              className="underline hover:text-accent transition-colors"
+            >
+              Sign in to save chats
+            </a>
+          </p>
+        </div>
+      )}
+
       {/* Top Header with Workspace Switcher */}
       <div className="h-12 bg-background flex items-center justify-between px-3 shrink-0">
         <div className="flex items-center">
@@ -587,7 +605,7 @@ export function ChatPanel({
                   <ChevronsUpDown className="w-3.5 h-3.5 text-muted-foreground shrink-0 opacity-50" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-[216px] font-sans rounded-xl border-border bg-card brutal-shadow" align="start">
+              <DropdownMenuContent className="w-[216px] font-sans rounded-xl border-border bg-card" align="start">
                 <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground font-black px-2 py-1.5">
                   Workspaces
                 </DropdownMenuLabel>
@@ -666,23 +684,6 @@ export function ChatPanel({
         </div>
       </div>
 
-      {/* Guest banner */}
-      {isGuest && (
-        <div className="px-4 py-3 bg-accent/10 border-b border-accent/20 text-center">
-          <p className="text-sm font-sans font-semibold tracking-wide text-foreground">
-            GUEST MODE —{" "}
-            <a
-              href="/auth/login"
-              className="underline hover:text-accent/80 transition-colors px-1"
-            >
-              Sign in to save chats
-            </a>
-          </p>
-        </div>
-      )}
-
-      {/* Mobile header (Removed as it is merged into Top Header) */}
-
       {/* Messages area */}
       <div
         ref={messagesContainerRef}
@@ -694,7 +695,7 @@ export function ChatPanel({
             {/* SKELETON 1: User message */}
             <div className="flex gap-3 flex-row-reverse pl-12 md:pl-24">
               <div className="shrink-0 w-9 h-9 rounded-full bg-foreground/15" />
-              <div className="p-4 rounded-2xl border border-border bg-foreground/5 brutal-shadow-sm space-y-2 max-w-sm w-full">
+              <div className="p-4 rounded-2xl border border-border bg-foreground/5 space-y-2 max-w-sm w-full">
                 <div className="h-4 bg-foreground/15 w-3/4 rounded-lg" />
                 <div className="h-3 bg-foreground/15 w-1/2 rounded-lg" />
               </div>
@@ -703,7 +704,7 @@ export function ChatPanel({
             {/* SKELETON 2: Assistant message */}
             <div className="flex gap-3 flex-row pr-12 md:pr-24">
               <div className="shrink-0 w-9 h-9 rounded-full bg-accent/20 animate-pulse" />
-              <div className="p-4 rounded-2xl border border-border bg-card brutal-shadow-sm space-y-3 flex-1">
+              <div className="p-4 rounded-2xl border border-border bg-card space-y-3 flex-1">
                 <div className="h-4 bg-foreground/15 w-1/4 rounded-lg" />
                 <div className="space-y-2">
                   <div className="h-3 bg-foreground/10 w-full rounded-lg" />
@@ -716,7 +717,7 @@ export function ChatPanel({
             {/* SKELETON 3: Assistant message 2 */}
             <div className="flex gap-3 flex-row pr-12 md:pr-24">
               <div className="shrink-0 w-9 h-9 rounded-full bg-accent/20 animate-pulse" />
-              <div className="p-4 rounded-2xl border border-border bg-card brutal-shadow-sm space-y-3 flex-1">
+              <div className="p-4 rounded-2xl border border-border bg-card space-y-3 flex-1">
                 <div className="h-4 bg-foreground/15 w-1/3 rounded-lg" />
                 <div className="space-y-2">
                   <div className="h-3 bg-foreground/10 w-full rounded-lg" />
@@ -727,7 +728,7 @@ export function ChatPanel({
           </div>
         ) : messages.length === 0 ? (
           <div className="min-h-full flex flex-col items-center justify-center text-foreground py-8 px-2">
-            <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-accent flex items-center justify-center mb-4 sm:mb-6 brutal-shadow shrink-0">
+            <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-accent flex items-center justify-center mb-4 sm:mb-6 shrink-0">
               <Sparkles className="h-7 w-7 sm:h-10 sm:w-10 text-accent-foreground" />
             </div>
             <p className="text-lg sm:text-xl font-sans font-bold tracking-tight mb-2 text-center">
@@ -746,7 +747,7 @@ export function ChatPanel({
                 <button
                   key={i}
                   onClick={() => selectStarter(prompt)}
-                  className="block w-full p-4 text-left text-sm font-sans font-medium text-foreground bg-card hover:bg-foreground/5 rounded-xl brutal-shadow-sm-hover transition-all group border border-border"
+                  className="block w-full p-4 text-left text-sm font-sans font-medium text-foreground bg-card hover:bg-foreground/5 rounded-xl transition-all group border border-border"
                 >
                   <span className="text-accent group-hover:text-accent/80 mr-2 font-bold">
                     {i + 1}.
@@ -844,7 +845,7 @@ export function ChatPanel({
                                     setDetectedPromptMsgId(null);
                                   }
                                 }}
-                                className="text-[10px] font-sans font-bold rounded-lg px-3 py-1 bg-accent text-accent-foreground hover:bg-accent/90 brutal-shadow-sm-hover transition-all"
+                                className="text-[10px] font-sans font-bold rounded-lg px-3 py-1 bg-accent text-accent-foreground hover:bg-accent/90 transition-all"
                               >
                                 Load into Panel →
                               </button>
@@ -869,8 +870,8 @@ export function ChatPanel({
                           onClick={() => copyToClipboard(msg.content, msg.id)}
                           className={`flex items-center gap-1.5 text-[10px] font-sans font-semibold px-2.5 py-1 rounded-lg border transition-all ${
                             copiedId === msg.id
-                              ? "bg-accent text-accent-foreground border-accent brutal-shadow-sm"
-                              : "border-border bg-card text-foreground/60 hover:text-accent brutal-shadow-sm-hover"
+                              ? "bg-accent text-accent-foreground border-accent"
+                              : "border-border bg-card text-foreground/60 hover:text-accent"
                           }`}
                           title="Copy response"
                         >
@@ -953,7 +954,7 @@ export function ChatPanel({
       {showScrollBtn && (
         <button
           onClick={() => scrollToBottom("smooth")}
-          className="absolute bottom-24 right-6 w-10 h-10 rounded-full border border-border bg-card hover:text-accent transition-all brutal-shadow-hover flex items-center justify-center z-10"
+          className="absolute bottom-24 right-6 w-10 h-10 rounded-full border border-border bg-card hover:text-accent transition-all flex items-center justify-center z-10"
         >
           <ChevronDown className="h-5 w-5" />
         </button>
@@ -962,20 +963,12 @@ export function ChatPanel({
       {/* Input area */}
       <div className="bg-gradient-to-t from-background via-background/95 to-transparent pt-6 pb-6 px-4 md:px-6 shrink-0 z-10">
         {/* Mode indicator */}
-        {refineModeOn && systemPrompt && (
-          <div className="max-w-3xl mx-auto mb-3 flex items-center justify-between gap-2 px-4 py-2 bg-accent/10 border border-accent/25 rounded-xl">
-            <div className="flex items-center gap-2">
-              <Wand2 className="h-3.5 w-3.5 text-foreground/60 shrink-0" />
-              <span className="text-[10px] font-sans font-semibold text-foreground/75">
-                Prompt engineering mode — your messages update the right panel
-              </span>
-            </div>
-            <button
-              onClick={() => setRefineModeOn(false)}
-              className="text-[10px] font-sans font-semibold text-foreground/40 hover:text-foreground transition-colors shrink-0"
-            >
-              Chat only
-            </button>
+        {systemPrompt && (
+          <div className="max-w-3xl mx-auto mb-3 flex items-center gap-2 px-4 py-2 bg-accent/10 border border-accent/25 rounded-xl">
+            <Wand2 className="h-3.5 w-3.5 text-foreground/60 shrink-0" />
+            <span className="text-[10px] font-sans font-semibold text-foreground/75">
+              Prompt engineering mode — your messages update the right panel
+            </span>
           </div>
         )}
 

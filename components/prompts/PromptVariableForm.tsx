@@ -43,7 +43,7 @@ export function PromptVariableForm({ content }: PromptVariableFormProps) {
   };
 
   return (
-    <div className="rounded-2xl border border-border bg-card brutal-shadow mt-6 overflow-hidden">
+    <div className="rounded-2xl border border-border bg-card mt-6 overflow-hidden">
       {/* Header */}
       <div className="p-4 border-b border-border bg-accent/10 text-accent flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -85,7 +85,7 @@ export function PromptVariableForm({ content }: PromptVariableFormProps) {
                   setValues((prev) => ({ ...prev, [v]: e.target.value }))
                 }
                 placeholder={`Enter ${v}`}
-                className="rounded-xl border border-border bg-background font-mono text-xs h-10 focus-visible:ring-0 brutal-shadow-sm transition-all"
+                className="rounded-xl border border-border bg-background font-mono text-xs h-10 focus-visible:ring-0 transition-all"
               />
             </div>
           ))}
@@ -106,7 +106,7 @@ export function PromptVariableForm({ content }: PromptVariableFormProps) {
         <div className="flex justify-end pt-4 border-t border-border">
           <Button
             onClick={handleCopy}
-            className={`rounded-xl border border-border font-sans font-bold text-sm h-11 px-6 brutal-shadow-hover transition-all ${
+            className={`rounded-xl border border-border font-sans font-bold text-sm h-11 px-6 transition-all ${
               copied
                 ? "bg-accent text-accent-foreground border-accent"
                 : "bg-primary text-primary-foreground hover:bg-primary/95"

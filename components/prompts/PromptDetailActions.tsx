@@ -89,7 +89,7 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
     <>
       <div className="flex flex-wrap gap-3 pt-6 border-t border-border">
         <Link href={`/chat?promptId=${prompt.id}`}>
-          <Button className="rounded-xl border border-border bg-accent text-accent-foreground hover:bg-accent/90 font-sans font-bold h-12 px-6 brutal-shadow-hover transition-all">
+          <Button className="rounded-xl border border-border bg-accent text-accent-foreground hover:bg-accent/90 font-sans font-bold h-12 px-6 transition-all">
             <MessageSquare className="w-4 h-4 mr-2" />
             Refine in Chat
           </Button>
@@ -98,7 +98,7 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
         <Button
           variant="outline"
           onClick={handleCopy}
-          className={`rounded-xl border border-border font-sans font-bold h-12 px-6 brutal-shadow-hover transition-all ${
+          className={`rounded-xl border border-border font-sans font-bold h-12 px-6 transition-all ${
             copied ? "bg-primary text-primary-foreground" : "bg-card hover:bg-foreground/5 text-foreground"
           }`}
         >
@@ -110,7 +110,7 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
           <Button
             variant="outline"
             onClick={handleLike}
-            className={`rounded-xl border border-border font-sans font-bold h-12 px-6 brutal-shadow-hover transition-all ${
+            className={`rounded-xl border border-border font-sans font-bold h-12 px-6 transition-all ${
               liked
                 ? "border-accent/20 bg-accent/15 text-accent"
                 : "border-border bg-card hover:bg-foreground/5 text-foreground"
@@ -121,7 +121,7 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
           </Button>
         ) : (
           <Link href="/auth/login">
-            <Button variant="outline" className="rounded-xl border border-border font-sans font-bold h-12 px-6 brutal-shadow-hover transition-all bg-card hover:bg-foreground/5 text-foreground">
+            <Button variant="outline" className="rounded-xl border border-border font-sans font-bold h-12 px-6 transition-all bg-card hover:bg-foreground/5 text-foreground">
               <Heart className="w-4 h-4 mr-2" />
               Like (sign in)
             </Button>
@@ -132,7 +132,7 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
           <Button
             variant="outline"
             onClick={() => setReportOpen(true)}
-            className="rounded-xl border border-border font-sans font-bold h-12 px-6 brutal-shadow-hover transition-all bg-card hover:bg-foreground/5 text-foreground"
+            className="rounded-xl border border-border font-sans font-bold h-12 px-6 transition-all bg-card hover:bg-foreground/5 text-foreground"
           >
             <Flag className="w-4 h-4 mr-2" />
             Report
@@ -142,7 +142,7 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
         {isOwner && (
           <>
             <Link href={`/chat?promptId=${prompt.id}`}>
-              <Button variant="outline" className="rounded-xl border border-border font-sans font-bold h-12 px-6 brutal-shadow-hover transition-all bg-card hover:bg-foreground/5 text-foreground">
+              <Button variant="outline" className="rounded-xl border border-border font-sans font-bold h-12 px-6 transition-all bg-card hover:bg-foreground/5 text-foreground">
                 <Edit className="w-4 h-4 mr-2" />
                 Edit
               </Button>
@@ -172,7 +172,7 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
               <Button
                 variant="outline"
                 onClick={() => setConfirmDelete(true)}
-                className="rounded-xl border border-destructive/35 text-destructive font-sans font-bold h-12 px-6 brutal-shadow-hover transition-all hover:bg-destructive hover:text-white"
+                className="rounded-xl border border-destructive/35 text-destructive font-sans font-bold h-12 px-6 transition-all hover:bg-destructive hover:text-white"
               >
                 <Trash2 className="w-4 h-4 mr-2" />
                 Delete
@@ -185,7 +185,7 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
       {/* Report Modal */}
       {reportOpen && (
         <div className="fixed inset-0 bg-background/90 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-card border border-border rounded-2xl w-full max-w-md brutal-shadow flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-card border border-border rounded-2xl w-full max-w-md flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="p-4 border-b border-border bg-accent/10 text-accent flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Flag className="w-5 h-5" />
@@ -206,20 +206,20 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
                 value={reportReason}
                 onChange={(e) => setReportReason(e.target.value)}
                 placeholder="Describe the issue..."
-                className="w-full h-28 px-4 py-3 border border-border bg-background font-sans text-sm rounded-xl resize-none focus:outline-none focus:border-accent brutal-shadow-sm-hover"
+                className="w-full h-28 px-4 py-3 border border-border bg-background font-sans text-sm rounded-xl resize-none focus:outline-none focus:border-accent"
               />
             </div>
             <div className="p-4 border-t border-border flex justify-end gap-3 bg-card/50">
               <Button
                 variant="outline"
                 onClick={() => setReportOpen(false)}
-                className="rounded-xl border border-border bg-card text-foreground font-sans font-bold text-sm h-12 px-6 hover:bg-foreground/5 brutal-shadow-sm-hover transition-all"
+                className="rounded-xl border border-border bg-card text-foreground font-sans font-bold text-sm h-12 px-6 hover:bg-foreground/5 transition-all"
               >
                 Cancel
               </Button>
               <Button
                 onClick={handleReportSubmit}
-                className="rounded-xl border border-border bg-primary text-primary-foreground font-sans font-bold text-sm h-12 px-6 hover:bg-accent hover:text-accent-foreground brutal-shadow-hover transition-all"
+                className="rounded-xl border border-border bg-primary text-primary-foreground font-sans font-bold text-sm h-12 px-6 hover:bg-accent hover:text-accent-foreground transition-all"
               >
                 Submit Report
               </Button>

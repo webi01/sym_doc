@@ -13,7 +13,6 @@ import { authClient } from "@/lib/auth-client";
 
 const navItems = [
   { title: "Home", href: "/", icon: Home },
-  { title: "Studio", href: "/chat", icon: MessageSquare },
   { title: "Registry", href: "/discover", icon: Search },
   { title: "Workspace", href: "/my-prompts", icon: Folder },
   { title: "About", href: "/about", icon: Info },
@@ -97,7 +96,7 @@ export function NavBar() {
             ) : session?.user ? (
               <div className="flex items-center gap-4">
                 <Link href="/chat">
-                  <Button className="hidden sm:flex bg-accent text-accent-foreground hover:bg-accent/90 brutal-shadow-sm-hover font-bold px-5 h-9 rounded-xl">
+                  <Button className="hidden sm:flex bg-accent text-accent-foreground hover:bg-accent/90 font-bold px-5 h-9 rounded-xl">
                     Studio
                   </Button>
                 </Link>
@@ -114,7 +113,7 @@ export function NavBar() {
                   </button>
                 </Link>
                 <Link href="/auth/register">
-                  <Button className="bg-accent text-accent-foreground hover:bg-accent/90 brutal-shadow-sm-hover font-bold px-5 h-9 rounded-xl">
+                  <Button className="bg-accent text-accent-foreground hover:bg-accent/90 font-bold px-5 h-9 rounded-xl">
                     Try Studio ↗
                   </Button>
                 </Link>

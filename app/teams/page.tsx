@@ -13,7 +13,7 @@ import { Team } from "@/types/team";
 
 function TeamCardSkeleton() {
   return (
-    <div className="border border-border bg-card rounded-2xl flex flex-col p-5 brutal-shadow gap-3">
+    <div className="border border-border bg-card rounded-2xl flex flex-col p-5 gap-3">
       <Skeleton className="h-6 w-1/2 rounded-lg" />
       <Skeleton className="h-4 w-5/6 rounded-lg" />
       <Skeleton className="h-4 w-2/3 rounded-lg" />
@@ -103,7 +103,7 @@ export default function TeamsPage() {
           </div>
           <Button
             onClick={() => setShowCreateModal(true)}
-            className="rounded-xl border border-border bg-accent text-accent-foreground hover:bg-accent/90 brutal-shadow-hover transition-all font-sans font-bold text-xs h-10 px-5 shrink-0"
+            className="rounded-xl border border-border bg-accent text-accent-foreground hover:bg-accent/90 transition-all font-sans font-bold text-xs h-10 px-5 shrink-0"
           >
             <Plus className="w-4 h-4 mr-1.5" />
             Create Team Workspace
@@ -122,7 +122,7 @@ export default function TeamsPage() {
                 ))}
               </div>
             ) : teams.length === 0 ? (
-              <div className="text-center py-24 border border-dashed border-border bg-card rounded-2xl px-4 brutal-shadow-sm">
+              <div className="text-center py-24 border border-dashed border-border bg-card rounded-2xl px-4">
                 <Users className="h-12 w-12 mx-auto mb-4 text-foreground/20" />
                 <h3 className="font-sans font-bold text-lg mb-2 text-foreground">
                   No Team Workspaces Yet
@@ -132,7 +132,7 @@ export default function TeamsPage() {
                 </p>
                 <Button
                   onClick={() => setShowCreateModal(true)}
-                  className="rounded-xl border border-border bg-accent text-accent-foreground hover:bg-accent/90 brutal-shadow-hover transition-all font-sans font-bold text-xs h-11 px-6"
+                  className="rounded-xl border border-border bg-accent text-accent-foreground hover:bg-accent/90 transition-all font-sans font-bold text-xs h-11 px-6"
                 >
                   <Plus className="w-4 h-4 mr-1.5" />
                   Establish Team
@@ -143,7 +143,7 @@ export default function TeamsPage() {
                 {teams.map((team) => (
                   <div
                     key={team.id}
-                    className="border border-border bg-card rounded-2xl p-5 flex flex-col brutal-shadow hover:translate-x-[-2px] hover:translate-y-[-2px] hover:brutal-shadow-hover transition-all group"
+                    className="border border-border bg-card rounded-2xl p-5 flex flex-col hover:translate-x-[-2px] hover:translate-y-[-2px] hover:transition-all group"
                   >
                     <h3 className="font-sans font-bold text-lg tracking-tight group-hover:text-accent transition-colors mb-1.5 truncate">
                       {team.name}
@@ -160,7 +160,7 @@ export default function TeamsPage() {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="rounded-xl border border-border bg-card hover:bg-foreground/5 font-sans font-bold text-xs h-8 px-3 flex items-center gap-1 brutal-shadow-sm-hover"
+                          className="rounded-xl border border-border bg-card hover:bg-foreground/5 font-sans font-bold text-xs h-8 px-3 flex items-center gap-1"
                         >
                           Workspace
                           <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
@@ -176,7 +176,7 @@ export default function TeamsPage() {
           {/* Sidebar Section */}
           <aside className="lg:col-span-4 space-y-6">
             {/* Operator Telemetry Card */}
-            <div className="bg-card border border-border rounded-2xl brutal-shadow p-5 space-y-4">
+            <div className="bg-card border border-border rounded-2xl p-5 space-y-4">
               <span className="text-[11px] font-sans font-bold tracking-wider text-accent uppercase block border-b border-border pb-2">
                 Collaborative Matrix
               </span>

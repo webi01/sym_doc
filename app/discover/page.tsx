@@ -343,23 +343,16 @@ function DiscoverContent() {
               <div className="text-center py-24 sm:py-32 border border-dashed border-border bg-card rounded-2xl px-4 shadow-none">
                 <p className="text-muted-foreground font-sans font-bold text-lg mb-2">
                   {debouncedSearch
-                    ? `No matches for “${debouncedSearch}”`
+                    ? `No matches for "${debouncedSearch}"`
                     : tab === "community"
-                      ? "No Community Uploads"
-                      : "No Official Prompts"}
+                      ? "No community uploads yet"
+                      : "No official prompts found"}
                 </p>
-                <p className="font-sans text-xs text-muted-foreground/60 mb-6 max-w-lg mx-auto leading-relaxed">
+                <p className="font-sans text-xs text-muted-foreground/60 max-w-lg mx-auto leading-relaxed">
                   {tab === "community"
                     ? "Publish a prompt from the Studio to make it appear in the community registry."
                     : "Try removing filters or searching for a broader prompt objective."}
                 </p>
-                <Button
-                  onClick={resetFilters}
-                  variant="outline"
-                  className="rounded-xl border border-border bg-card hover:bg-foreground/5 font-sans font-bold h-9 px-4 shadow-none transition-all duration-200"
-                >
-                  Reset Search
-                </Button>
               </div>
             ) : (
               <>

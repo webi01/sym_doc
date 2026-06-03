@@ -9,28 +9,25 @@ import {
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
 import { LogOut, Settings } from "lucide-react";
-import Link from "next/link";
 import { authClient } from "@/lib/auth-client";
+import { openSettingsModal } from "./SettingsModal";
 
 interface ProfileMenuProps {
   name: string | undefined;
   image?: string | null;
+  onOpenSettings?: () => void;
 }
 
 function getInitials(name: string | undefined): string {
   if (!name) return "U";
   const parts = name.trim().split(/\s+/);
-  if (parts.length >= 2) {
-    return (parts[0][0] + parts[1][0]).toUpperCase();
-  }
+  if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
   return parts[0][0].toUpperCase();
 }
 
-export function ProfileMenu({ name, image }: ProfileMenuProps) {
-
+export function ProfileMenu({ name, image, onOpenSettings }: ProfileMenuProps) {
   const handleSignOut = async () => {
     await authClient.signOut();
-    // Full page redirect so session is cleared everywhere (navbar, layout, etc.)
     window.location.href = "/";
   };
 
@@ -53,14 +50,22 @@ export function ProfileMenu({ name, image }: ProfileMenuProps) {
           <span className="truncate font-sans font-semibold text-sm px-3">{name ?? "Account"}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/settings" className="flex items-center gap-2">
-            <Settings className="h-4 w-4" />
-            Settings
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
 
+        <DropdownMenuItem
+          className="flex items-center gap-2 cursor-pointer"
+          onClick={() => {
+            if (onOpenSettings) {
+              onOpenSettings();
+            } else {
+              openSettingsModal();
+            }
+          }}
+        >
+          <Settings className="h-4 w-4" />
+          Settings
+        </DropdownMenuItem>
+
+        <DropdownMenuSeparator />
         <DropdownMenuItem
           variant="destructive"
           className="flex items-center gap-2 text-red-500 focus:text-red-500 cursor-pointer font-sans font-semibold"

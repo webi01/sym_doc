@@ -35,7 +35,7 @@ export function AboutSupportSection() {
           {FAQ.map((item, i) => (
             <div
               key={i}
-              className="border border-border bg-card rounded-xl overflow-hidden brutal-shadow-sm-hover transition-all"
+              className="border border-border bg-card rounded-xl overflow-hidden transition-all"
             >
               <button
                 type="button"

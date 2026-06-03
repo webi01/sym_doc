@@ -11,6 +11,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { ProfileMenu } from "@/components/profilemenu";
 import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
+import { openSettingsModal } from "@/components/SettingsModal";
 import {
   Plus,
   MessageSquare,
@@ -156,7 +157,7 @@ export function ChatSidebar({
       <div className="p-3 border-b border-border bg-card/10 shrink-0 flex items-center justify-between select-none">
         <Link href="/">
           <div className="font-sans font-bold text-base tracking-tight text-foreground hover:text-accent transition-colors flex items-center gap-1.5 px-2">
-            <div className="w-6 h-6 rounded-md bg-gradient-to-tr from-accent to-accent/60 flex items-center justify-center text-accent-foreground font-black text-[10px] brutal-shadow-sm">
+            <div className="w-6 h-6 rounded-md bg-gradient-to-tr from-accent to-accent/60 flex items-center justify-center text-accent-foreground font-black text-[10px]">
               S
             </div>
             SYMDOC
@@ -487,7 +488,7 @@ export function ChatSidebar({
         <div className="p-4 border-t border-border bg-card/40 shrink-0 text-center select-none">
           <Button
             onClick={() => router.push("/auth/register")}
-            className="w-full bg-accent text-accent-foreground font-sans font-bold text-xs h-9 rounded-xl border border-accent/10 brutal-shadow-sm-hover transition-all"
+            className="w-full bg-accent text-accent-foreground font-sans font-bold text-xs h-9 rounded-xl border border-accent/10 transition-all"
           >
             Deploy Workspaces Node
           </Button>
@@ -512,11 +513,11 @@ export function ChatSidebar({
                 {session.user.name ?? session.user.email}
               </span>
             </div>
-            <Link href="/settings">
-              <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground hover:text-foreground">
+            <button onClick={openSettingsModal}>
+              <div className="h-6 w-6 flex items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-colors cursor-pointer">
                 <Settings className="w-3.5 h-3.5" />
-              </Button>
-            </Link>
+              </div>
+            </button>
           </div>
         ) : (
           <div className="flex flex-col gap-2 w-full">

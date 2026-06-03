@@ -42,3 +42,6 @@ if (process.env.NODE_ENV === "development") {
 }
 
 export { client, db, connectPromise };
+
+// Kick off index creation after connection (non-blocking, import is lazy to avoid circular dep)
+connectPromise.then(() => import("@/lib/db-indexes").then((m) => m.ensureIndexes())).catch(() => {});

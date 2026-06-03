@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { authClient } from "@/lib/auth-client";
 import { ThemeToggle } from "./theme-toggle";
 import { ProfileMenu } from "./profilemenu";
+import { openSettingsModal } from "./SettingsModal";
 import { Button } from "./ui/button";
 
 export function TemporalSidebar() {
@@ -20,7 +21,7 @@ export function TemporalSidebar() {
       <div className="p-4 flex items-center justify-between border-b border-border">
         <Link href="/">
           <div className="font-sans font-bold text-base tracking-tight text-foreground hover:text-accent transition-colors flex items-center gap-1.5">
-            <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-accent to-accent/60 flex items-center justify-center text-accent-foreground font-black text-[10px] brutal-shadow-sm">
+            <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-accent to-accent/60 flex items-center justify-center text-accent-foreground font-black text-[10px]">
               S
             </div>
             SYMDOC
@@ -31,7 +32,7 @@ export function TemporalSidebar() {
 
       <div className="p-4">
         <Link href="/">
-          <button className="w-full flex items-center justify-center gap-2 p-2 rounded-xl bg-accent text-accent-foreground font-sans font-bold text-sm brutal-shadow-sm-hover transition-all">
+          <button className="w-full flex items-center justify-center gap-2 p-2 rounded-xl bg-accent text-accent-foreground font-sans font-bold text-sm transition-all">
             <PlusCircle className="w-4 h-4" />
             New Stream
           </button>
@@ -78,7 +79,13 @@ export function TemporalSidebar() {
       <div className="p-3 border-t border-border mt-auto font-sans bg-card/50">
         <SidebarItem href="/my-prompts" title="My Workspace (Vault)" icon={<Box className="w-4 h-4 mr-2 text-muted-foreground" />} />
         <SidebarItem href="/discover" title="Global Registry" icon={<Search className="w-4 h-4 mr-2 text-muted-foreground" />} />
-        <SidebarItem href="/settings" title="Settings" icon={<Settings className="w-4 h-4 mr-2 text-muted-foreground" />} />
+        <button 
+          onClick={openSettingsModal}
+          className="flex items-center w-full px-3 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-foreground/5 rounded-lg transition-colors"
+        >
+          <Settings className="w-4 h-4 mr-2 text-muted-foreground" />
+          Settings
+        </button>
       </div>
 
       {/* Auth / Profile */}

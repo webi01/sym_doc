@@ -597,7 +597,7 @@ export function PromptPanel({
       }
     }
     return (
-      <div className="border-2 border-foreground/30 bg-black font-mono text-[11px] overflow-x-auto max-h-48 brutal-shadow">
+      <div className="border-2 border-foreground/30 bg-black font-mono text-[11px] overflow-x-auto max-h-48">
         <div className="px-3 py-1.5 border-b border-white/10 text-[10px] text-white/40 uppercase tracking-widest font-bold">
           Diff — red = removed · green = added
         </div>
@@ -635,7 +635,7 @@ export function PromptPanel({
             onClick={() => setShowGenerateModal(true)}
             size="sm"
             variant="outline"
-            className="flex-1 min-w-0 font-sans font-semibold text-[11px] rounded-xl border border-border bg-card text-foreground hover:bg-foreground/5 brutal-shadow-sm-hover transition-all h-9"
+            className="flex-1 min-w-0 font-sans font-semibold text-[11px] rounded-xl border border-border bg-card text-foreground hover:bg-foreground/5 transition-all h-9"
           >
             <Wand2 className="w-3 h-3 mr-1 shrink-0" />
             Generate
@@ -644,7 +644,7 @@ export function PromptPanel({
             onClick={openLoadModal}
             size="sm"
             variant="outline"
-            className="flex-1 min-w-0 font-sans font-semibold text-[11px] rounded-xl border border-border bg-card text-foreground hover:bg-foreground/5 brutal-shadow-sm-hover transition-all h-9"
+            className="flex-1 min-w-0 font-sans font-semibold text-[11px] rounded-xl border border-border bg-card text-foreground hover:bg-foreground/5 transition-all h-9"
           >
             <Upload className="w-3 h-3 mr-1 shrink-0" />
             Load
@@ -654,7 +654,7 @@ export function PromptPanel({
             size="sm"
             variant="outline"
             disabled={!localPrompt.trim()}
-            className="flex-1 min-w-0 font-sans font-semibold text-[11px] rounded-xl border border-border bg-card text-foreground hover:bg-foreground/5 brutal-shadow-sm-hover transition-all h-9"
+            className="flex-1 min-w-0 font-sans font-semibold text-[11px] rounded-xl border border-border bg-card text-foreground hover:bg-foreground/5 transition-all h-9"
           >
             <Save className="w-3 h-3 mr-1 shrink-0" />
             Save
@@ -671,7 +671,7 @@ export function PromptPanel({
               if (id) handleAIRefine(id);
               e.target.value = "";
             }}
-            className="w-0 flex-1 min-w-0 h-9 px-3 rounded-xl border border-border bg-card font-sans font-semibold text-[11px] focus:outline-none focus:border-accent cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed brutal-shadow-sm-hover"
+            className="w-0 flex-1 min-w-0 h-9 px-3 rounded-xl border border-border bg-card font-sans font-semibold text-[11px] focus:outline-none focus:border-accent cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <option value="" disabled>
               {refining ? "Polishing…" : "AI Polish — pick a mode"}
@@ -707,7 +707,7 @@ export function PromptPanel({
 
         {/* Variables — P existing */}
         {variables.length > 0 && (
-          <div className="rounded-2xl border border-border bg-card brutal-shadow shrink-0 overflow-hidden">
+          <div className="rounded-2xl border border-border bg-card shrink-0 overflow-hidden">
             <div className="flex items-center gap-2 bg-accent/10 text-accent px-4 py-2.5 border-b border-border">
               <Sliders className="w-3.5 h-3.5 shrink-0" />
               <span className="text-[11px] font-bold font-sans">
@@ -729,7 +729,7 @@ export function PromptPanel({
                       }))
                     }
                     placeholder={`Enter ${v}`}
-                    className="rounded-lg border border-border bg-background font-mono text-xs h-8 px-2.5 focus-visible:ring-0 brutal-shadow-sm-hover"
+                    className="rounded-lg border border-border bg-background font-mono text-xs h-8 px-2.5 focus-visible:ring-0"
                   />
                 </div>
               ))}
@@ -749,7 +749,7 @@ export function PromptPanel({
                   onClick={() => setShowDiff((v) => !v)}
                   variant="outline"
                   size="sm"
-                  className="font-sans text-[10px] border border-border h-7 rounded-lg font-semibold bg-card hover:bg-foreground/5 transition-all px-3 brutal-shadow-sm-hover"
+                  className="font-sans text-[10px] border border-border h-7 rounded-lg font-semibold bg-card hover:bg-foreground/5 transition-all px-3"
                 >
                   {showDiff ? "Hide" : "Diff"}
                 </Button>
@@ -1285,7 +1285,7 @@ export function PromptPanel({
           className="absolute inset-0 bg-background/80 backdrop-blur-sm"
           onClick={onMobileClose}
         />
-        <div className="absolute right-0 top-0 bottom-0 w-full max-w-sm brutal-shadow">
+        <div className="absolute right-0 top-0 bottom-0 w-full max-w-sm">
           {panelContent}
         </div>
       </div>

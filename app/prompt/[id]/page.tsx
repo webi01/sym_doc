@@ -92,26 +92,26 @@ export default async function PromptDetailPage({
 
         <div className="mb-8 sm:mb-12">
           {prompt.description && (
-            <div className="bg-primary text-primary-foreground p-5 sm:p-6 mb-6 sm:mb-8 border border-border rounded-2xl brutal-shadow">
-              <p className="font-sans font-bold text-base sm:text-lg mb-2 text-primary-foreground">
-                Protocol Overview
+            <div className="bg-card border border-border p-5 sm:p-6 mb-6 sm:mb-8 rounded-2xl">
+              <p className="font-sans font-bold text-base sm:text-lg mb-2 text-foreground">
+                Overview
               </p>
-              <p className="font-sans text-sm sm:text-base leading-relaxed opacity-90">
+              <p className="font-sans text-sm sm:text-base leading-relaxed text-muted-foreground">
                 {prompt.description}
               </p>
             </div>
           )}
 
           {prompt.resultImageUrl && (
-            <div className="bg-card border border-border p-0 mb-6 sm:mb-8 brutal-shadow rounded-2xl relative overflow-hidden">
-              <div className="border-b border-border bg-primary text-primary-foreground p-4 flex items-center gap-3">
-                <ImageIcon className="w-4 h-4 text-accent" />
+            <div className="bg-card border border-border p-0 mb-6 sm:mb-8 rounded-2xl relative overflow-hidden">
+              <div className="border-b border-border bg-muted/40 p-4 flex items-center gap-3">
+                <ImageIcon className="w-4 h-4 text-muted-foreground" />
                 <div className="min-w-0">
-                  <span className="font-sans font-bold text-sm sm:text-base truncate block">
-                    RESULT_SNAPSHOT.PNG
+                  <span className="font-sans font-bold text-sm sm:text-base truncate block text-foreground">
+                    Result preview
                   </span>
-                  <span className="font-sans text-[10px] text-primary-foreground/70 block">
-                    Example result from the author’s project
+                  <span className="font-sans text-[10px] text-muted-foreground block">
+                    Example output from the author
                   </span>
                 </div>
               </div>
@@ -129,10 +129,10 @@ export default async function PromptDetailPage({
             </div>
           )}
 
-          <div className="bg-card border border-border p-0 mb-6 sm:mb-8 brutal-shadow rounded-2xl relative overflow-hidden">
-            <div className="border-b border-border bg-accent/10 text-accent p-4 flex justify-between items-center">
-              <span className="font-sans font-bold text-sm sm:text-base truncate">
-                SYSTEM_MESSAGE.TXT
+          <div className="bg-card border border-border p-0 mb-6 sm:mb-8 rounded-2xl relative overflow-hidden">
+            <div className="border-b border-border bg-muted/40 p-4 flex justify-between items-center">
+              <span className="font-sans font-bold text-sm sm:text-base truncate text-foreground">
+                System prompt
               </span>
               <div className="flex gap-1.5 shrink-0 ml-2">
                 <div className="w-2 h-2 rounded-full bg-accent" />
@@ -148,7 +148,7 @@ export default async function PromptDetailPage({
           <PromptExportTabs content={prompt.content} />
         </div>
 
-        <div className="border-t-4 border-foreground pt-6 sm:pt-8">
+        <div className="border-t border-border pt-6 sm:pt-8">
           <PromptDetailActions prompt={prompt} currentUserId={currentUserId} />
         </div>
       </div>

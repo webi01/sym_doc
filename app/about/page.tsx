@@ -1,113 +1,210 @@
 import Link from "next/link";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Users, Zap, Shield } from "lucide-react";
+import {
+  ArrowRight,
+  Shield,
+  Zap,
+  Users,
+  GitBranch,
+  Lock,
+  Globe,
+  ChevronRight,
+} from "lucide-react";
 import { AboutSupportSection } from "@/components/about/AboutSupportSection";
 
-export default function About() {
-  const features = [
-    {
-      name: "Security First",
-      description:
-        "All templates follow strict safety and adversarial defenses for reliable AI outputs.",
-      icon: Shield,
-    },
-    {
-      name: "Productivity Boost",
-      description:
-        "Pre-built, ready-to-use system messages to speed up your AI integration.",
-      icon: Zap,
-    },
-    {
-      name: "Community Driven",
-      description:
-        "Contributions from expert engineers and reviewers improve the library continuously.",
-      icon: Users,
-    },
-  ];
+const features = [
+  {
+    icon: Shield,
+    title: "Hardened by default",
+    description:
+      "Every protocol ships with injection resistance and adversarial guardrails baked in — not bolted on.",
+  },
+  {
+    icon: GitBranch,
+    title: "Version controlled",
+    description:
+      "Track every iteration of your system prompts. Roll back, diff, and audit changes across your team.",
+  },
+  {
+    icon: Users,
+    title: "Team workspaces",
+    description:
+      "Scope prompts to your org. Collaborate with engineering teams and sync protocols across nodes.",
+  },
+  {
+    icon: Lock,
+    title: "BYOK execution",
+    description:
+      "Bring your own API key. Anthropic, OpenAI, or Gemini — your traffic never routes through us.",
+  },
+  {
+    icon: Zap,
+    title: "Live refinement",
+    description:
+      "Chat directly with AI to iterate on prompts in real time. Changes sync instantly to the right panel.",
+  },
+  {
+    icon: Globe,
+    title: "Global registry",
+    description:
+      "Discover and fork community-optimized protocols. Publish your own for the ecosystem to build on.",
+  },
+];
 
+const steps = [
+  {
+    n: "01",
+    title: "Browse",
+    body: "Explore the registry or open Chat Studio to start from scratch.",
+  },
+  {
+    n: "02",
+    title: "Refine",
+    body: "Use AI-assisted chat to improve, harden, and restructure your system prompt.",
+  },
+  {
+    n: "03",
+    title: "Deploy",
+    body: "Export to JSON, OpenAI, or Anthropic format. Ship directly into your architecture.",
+  },
+];
+
+export default function About() {
   return (
-    <div className="flex-1 overflow-hidden bg-dots py-10 sm:py-16 md:py-24 border-b border-border">
-      <main className="max-w-6xl mx-auto px-4 sm:px-6">
-        {/* Header */}
-        <div className="mb-10 sm:mb-16 md:mb-20 border-b border-border pb-8 sm:pb-12">
-          <div className="mb-5 sm:mb-8">
-            <span className="font-sans font-bold text-[10px] sm:text-xs bg-accent/10 text-accent px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full brutal-shadow-sm">
-              SYS_INFO // ABOUT
-            </span>
+    <div className="flex-1 bg-background text-foreground">
+
+      {/* Hero */}
+      <section className="border-b border-border/40 bg-dots">
+        <div className="max-w-300 mx-auto px-6 pt-16 pb-20 sm:pt-24 sm:pb-28">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-foreground/5 border border-foreground/10 text-xs font-semibold text-muted-foreground mb-6">
+            <ChevronRight className="w-3.5 h-3.5 opacity-50" />
+            About Symdoc
           </div>
-          <h1 className="text-3xl sm:text-5xl md:text-6xl font-sans font-extrabold tracking-tight text-foreground mb-5 sm:mb-8 leading-none wrap-break-word">
-            About The <br />
-            <span>Protocol Library</span>
+          <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tighter text-foreground mb-6 leading-[1.05] max-w-3xl">
+            Infrastructure for agentic systems.
           </h1>
-          <p className="text-base sm:text-lg font-sans text-muted-foreground mb-6 sm:mb-10 max-w-3xl leading-relaxed border-l-4 border-accent pl-4 sm:pl-6 bg-card/85 backdrop-blur p-5 border border-border rounded-2xl brutal-shadow-sm">
-            Our objective is to arm engineers with high-performance, production-ready system message templates that ensure AI behavior is constrained, secure, and precise.
+          <p className="text-lg sm:text-xl text-muted-foreground font-medium leading-relaxed max-w-2xl mb-10">
+            Symdoc is an enterprise registry for system prompts — built for engineering teams who care about AI behavior being constrained, observable, and production-ready.
           </p>
-          <div className="flex flex-wrap gap-3 sm:gap-4">
+          <div className="flex flex-col sm:flex-row gap-3">
             <Link href="/discover">
-              <Button className="bg-primary text-primary-foreground border border-border rounded-xl hover:bg-accent hover:text-accent-foreground font-sans font-bold text-base h-12 sm:h-14 px-6 sm:px-8 brutal-shadow-hover transition-all">
-                <span>Access Database</span>
-                <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 ml-2 sm:ml-3" />
+              <Button className="h-11 px-6 rounded-lg bg-foreground text-background hover:bg-foreground/90 font-bold text-sm shadow-none">
+                Browse registry <ArrowRight className="w-4 h-4 ml-2" />
+              </Button>
+            </Link>
+            <Link href="/chat">
+              <Button variant="outline" className="h-11 px-6 rounded-lg border-border font-bold text-sm shadow-none hover:bg-foreground/5">
+                Open Studio
               </Button>
             </Link>
           </div>
         </div>
+      </section>
 
-        {/* Features */}
-        <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 md:gap-8 mb-12 sm:mb-16 md:mb-24">
-          {features.map((feature) => (
-            <Card
-              key={feature.name}
-              className="bg-card border border-border p-0 rounded-2xl group transition-all cursor-pointer flex flex-col brutal-shadow-hover"
-            >
-              <div className="p-5 sm:p-8 flex-1 flex flex-col">
-                <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl border border-border flex items-center justify-center bg-background mb-5 sm:mb-8 group-hover:rotate-12 group-hover:text-accent group-hover:border-accent/35 brutal-shadow-sm transition-all">
-                  <feature.icon className="w-6 h-6 sm:w-8 sm:h-8 text-foreground" />
+      {/* Features grid */}
+      <section className="border-b border-border/40">
+        <div className="max-w-300 mx-auto px-6 py-20 sm:py-24">
+          <div className="mb-12">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mb-3">
+              Everything you need
+            </h2>
+            <p className="text-muted-foreground font-medium">
+              The full stack for prompt engineering at scale.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border/40">
+            {features.map((f) => (
+              <div
+                key={f.title}
+                className="bg-background p-8 group hover:bg-foreground/2 transition-colors"
+              >
+                <div className="w-10 h-10 rounded-xl bg-foreground/5 border border-border flex items-center justify-center mb-5 group-hover:border-accent/30 transition-colors">
+                  <f.icon className="w-5 h-5 text-foreground/60 group-hover:text-accent transition-colors" />
                 </div>
-                <h3 className="font-bold font-sans text-foreground text-lg sm:text-xl tracking-tight mb-2 group-hover:text-accent">
-                  {feature.name}
+                <h3 className="font-bold text-foreground mb-2 tracking-tight">
+                  {f.title}
                 </h3>
-                <p className="text-sm font-sans text-muted-foreground leading-relaxed font-medium">
-                  {feature.description}
+                <p className="text-sm text-muted-foreground leading-relaxed font-medium">
+                  {f.description}
                 </p>
               </div>
-            </Card>
-          ))}
-        </div>
-
-        {/* Quick Info / How It Works */}
-        <div className="rounded-2xl border border-border bg-primary text-primary-foreground p-6 sm:p-8 md:p-16 brutal-shadow mb-12 sm:mb-16 md:mb-24 relative overflow-hidden">
-          <div className="absolute -right-20 -top-20 opacity-5 pointer-events-none">
-            <Zap className="w-96 h-96 text-background" />
-          </div>
-
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-sans tracking-tight mb-8 text-primary-foreground relative z-10">
-            Operational Flow
-          </h2>
-          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 md:gap-8 relative z-10">
-            <div className="p-4 sm:p-6 border border-primary-foreground/15 rounded-xl bg-primary-foreground/5 hover:bg-accent hover:text-accent-foreground hover:border-accent transition-colors group">
-              <p className="font-sans text-sm sm:text-base font-medium">
-                <span className="text-primary-foreground group-hover:text-accent-foreground text-lg sm:text-xl block mb-3 sm:mb-4 border-b border-current pb-2 font-bold">01. BROWSE</span>
-                Access the registry in Discover or initialize the Chat Studio.
-              </p>
-            </div>
-            <div className="p-4 sm:p-6 border border-primary-foreground/15 rounded-xl bg-primary-foreground/5 hover:bg-accent hover:text-accent-foreground hover:border-accent transition-colors group">
-              <p className="font-sans text-sm sm:text-base font-medium">
-                <span className="text-primary-foreground group-hover:text-accent-foreground text-lg sm:text-xl block mb-3 sm:mb-4 border-b border-current pb-2 font-bold">02. REFINE</span>
-                Analyze details or mutate instructions directly in Chat.
-              </p>
-            </div>
-            <div className="p-4 sm:p-6 border border-primary-foreground/15 rounded-xl bg-primary-foreground/5 hover:bg-accent hover:text-accent-foreground hover:border-accent transition-colors group">
-              <p className="font-sans text-sm sm:text-base font-medium">
-                <span className="text-primary-foreground group-hover:text-accent-foreground text-lg sm:text-xl block mb-3 sm:mb-4 border-b border-current pb-2 font-bold">03. DEPLOY</span>
-                Export the final payload and compile into your architecture.
-              </p>
-            </div>
+            ))}
           </div>
         </div>
+      </section>
 
-        <AboutSupportSection />
-      </main>
+      {/* How it works */}
+      <section className="border-b border-border/40">
+        <div className="max-w-300 mx-auto px-6 py-20 sm:py-24">
+          <div className="mb-12">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mb-3">
+              How it works
+            </h2>
+            <p className="text-muted-foreground font-medium">
+              From idea to production in three steps.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-3 gap-8">
+            {steps.map((s) => (
+              <div key={s.n} className="space-y-4">
+                <span className="font-mono text-xs font-bold text-muted-foreground/50 tracking-widest">
+                  {s.n}
+                </span>
+                <h3 className="text-xl font-bold tracking-tight text-foreground">
+                  {s.title}
+                </h3>
+                <p className="text-sm text-muted-foreground leading-relaxed font-medium border-l border-border pl-4">
+                  {s.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="border-b border-border/40">
+        <div className="max-w-300 mx-auto px-6 py-20 sm:py-24">
+          <div className="rounded-2xl bg-foreground text-background p-10 sm:p-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 relative overflow-hidden">
+            <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.04] mix-blend-overlay pointer-events-none" />
+            <div className="relative z-10 max-w-lg">
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-3">
+                Ready to build?
+              </h2>
+              <p className="text-background/70 font-medium text-sm leading-relaxed">
+                Start with the community registry or open Studio to engineer your first protocol.
+              </p>
+            </div>
+            <div className="relative z-10 flex flex-col sm:flex-row gap-3 shrink-0">
+              <Link href="/auth/register">
+                <Button className="h-10 px-5 rounded-lg bg-background text-foreground hover:bg-background/90 font-bold text-sm shadow-none">
+                  Create account
+                </Button>
+              </Link>
+              <Link href="/discover">
+                <Button variant="outline" className="h-10 px-5 rounded-lg border-background/20 bg-transparent text-background hover:bg-background/10 font-bold text-sm shadow-none">
+                  Browse registry
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ + support */}
+      <section>
+        <div className="max-w-300 mx-auto px-6 py-20 sm:py-24">
+          <div className="mb-10">
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mb-3">
+              Questions
+            </h2>
+            <p className="text-muted-foreground font-medium">
+              Common things people ask about Symdoc.
+            </p>
+          </div>
+          <AboutSupportSection />
+        </div>
+      </section>
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
+import { openSettingsModal } from "./SettingsModal";
 import {
   Terminal,
   Search,
@@ -69,7 +70,7 @@ export function CommandPalette() {
     {
       icon: Settings,
       title: "Account Settings",
-      action: () => router.push("/settings"),
+      action: () => openSettingsModal(),
       category: "Navigation",
     },
     {
@@ -129,7 +130,7 @@ export function CommandPalette() {
 
   return (
     <div className="fixed inset-0 bg-background/90 backdrop-blur-sm z-150 flex items-start justify-center p-4 pt-[15vh]">
-      <div className="bg-card border border-border rounded-2xl w-full max-w-lg brutal-shadow flex flex-col max-h-[60vh] overflow-hidden animate-in fade-in zoom-in-95 duration-100">
+      <div className="bg-card border border-border rounded-2xl w-full max-w-lg flex flex-col max-h-[60vh] overflow-hidden animate-in fade-in zoom-in-95 duration-100">
         <div className="p-4 border-b border-border bg-accent/10 flex items-center justify-between text-accent">
           <div className="flex items-center gap-2">
             <Terminal className="w-5 h-5" />
@@ -155,7 +156,7 @@ export function CommandPalette() {
             value={query}
             onChange={(e) => handleQueryChange(e.target.value)}
             onKeyDown={handleInputKeyDown}
-            className="w-full h-11 pl-10 pr-4 border border-border rounded-xl bg-background font-sans text-sm focus-visible:outline-none focus-visible:ring-0 brutal-shadow-border"
+            className="w-full h-11 pl-10 pr-4 border border-border rounded-xl bg-background font-sans text-sm focus-visible:outline-none focus-visible:ring-0"
           />
         </div>
 
@@ -175,7 +176,7 @@ export function CommandPalette() {
                   aria-current={isSelected ? "true" : undefined}
                   className={`w-full text-left px-4 py-3 flex items-center justify-between font-sans text-xs border rounded-xl transition-all focus-visible:outline-none ${
                     isSelected
-                      ? "bg-accent/10 border-accent/30 text-accent font-bold brutal-shadow-border"
+                      ? "bg-accent/10 border-accent/30 text-accent font-bold"
                       : "bg-transparent border-transparent text-foreground hover:bg-foreground/5"
                   }`}
                 >

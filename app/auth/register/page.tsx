@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
-import { UserPlus } from "lucide-react";
+import { UserPlus, Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 
 function SignUpForm() {
@@ -66,26 +66,25 @@ function SignUpForm() {
   };
 
   return (
-    <main className="flex-1 bg-dots py-12 flex items-center justify-center font-sans">
-      <div className="w-full max-w-md px-4 sm:px-6 z-10">
-        
-        {/* Simple Brand Logo above card */}
-        <div className="flex justify-center mb-8">
-          <Link href="/" className="font-sans font-bold text-base tracking-tight text-foreground hover:text-accent transition-colors flex items-center gap-2">
-            <div className="w-6 h-6 rounded-full bg-foreground flex items-center justify-center text-background font-black text-[10px]">
-              S
-            </div>
-            SYMDOC
-          </Link>
-        </div>
+    <main className="relative flex-1 bg-dots flex items-center justify-center font-sans">
+      {/* Logo — top left */}
+      <div className="absolute top-6 left-6 sm:top-8 sm:left-8 z-10">
+        <Link href="/" className="font-sans font-bold text-sm tracking-tight text-foreground hover:text-accent transition-colors flex items-center gap-2">
+          <div className="w-7 h-7 rounded-lg bg-linear-to-tr from-accent to-accent/60 flex items-center justify-center text-accent-foreground font-black text-xs">
+            S
+          </div>
+          SYMDOC
+        </Link>
+      </div>
 
+      <div className="w-full max-w-md px-4 sm:px-6 z-10">
         <Card className="bg-card border border-border p-0 rounded-2xl overflow-hidden">
           <div className="p-8 border-b border-border bg-accent/10 text-accent">
             <h1 className="text-2xl font-bold tracking-tight mb-2 leading-none">
-              Register
+              Create account
             </h1>
             <p className="text-sm font-sans font-semibold text-accent">
-              Create operator profile
+              Get started for free
             </p>
           </div>
 
@@ -101,12 +100,12 @@ function SignUpForm() {
               <Input
                 id="name"
                 type="text"
-                placeholder="Operator Name"
+                placeholder="Your name"
                 value={formData.name}
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, name: e.target.value }))
                 }
-                className="rounded-xl border border-border bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all placeholder:text-muted-foreground/50"
+                className="rounded-xl border border-border bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent transition-all placeholder:text-muted-foreground/50"
                 disabled={loading}
               />
             </div>
@@ -127,7 +126,7 @@ function SignUpForm() {
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, email: e.target.value }))
                 }
-                className="rounded-xl border border-border bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all placeholder:text-muted-foreground/50"
+                className="rounded-xl border border-border bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent transition-all placeholder:text-muted-foreground/50"
                 disabled={loading}
               />
             </div>
@@ -148,7 +147,7 @@ function SignUpForm() {
                 onChange={(e) =>
                   setFormData((prev) => ({ ...prev, password: e.target.value }))
                 }
-                className="rounded-xl border border-border bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all placeholder:text-muted-foreground/50"
+                className="rounded-xl border border-border bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent transition-all placeholder:text-muted-foreground/50"
                 disabled={loading}
               />
               <p className="text-[10px] font-sans font-semibold text-muted-foreground mt-2">
@@ -170,31 +169,31 @@ function SignUpForm() {
                 placeholder="••••••••"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="rounded-xl border border-border bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent brutal-shadow-sm transition-all placeholder:text-muted-foreground/50"
+                className="rounded-xl border border-border bg-background font-mono text-sm h-12 focus-visible:ring-0 focus-visible:border-accent transition-all placeholder:text-muted-foreground/50"
                 disabled={loading}
               />
             </div>
 
             {error && (
               <div className="p-4 bg-destructive/10 text-destructive border border-destructive/25 rounded-xl font-sans font-bold text-xs">
-                [Error]: {error}
+                {error}
               </div>
             )}
 
             <Button
               type="submit"
-              className="w-full bg-primary text-primary-foreground border border-border rounded-xl hover:bg-accent hover:text-accent-foreground font-sans font-bold text-base h-14 brutal-shadow-hover transition-all"
+              className="w-full bg-primary text-primary-foreground border border-border rounded-xl hover:bg-accent hover:text-accent-foreground font-sans font-bold text-base h-14 transition-all"
               disabled={loading}
             >
               {loading ? (
                 <>
-                  <span className="inline-block animate-spin mr-3">⚙</span>
-                  Processing...
+                  <Loader2 className="w-5 h-5 mr-3 animate-spin" />
+                  Creating account...
                 </>
               ) : (
                 <>
                   <UserPlus className="w-5 h-5 mr-3" />
-                  Create Operator
+                  Create account
                 </>
               )}
             </Button>
@@ -204,7 +203,7 @@ function SignUpForm() {
                 <span className="w-full border-t border-border" />
               </span>
               <span className="relative flex justify-center text-xs font-sans font-bold text-muted-foreground/60 bg-card px-4 mx-auto w-fit">
-                External Auth
+                Or continue with
               </span>
             </div>
 
@@ -212,7 +211,7 @@ function SignUpForm() {
               <Button
                 type="button"
                 variant="outline"
-                className="rounded-xl border border-border font-sans font-bold h-12 bg-card hover:bg-foreground/5 brutal-shadow-sm-hover transition-all text-foreground"
+                className="rounded-xl border border-border font-sans font-bold h-12 bg-card hover:bg-foreground/5 transition-all text-foreground"
                 disabled={loading}
                 onClick={async () => {
                   setLoading(true);
@@ -228,7 +227,7 @@ function SignUpForm() {
               <Button
                 type="button"
                 variant="outline"
-                className="rounded-xl border border-border font-sans font-bold h-12 bg-card hover:bg-foreground/5 brutal-shadow-sm-hover transition-all text-foreground"
+                className="rounded-xl border border-border font-sans font-bold h-12 bg-card hover:bg-foreground/5 transition-all text-foreground"
                 disabled={loading}
                 onClick={async () => {
                   setLoading(true);
@@ -245,15 +244,15 @@ function SignUpForm() {
           </form>
 
           <div className="p-6 border-t border-border bg-background">
-            <p className="text-xs font-sans font-bold text-center mb-4 text-muted-foreground/80">
-              EXISTING OPERATOR?
+            <p className="text-xs font-sans font-medium text-center mb-4 text-muted-foreground/80">
+              Already have an account?
             </p>
             <Link href={signInHref}>
               <Button
                 variant="outline"
-                className="w-full rounded-xl border border-border font-sans font-bold text-sm h-12 bg-card hover:bg-accent hover:text-accent-foreground hover:border-accent transition-all brutal-shadow-sm-hover"
+                className="w-full rounded-xl border border-border font-sans font-bold text-sm h-12 bg-card hover:bg-accent hover:text-accent-foreground hover:border-accent transition-all"
               >
-                Log In
+                Sign in
               </Button>
             </Link>
           </div>
@@ -267,8 +266,8 @@ export default function SignUpPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-dots flex items-center justify-center font-mono font-bold uppercase tracking-widest text-accent text-xl">
-          INITIALIZING...
+        <div className="min-h-screen bg-dots flex items-center justify-center">
+          <Loader2 className="w-8 h-8 animate-spin text-accent" />
         </div>
       }
     >

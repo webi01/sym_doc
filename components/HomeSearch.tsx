@@ -28,8 +28,10 @@ export function HomeSearch() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!searchQuery.trim()) return;
-    router.push(`/discover?search=${encodeURIComponent(searchQuery)}`);
+    const q = searchQuery.trim();
+    if (!q) return;
+    sessionStorage.setItem("pendingChatMessage", q);
+    router.push("/chat");
   };
 
   return (
@@ -46,11 +48,11 @@ export function HomeSearch() {
           <kbd className="h-6 px-2 text-[11px] font-mono font-medium rounded border border-border bg-muted/50 text-muted-foreground flex items-center">⌘</kbd>
           <kbd className="h-6 px-2 text-[11px] font-mono font-medium rounded border border-border bg-muted/50 text-muted-foreground flex items-center">K</kbd>
         </div>
-        <Button 
-          type="submit" 
+        <Button
+          type="submit"
           className="h-10 sm:h-12 px-6 shrink-0 rounded-xl bg-foreground text-background hover:bg-foreground/90 transition-transform font-bold shadow-none"
         >
-          Search
+          Go
         </Button>
       </div>
     </form>

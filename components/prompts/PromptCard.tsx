@@ -100,7 +100,7 @@ export function PromptCard({
   };
 
   return (
-    <Card className="bg-card border border-border p-0 rounded-2xl hover:bg-foreground/5 transition-all duration-200 group flex flex-col brutal-shadow-hover relative overflow-hidden">
+    <Card className="bg-card border border-border p-0 rounded-2xl hover:bg-foreground/5 transition-all duration-200 group flex flex-col relative overflow-hidden">
       {/* Inline delete confirmation overlay */}
       {confirmDelete && (
         <div className="absolute inset-0 z-20 bg-destructive/95 rounded-2xl flex flex-col items-center justify-center gap-4 p-6">
@@ -190,7 +190,7 @@ export function PromptCard({
                     className="fixed inset-0 z-5"
                     onClick={() => setMenuOpen(false)}
                   />
-                  <div className="absolute right-0 top-11 z-10 bg-card border border-border rounded-xl brutal-shadow py-0 min-w-40 overflow-hidden flex flex-col divide-y divide-border">
+                  <div className="absolute right-0 top-11 z-10 bg-card border border-border rounded-xl py-0 min-w-40 overflow-hidden flex flex-col divide-y divide-border">
                     <Link
                       href={`/chat?promptId=${prompt.id}`}
                       className="w-full px-4 py-3 text-left text-xs font-sans font-semibold hover:bg-foreground/5 flex items-center gap-3 transition-colors text-foreground"
@@ -321,7 +321,7 @@ export function PromptCard({
             onClick={handleCopy}
             size="sm"
             variant="outline"
-            className={`rounded-xl border border-border font-sans font-bold text-xs h-8 px-4 transition-all brutal-shadow-sm-hover ${
+            className={`rounded-xl border border-border font-sans font-bold text-xs h-8 px-4 transition-all ${
               copied
                 ? "bg-accent text-accent-foreground border-accent"
                 : "bg-card hover:bg-foreground/5"

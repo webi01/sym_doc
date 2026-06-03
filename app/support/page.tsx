@@ -29,7 +29,7 @@ export default function SupportPage() {
         {/* Quick Links cards */}
         <div className="grid md:grid-cols-2 gap-4">
           <Link href="/chat">
-            <div className="p-6 border border-border bg-card hover:border-accent/40 rounded-2xl brutal-shadow-sm-hover transition-all cursor-pointer group">
+            <div className="p-6 border border-border bg-card hover:border-accent/40 rounded-2xl transition-all cursor-pointer group">
               <MessageSquare className="w-6 h-6 text-accent mb-3" />
               <h3 className="font-bold font-sans text-sm group-hover:text-accent transition-colors mb-1">
                 Refine in Chat Studio
@@ -41,7 +41,7 @@ export default function SupportPage() {
           </Link>
 
           <Link href="/discover">
-            <div className="p-6 border border-border bg-card hover:border-accent/40 rounded-2xl brutal-shadow-sm-hover transition-all cursor-pointer group">
+            <div className="p-6 border border-border bg-card hover:border-accent/40 rounded-2xl transition-all cursor-pointer group">
               <Shield className="w-6 h-6 text-accent mb-3" />
               <h3 className="font-bold font-sans text-sm group-hover:text-accent transition-colors mb-1">
                 Explore Core Library
@@ -61,7 +61,7 @@ export default function SupportPage() {
         {/* Footer actions */}
         <div className="pt-6 border-t border-border flex justify-start">
           <Link href="/">
-            <Button variant="outline" className="font-sans rounded-xl text-xs h-10 px-4 brutal-shadow-sm-hover">
+            <Button variant="outline" className="font-sans rounded-xl text-xs h-10 px-4">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Home
             </Button>

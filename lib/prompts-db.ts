@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { db, client, connectPromise } from "@/data/db";
+import { db, client } from "@/data/db";
 import {
   Prompt,
   PromptCategory,
@@ -23,24 +23,8 @@ export async function getPrompts(options: {
   limit?: number;
   userId?: string;
   hasImage?: boolean;
+  isPublic?: boolean;
 }): Promise<{ prompts: Prompt[]; total: number }> {
-  // Graceful fallback during Next.js build phase if DB is unreachable
-  if (process.env.NEXT_PHASE === "phase-production-build") {
-    try {
-      await connectPromise;
-    } catch (e) {
-      console.warn("Skipping DB fetch during build due to connection error");
-      return { prompts: [], total: 0 };
-    }
-  }
-
-  try {
-    await connectPromise;
-  } catch (e) {
-    console.error("DB connection failed:", e);
-    return { prompts: [], total: 0 };
-  }
-
   const collection = db.collection<PromptDocument>("prompts");
 
   const query: Record<string, unknown> = {};
@@ -78,6 +62,12 @@ export async function getPrompts(options: {
 
   if (options.userId) {
     query.authorId = options.userId;
+  }
+
+  if (options.isPublic === true) {
+    query.isPublic = true;
+  } else if (options.isPublic === false) {
+    query.isPublic = { $ne: true };
   }
 
   if (options.hasImage) {
@@ -257,6 +247,23 @@ export async function isPromptLikedByUser(
     return !!existing;
   } catch {
     return false;
+  }
+}
+
+// Batch version: single query instead of N separate findOne calls
+export async function getLikedPromptIds(
+  promptIds: string[],
+  userId: string,
+): Promise<Set<string>> {
+  if (!promptIds.length) return new Set();
+  const likesCollection = db.collection("prompt_likes");
+  try {
+    const docs = await likesCollection
+      .find({ promptId: { $in: promptIds }, userId }, { projection: { promptId: 1, _id: 0 } })
+      .toArray();
+    return new Set(docs.map((d) => d.promptId as string));
+  } catch {
+    return new Set();
   }
 }
 

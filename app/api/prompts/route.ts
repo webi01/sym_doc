@@ -4,6 +4,7 @@ import {
   getPrompts,
   createPrompt,
   isPromptLikedByUser,
+  getLikedPromptIds,
 } from "@/lib/prompts-db";
 import { getUserRoleInTeam } from "@/lib/teams-db";
 import { PromptCategory, ArtifactType } from "@/types/prompt";
@@ -41,6 +42,8 @@ export async function GET(request: NextRequest) {
     | "copies"
     | null;
   const hasImage = searchParams.get("hasImage") === "true";
+  const isPublicParam = searchParams.get("isPublic");
+  const isPublic = isPublicParam === "true" ? true : isPublicParam === "false" ? false : undefined;
   const page = parseInt(searchParams.get("page") || "1");
   const limit = parseInt(searchParams.get("limit") || "20");
 
@@ -72,15 +75,12 @@ export async function GET(request: NextRequest) {
       page,
       limit,
       hasImage,
+      isPublic,
     });
 
-    // Enrich with liked status
-    const enrichedPrompts = await Promise.all(
-      result.prompts.map(async (p) => ({
-        ...p,
-        liked: await isPromptLikedByUser(p.id, currentUserId),
-      })),
-    );
+    // Batch liked-status lookup: 1 query instead of N
+    const likedIds = await getLikedPromptIds(result.prompts.map((p) => p.id), currentUserId);
+    const enrichedPrompts = result.prompts.map((p) => ({ ...p, liked: likedIds.has(p.id) }));
 
     return NextResponse.json({ prompts: enrichedPrompts, total: result.total });
   }
@@ -97,15 +97,11 @@ export async function GET(request: NextRequest) {
     hasImage,
   });
 
-  // Enrich with liked status if user is logged in
-  const enrichedPrompts = currentUserId
-    ? await Promise.all(
-        result.prompts.map(async (p) => ({
-          ...p,
-          liked: await isPromptLikedByUser(p.id, currentUserId),
-        })),
-      )
-    : result.prompts.map((p) => ({ ...p, liked: false }));
+  // Batch liked-status lookup: 1 query instead of N
+  const likedIds = currentUserId
+    ? await getLikedPromptIds(result.prompts.map((p) => p.id), currentUserId)
+    : new Set<string>();
+  const enrichedPrompts = result.prompts.map((p) => ({ ...p, liked: likedIds.has(p.id) }));
 
   return NextResponse.json({ prompts: enrichedPrompts, total: result.total });
 }

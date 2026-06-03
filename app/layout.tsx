@@ -7,6 +7,7 @@ import { NavBar } from "@/components/navbar";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { CommandPalette } from "@/components/CommandPalette";
 import { Toaster } from "sonner";
+import { SettingsModal } from "@/components/SettingsModal";
 
 const plusJakartaSans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const firaCode = Fira_Code({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
@@ -57,7 +58,7 @@ export default function RootLayout({
               position="bottom-right"
               toastOptions={{
                 classNames: {
-                  toast: "!rounded-xl !border !border-border !font-mono !font-medium !text-xs !bg-card !text-foreground brutal-shadow-sm",
+                  toast: "!rounded-xl !border !border-border !font-mono !font-medium !text-xs !bg-card !text-foreground",
                   success: "!border-foreground",
                   error: "!border-destructive !text-destructive",
                   info: "!border-foreground",
@@ -67,6 +68,7 @@ export default function RootLayout({
             <main className="min-h-screen flex flex-col w-full bg-background pt-16 pb-14 sm:pb-0">
               {children}
             </main>
+            <SettingsModal />
           </SidebarProvider>
         </ThemeProvider>
       </body>
