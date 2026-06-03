@@ -2,10 +2,15 @@ import { client, db } from "@/data/db";
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 
-const appUrl = process.env.BETTER_AUTH_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+const appUrl =
+  process.env.BETTER_AUTH_URL ??
+  process.env.NEXT_PUBLIC_APP_URL ??
+  (process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : undefined);
 
 export const auth = betterAuth({
-  baseURL: appUrl,
+  ...(appUrl ? { baseURL: appUrl } : {}),
   database: mongodbAdapter(db, {
     client,
   }),

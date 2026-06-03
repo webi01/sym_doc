@@ -5,13 +5,22 @@ import type { NextRequest } from "next/server";
 const protectedRoutes = ["/my-prompts"];
 const authRoutes = ["/signin", "/signup"];
 
+function getSessionCookie(request: NextRequest) {
+  // Better Auth uses "__Secure-" prefix when baseURL is HTTPS or in production.
+  // Check both variants so middleware works in dev and deployed environments.
+  return (
+    request.cookies.get("better-auth.session_token") ??
+    request.cookies.get("__Secure-better-auth.session_token")
+  );
+}
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const isProtectedRoute = protectedRoutes.some((route) => pathname.startsWith(route));
   const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route));
 
-  const sessionCookie = request.cookies.get("better-auth.session_token");
+  const sessionCookie = getSessionCookie(request);
 
   if (isProtectedRoute && !sessionCookie) {
     const url = new URL("/signin", request.url);
