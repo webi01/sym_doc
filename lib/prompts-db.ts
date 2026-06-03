@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { db } from "@/data/db";
+import { db, client, connectPromise } from "@/data/db";
 import {
   Prompt,
   PromptCategory,
@@ -24,6 +24,23 @@ export async function getPrompts(options: {
   userId?: string;
   hasImage?: boolean;
 }): Promise<{ prompts: Prompt[]; total: number }> {
+  // Graceful fallback during Next.js build phase if DB is unreachable
+  if (process.env.NEXT_PHASE === "phase-production-build") {
+    try {
+      await connectPromise;
+    } catch (e) {
+      console.warn("Skipping DB fetch during build due to connection error");
+      return { prompts: [], total: 0 };
+    }
+  }
+
+  try {
+    await connectPromise;
+  } catch (e) {
+    console.error("DB connection failed:", e);
+    return { prompts: [], total: 0 };
+  }
+
   const collection = db.collection<PromptDocument>("prompts");
 
   const query: Record<string, unknown> = {};

@@ -1,7 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { ThemeProvider } from "next-themes";
-import { Plus_Jakarta_Sans, Fira_Code } from "next/font/google";
+import { Plus_Jakarta_Sans, Fira_Code, Newsreader } from "next/font/google";
 import "./globals.css";
 import { NavBar } from "@/components/navbar";
 import { SidebarProvider } from "@/components/ui/sidebar";
@@ -10,6 +10,7 @@ import { Toaster } from "sonner";
 
 const plusJakartaSans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
 const firaCode = Fira_Code({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
+const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-serif", display: "swap", style: ['normal', 'italic'] });
 
 export const metadata: Metadata = {
   title: "System Prompt Library",
@@ -42,7 +43,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${plusJakartaSans.variable} ${firaCode.variable} font-sans antialiased bg-background text-foreground min-h-screen selection:bg-accent selection:text-black`}>
+      <body className={`${plusJakartaSans.variable} ${firaCode.variable} ${newsreader.variable} font-sans antialiased bg-background text-foreground min-h-screen selection:bg-accent selection:text-black`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

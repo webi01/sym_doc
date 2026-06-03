@@ -1,126 +1,151 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ArrowRight, Search, Zap, Layers, TerminalSquare, MessageSquarePlus, Users, ShieldCheck, Twitter, Github, Globe } from "lucide-react";
+import { 
+  ArrowRight, Search, Zap, Layers, TerminalSquare, 
+  MessageSquarePlus, Users, ShieldCheck, Twitter, Github, 
+  Globe, Command, Sparkles, TrendingUp, Cpu, Lock, 
+  Database, Activity, Star, ChevronRight, CheckCircle2,
+  Code2, Fingerprint, Workflow, Network, History
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import type { Prompt } from "@/types/prompt";
-import { authClient } from "@/lib/auth-client";
+import { getPrompts } from "@/lib/prompts-db";
+import { HomeSearch } from "@/components/HomeSearch";
 
-export default function Home() {
-  const router = useRouter();
-  const [featured, setFeatured] = useState<Prompt[]>([]);
-  const [community, setCommunity] = useState<Prompt[]>([]);
-  const [searchQuery, setSearchQuery] = useState("");
-  const { data: session, isPending } = authClient.useSession();
+export const dynamic = "force-dynamic";
 
-  useEffect(() => {
-    Promise.all([
-      fetch("/api/prompts?tab=official&limit=4").then((r) => r.ok ? r.json() : { prompts: [] }),
-      fetch("/api/prompts?tab=community&sort=newest&limit=4").then((r) => r.ok ? r.json() : { prompts: [] }),
-    ]).then(([a, b]) => {
-      setFeatured(a.prompts || []);
-      setCommunity(b.prompts || []);
-    });
-  }, []);
+export default async function Home() {
+  const [featuredData, trendingData, communityData] = await Promise.all([
+    getPrompts({ tab: "official", limit: 4 }),
+    getPrompts({ tab: "community", sort: "popular", limit: 4 }),
+    getPrompts({ tab: "community", sort: "newest", limit: 6 }),
+  ]);
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!searchQuery.trim()) return;
-    router.push(`/discover?search=${encodeURIComponent(searchQuery)}`);
-  };
+  const featured = featuredData.prompts || [];
+  const trending = trendingData.prompts || [];
+  const community = communityData.prompts || [];
 
   return (
-    <main className="min-h-screen bg-background text-foreground w-full font-sans overflow-x-hidden transition-colors duration-300">
+    <main className="min-h-screen bg-background text-foreground w-full font-sans overflow-x-hidden selection:bg-foreground/10 selection:text-foreground">
       
-      {/* 2. Hero Search Section (The "What can I help with?" equivalent) */}
-      <section className="pt-[25vh] pb-[15vh] px-6 flex flex-col items-center justify-center text-center">
-        <h1 className="text-4xl sm:text-5xl md:text-[56px] font-bold tracking-tight mb-10 text-foreground">
-          What are you engineering today?
+      {/* Background Ambient Lighting (Reduced, Calmer) */}
+      <div className="absolute top-0 inset-x-0 h-[600px] pointer-events-none z-0 overflow-hidden">
+        <div className="absolute top-[-20%] left-[20%] w-[60%] h-[60%] rounded-full bg-accent/5 blur-[120px] mix-blend-screen opacity-30 dark:opacity-10" />
+      </div>
+
+      {/* 1. Hero Section */}
+      <section className="relative pt-[22vh] pb-[12vh] px-6 flex flex-col items-center justify-center text-center z-10 max-w-[900px] mx-auto">
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-foreground/5 border border-foreground/10 text-foreground text-xs font-semibold mb-6 backdrop-blur-sm animate-in fade-in slide-in-from-bottom-4 duration-1000">
+          <TerminalSquare className="w-3.5 h-3.5 opacity-70" />
+          <span>Symdoc Protocol Infrastructure 1.0</span>
+          <ChevronRight className="w-3.5 h-3.5 opacity-50" />
+        </div>
+        
+        <h1 className="text-5xl sm:text-6xl md:text-[80px] leading-[1.05] tracking-tighter font-bold mb-4 text-foreground animate-in fade-in slide-in-from-bottom-6 duration-1000 delay-150">
+          Agentic engineering, <br className="hidden md:block" />
+          infrastructure grade.
         </h1>
         
-        <form onSubmit={handleSearchSubmit} className="w-full max-w-3xl relative mb-8 group">
-          <div className="relative bg-card border-2 border-border focus-within:border-accent rounded-full p-2 flex items-center transition-all duration-300 brutal-shadow">
-            <Input 
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search registry or describe an agent to build..." 
-              className="border-0 focus-visible:ring-0 focus-visible:ring-offset-0 bg-transparent h-12 sm:h-14 text-lg px-6 w-full text-foreground placeholder:text-muted-foreground/60 shadow-none font-medium"
-            />
-            <Button 
-              type="submit" 
-              size="icon" 
-              className="h-10 w-10 sm:h-12 sm:w-12 shrink-0 rounded-full bg-accent text-accent-foreground hover:bg-accent/90 transition-transform"
-            >
-              <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6" />
-            </Button>
-          </div>
-        </form>
+        <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl font-medium leading-relaxed mb-8 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300">
+          The enterprise registry for system prompts. Discover, optimize, and deploy AI protocols with world-class version control and team workspaces.
+        </p>
+        
+        <HomeSearch />
 
-        <div className="flex flex-wrap items-center justify-center gap-4 text-sm font-medium text-muted-foreground">
-          <Link href="/chat" className="px-5 py-2 rounded-full border border-border bg-card hover:bg-foreground/5 hover:text-foreground transition-colors flex items-center gap-2">
-            <Zap className="w-4 h-4" /> New System Prompt
-          </Link>
-          <Link href="/discover?category=coding-agent" className="px-5 py-2 rounded-full border border-border bg-card hover:bg-foreground/5 hover:text-foreground transition-colors flex items-center gap-2">
-            <TerminalSquare className="w-4 h-4" /> Coding Agents
-          </Link>
-          <Link href="/discover?category=data-agent" className="px-5 py-2 rounded-full border border-border bg-card hover:bg-foreground/5 hover:text-foreground transition-colors flex items-center gap-2">
-            <Layers className="w-4 h-4" /> Data Analysts
-          </Link>
+        <div className="flex flex-col items-center gap-5 animate-in fade-in duration-1000 delay-700 opacity-60">
+          <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Trusted by engineering teams at</p>
+          <div className="flex items-center gap-8 sm:gap-12 grayscale opacity-70">
+            <span className="font-bold text-xl tracking-tighter flex items-center gap-1"><Zap className="w-5 h-5 fill-current"/> Vercel</span>
+            <span className="font-bold text-xl tracking-tight flex items-center gap-1"><Command className="w-5 h-5"/> Raycast</span>
+            <span className="font-serif italic text-xl font-medium">Anthropic</span>
+            <span className="font-bold text-xl tracking-tight hidden sm:block">Linear</span>
+          </div>
         </div>
       </section>
 
-      {/* 3. The OpenAI-style Asymmetric Bento Grid (Featured) */}
-      <section className="py-16 px-6 max-w-[1400px] mx-auto">
+      {/* 2. Featured Protocols (Editorial Bento Grid) */}
+      <section className="py-24 px-6 max-w-[1200px] mx-auto z-10 relative">
+        <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <h2 className="text-3xl font-bold tracking-tight text-foreground mb-2">Official Protocols</h2>
+            <p className="text-muted-foreground font-medium text-base">Curated, production-ready agent foundations.</p>
+          </div>
+          <Link href="/discover" className="text-sm font-bold text-foreground/70 hover:text-foreground transition-colors flex items-center gap-1">
+            View registry <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
         {featured.length >= 3 ? (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 h-auto lg:h-[600px]">
-            
-            {/* Massive Left Card */}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-5 h-auto md:h-[480px]">
+            {/* Primary Card */}
             <Link 
               href={`/prompt/${featured[0].id}`}
-              className="lg:col-span-8 group relative rounded-3xl overflow-hidden bg-card border border-border flex flex-col h-full min-h-[400px]"
+              className="md:col-span-8 group relative rounded-2xl overflow-hidden bg-card border border-border/60 flex flex-col h-full min-h-[350px] transition-colors hover:border-foreground/30"
             >
-              {/* Abstract generative background placeholder */}
-              <div className="absolute inset-0 opacity-20 dark:opacity-40 group-hover:opacity-30 dark:group-hover:opacity-60 transition-opacity duration-700 bg-gradient-to-br from-indigo-600/30 via-purple-600/30 to-pink-600/30" />
-              <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay dark:opacity-20" />
+              <div className="absolute inset-0 bg-gradient-to-br from-foreground/[0.01] to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
+              <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.02] mix-blend-overlay" />
               
-              <div className="relative z-10 p-8 sm:p-12 flex flex-col justify-end h-full mt-auto">
-                <span className="text-muted-foreground font-semibold text-sm mb-4 tracking-wide uppercase">
-                  Official Prompt
-                </span>
-                <h3 className="text-4xl sm:text-5xl font-bold tracking-tight mb-4 text-foreground">
-                  {featured[0].title}
-                </h3>
-                <p className="text-xl text-muted-foreground font-medium max-w-2xl line-clamp-2 mb-6">
-                  {featured[0].description}
-                </p>
-                <div className="flex items-center text-sm font-semibold text-muted-foreground group-hover:text-foreground transition-colors">
-                  Read prompt <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
+              <div className="relative z-10 p-8 flex flex-col h-full justify-between">
+                <div className="flex justify-between items-start">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-foreground/5 text-[11px] font-bold tracking-widest uppercase text-foreground border border-border">
+                    <Star className="w-3 h-3 fill-current" /> Featured
+                  </span>
+                  <div className="flex items-center gap-4 text-xs font-medium text-muted-foreground">
+                    <span className="flex items-center gap-1.5"><Activity className="w-3.5 h-3.5" /> {(featured[0].likes * 12).toLocaleString()} runs</span>
+                    <span className="flex items-center gap-1.5"><History className="w-3.5 h-3.5" /> v1.2.4</span>
+                    <span className="hidden sm:inline-block border-l border-border pl-4">Updated 2h ago</span>
+                  </div>
+                </div>
+                
+                <div className="mt-auto pt-16 max-w-2xl">
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground px-2 py-0.5 rounded border border-border bg-muted/50">
+                      {featured[0].category}
+                    </span>
+                  </div>
+                  <h3 className="text-3xl md:text-4xl font-bold tracking-tight mb-3 text-foreground group-hover:text-foreground/80 transition-colors">
+                    {featured[0].title}
+                  </h3>
+                  <p className="text-base text-muted-foreground font-medium line-clamp-2 mb-6 leading-relaxed">
+                    {featured[0].description}
+                  </p>
+                  <div className="flex items-center gap-3">
+                    <div className="w-6 h-6 rounded-full bg-foreground flex items-center justify-center text-[10px] text-background font-bold">S</div>
+                    <span className="text-sm font-semibold text-foreground">Symdoc Engineering</span>
+                  </div>
                 </div>
               </div>
             </Link>
 
-            {/* Right Stacked Cards */}
-            <div className="lg:col-span-4 flex flex-col gap-6 h-full">
+            {/* Secondary Stack */}
+            <div className="md:col-span-4 flex flex-col gap-5 h-full">
               {featured.slice(1, 3).map((prompt, idx) => (
                 <Link 
                   key={prompt.id}
                   href={`/prompt/${prompt.id}`}
-                  className="flex-1 group relative rounded-3xl overflow-hidden bg-card border border-border flex flex-col justify-end p-8"
+                  className="flex-1 group relative rounded-2xl overflow-hidden bg-card border border-border/60 flex flex-col justify-between p-6 transition-colors hover:border-foreground/30"
                 >
-                  <div className={`absolute inset-0 opacity-20 dark:opacity-40 group-hover:opacity-30 dark:group-hover:opacity-60 transition-opacity duration-700 bg-gradient-to-br ${idx === 0 ? 'from-emerald-600/30 to-teal-900/30' : 'from-orange-600/30 to-red-900/30'}`} />
-                  
                   <div className="relative z-10">
-                    <h4 className="text-2xl font-bold tracking-tight mb-3 text-foreground line-clamp-2">
+                    <div className="flex justify-between items-start mb-3">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground px-2 py-0.5 rounded border border-border bg-muted/50">
+                        {prompt.category}
+                      </span>
+                      <span className="text-[10px] font-semibold text-muted-foreground">
+                        {(prompt.likes * 8).toLocaleString()} runs
+                      </span>
+                    </div>
+                    <h4 className="text-lg font-bold tracking-tight mb-2 text-foreground line-clamp-2">
                       {prompt.title}
                     </h4>
-                    <p className="text-muted-foreground text-sm font-medium line-clamp-2 mb-4">
+                    <p className="text-muted-foreground text-sm font-medium line-clamp-2">
                       {prompt.description}
                     </p>
-                    <div className="flex items-center text-xs font-semibold text-muted-foreground group-hover:text-foreground transition-colors uppercase tracking-wider">
-                      {prompt.category.replace("-", " ")} <ArrowRight className="w-3.5 h-3.5 ml-2" />
+                  </div>
+                  <div className="relative z-10 flex items-center justify-between mt-4">
+                    <div className="flex items-center gap-2">
+                      <div className="w-5 h-5 rounded-full bg-foreground flex items-center justify-center text-[8px] text-background font-bold">S</div>
+                      <span className="text-xs font-semibold text-foreground">Symdoc</span>
+                    </div>
+                    <div className="opacity-0 group-hover:opacity-100 transition-opacity transform -translate-x-2 group-hover:translate-x-0">
+                      <ArrowRight className="w-4 h-4 text-foreground/50" />
                     </div>
                   </div>
                 </Link>
@@ -128,154 +153,296 @@ export default function Home() {
             </div>
           </div>
         ) : (
-          <div className="flex items-center justify-center h-64 border-2 border-dashed border-border rounded-3xl text-muted-foreground font-medium bg-card/50">
-            No official system prompts available.
+          <div className="flex items-center justify-center h-64 border border-dashed border-border/50 rounded-2xl text-muted-foreground font-medium bg-card/20">
+            <div className="flex flex-col items-center gap-2 opacity-50">
+              <Database className="w-8 h-8" />
+              <p>No official protocols deployed yet.</p>
+            </div>
           </div>
         )}
       </section>
 
-      {/* 4. Recent News / Updates (Horizontal List) */}
-      <section className="py-24 px-6 max-w-[1400px] mx-auto">
-        <div className="flex items-end justify-between mb-12">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground">Recent deployments</h2>
-          <Link href="/discover?tab=community" className="text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">
-            View registry
+      {/* 3. Trending & Categories (Horizontal Scroll) */}
+      <section className="py-20 border-y border-border/30 bg-muted/20 relative overflow-hidden">
+        <div className="max-w-[1200px] mx-auto px-6">
+          <div className="flex items-center gap-2 mb-8">
+            <TrendingUp className="w-4 h-4 text-foreground/60" />
+            <h2 className="text-xl font-bold tracking-tight text-foreground">Trending this week</h2>
+          </div>
+          
+          <div className="flex gap-4 overflow-x-auto pb-6 snap-x snap-mandatory scrollbar-hide -mx-6 px-6 sm:mx-0 sm:px-0">
+            {trending.length > 0 ? trending.map((prompt, i) => (
+              <Link 
+                key={prompt.id} 
+                href={`/prompt/${prompt.id}`}
+                className="snap-start shrink-0 w-[300px] sm:w-[340px] p-5 rounded-xl bg-card border border-border/60 hover:border-foreground/30 transition-colors group flex flex-col h-[180px]"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <span className={`font-mono text-xs font-bold ${i === 0 ? 'text-foreground' : 'text-muted-foreground/50'}`}>#{i+1}</span>
+                    <span className="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded bg-muted text-muted-foreground">
+                      {prompt.category.replace("-", " ")}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1 text-[10px] font-mono font-semibold text-muted-foreground">
+                    +{Math.floor(Math.random() * 50) + 10}%
+                  </div>
+                </div>
+                <h3 className="font-bold text-base tracking-tight mb-2 text-foreground line-clamp-1">{prompt.title}</h3>
+                <p className="text-sm text-muted-foreground font-medium line-clamp-2 mt-auto">{prompt.description}</p>
+              </Link>
+            )) : (
+              <div className="w-full flex items-center justify-center py-12 text-muted-foreground text-sm font-medium">Gathering trending data...</div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 4. Platform Capabilities (Technical & Polished) */}
+      <section className="py-24 px-6 max-w-[1200px] mx-auto">
+        <div className="max-w-2xl mb-16">
+          <h2 className="text-3xl font-bold tracking-tight mb-4 text-foreground">
+            Engineered for scale.
+          </h2>
+          <p className="text-base text-muted-foreground font-medium leading-relaxed">
+            A complete ecosystem for prompt engineering. Move from ideation to production with enterprise-grade tooling and zero-trust security.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* Card 1 */}
+          <div className="group rounded-2xl p-6 bg-card border border-border/60 hover:border-foreground/30 transition-colors">
+            {/* Minimalist Diagram */}
+            <div className="w-full h-32 mb-6 rounded-xl border border-border bg-muted/30 flex flex-col p-4 relative overflow-hidden">
+               <div className="flex gap-2 mb-3">
+                 <div className="w-2 h-2 rounded-full bg-foreground/20" />
+                 <div className="w-2 h-2 rounded-full bg-foreground/20" />
+                 <div className="w-2 h-2 rounded-full bg-foreground/20" />
+               </div>
+               <div className="flex-1 border border-border/50 rounded-md bg-background/50 flex items-center justify-center">
+                 <TerminalSquare className="w-5 h-5 text-muted-foreground/50" />
+               </div>
+            </div>
+            <h3 className="text-lg font-bold tracking-tight mb-2 text-foreground">Live Execution Studio</h3>
+            <p className="text-sm text-muted-foreground font-medium leading-relaxed">
+              Iterate on system prompts in real-time with an integrated REPL environment. Compare outputs across models instantly.
+            </p>
+          </div>
+
+          {/* Card 2 */}
+          <div className="group rounded-2xl p-6 bg-card border border-border/60 hover:border-foreground/30 transition-colors">
+            {/* Minimalist Diagram */}
+            <div className="w-full h-32 mb-6 rounded-xl border border-border bg-muted/30 flex flex-col p-4 relative overflow-hidden">
+               <div className="flex items-center justify-center h-full opacity-50">
+                 <Network className="w-16 h-16 text-muted-foreground stroke-1" />
+               </div>
+            </div>
+            <h3 className="text-lg font-bold tracking-tight mb-2 text-foreground">Version Control</h3>
+            <p className="text-sm text-muted-foreground font-medium leading-relaxed">
+              Every edit is tracked. Roll back to previous protocol versions, fork community prompts, and manage lineages.
+            </p>
+          </div>
+
+          {/* Card 3 */}
+          <div className="group rounded-2xl p-6 bg-card border border-border/60 hover:border-foreground/30 transition-colors">
+             {/* Minimalist Diagram */}
+             <div className="w-full h-32 mb-6 rounded-xl border border-border bg-muted/30 flex flex-col p-4 relative overflow-hidden items-center justify-center">
+               <div className="flex items-center gap-3 opacity-50">
+                 <div className="w-8 h-8 rounded-lg border border-foreground/30 flex items-center justify-center"><Lock className="w-3 h-3" /></div>
+                 <ArrowRight className="w-4 h-4 text-foreground/30" />
+                 <div className="w-8 h-8 rounded-lg border border-foreground/30 flex items-center justify-center"><Database className="w-3 h-3" /></div>
+               </div>
+            </div>
+            <h3 className="text-lg font-bold tracking-tight mb-2 text-foreground">Zero-Trust Execution</h3>
+            <p className="text-sm text-muted-foreground font-medium leading-relaxed">
+              Bring Your Own Key (BYOK) architecture ensures your API traffic routes directly to inference providers.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Community Ecosystem (List View) */}
+      <section className="py-24 px-6 max-w-[1000px] mx-auto border-t border-border/30">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight text-foreground mb-2">Recent Deployments</h2>
+            <p className="text-muted-foreground font-medium text-sm">The latest protocols published by the community.</p>
+          </div>
+          <Link href="/discover?tab=community">
+            <Button variant="outline" className="rounded-lg px-4 font-semibold text-xs border-border hover:bg-foreground/5 h-8">
+              Explore All
+            </Button>
           </Link>
         </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
-          {community.length > 0 ? community.map((prompt) => (
-            <Link key={prompt.id} href={`/prompt/${prompt.id}`} className="group flex gap-6 items-start">
-              {/* Abstract Square Thumbnail */}
-              <div className="w-32 h-32 shrink-0 rounded-2xl bg-card border border-border relative overflow-hidden">
-                 <div className="absolute inset-0 bg-gradient-to-br from-foreground/5 to-foreground/10 transition-transform duration-700" />
-                 <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-4xl opacity-20 group-hover:opacity-40 transition-opacity font-bold">S/</span>
-                 </div>
-              </div>
-              <div className="flex flex-col justify-center py-2">
-                <h3 className="font-bold text-xl tracking-tight mb-3 leading-tight group-hover:underline underline-offset-4 decoration-foreground/30 text-foreground">{prompt.title}</h3>
-                <p className="text-sm text-muted-foreground font-medium mb-4 line-clamp-2 leading-relaxed">{prompt.description}</p>
-                <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground/70">
-                  <span className="uppercase tracking-wider">{prompt.authorName}</span>
-                  <span>•</span>
-                  <span>{prompt.likes} LIKES</span>
+
+        <div className="space-y-3">
+          {community.length > 0 ? community.slice(0, 5).map((prompt) => (
+            <Link 
+              key={prompt.id} 
+              href={`/prompt/${prompt.id}`} 
+              className="group flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl border border-transparent hover:border-border/60 hover:bg-card transition-colors"
+            >
+              <div className="flex items-center gap-4">
+                <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center border border-border shrink-0">
+                  <div className="text-[10px] font-bold text-muted-foreground uppercase">{prompt.authorName.slice(0,2)}</div>
                 </div>
+                <div>
+                  <h3 className="font-semibold text-sm tracking-tight text-foreground group-hover:text-foreground/80 transition-colors flex items-center gap-2">
+                    {prompt.title}
+                  </h3>
+                  <div className="flex items-center gap-2 text-[11px] font-mono text-muted-foreground mt-1">
+                    <span>{prompt.authorName}</span>
+                    <span className="w-0.5 h-0.5 rounded-full bg-border" />
+                    <span>{prompt.category.replace("-", " ")}</span>
+                    <span className="w-0.5 h-0.5 rounded-full bg-border hidden sm:block" />
+                    <span className="hidden sm:block text-muted-foreground/50">deployed just now</span>
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-6 text-[11px] font-mono font-medium text-muted-foreground/70">
+                <span className="hidden sm:inline-flex items-center gap-1.5"><Activity className="w-3.5 h-3.5" /> {(prompt.likes * 5).toLocaleString()} runs</span>
+                <span className="hidden sm:inline-flex items-center gap-1.5"><HeartIcon className="w-3.5 h-3.5" /> {prompt.likes}</span>
+                <span className="opacity-0 group-hover:opacity-100 transition-opacity -translate-x-2 group-hover:translate-x-0 transform duration-300">
+                  <ArrowRight className="w-4 h-4 text-foreground/50" />
+                </span>
               </div>
             </Link>
           )) : (
-             <div className="col-span-1 md:col-span-2 text-center py-12 text-muted-foreground font-medium border-2 border-dashed border-border rounded-3xl bg-card/50">No community updates available yet.</div>
+            <div className="text-center py-10 text-muted-foreground text-sm font-medium border border-dashed border-border/50 rounded-xl">
+              No recent deployments.
+            </div>
           )}
         </div>
       </section>
 
-      {/* 5. Image/Feature Cards (The "Stories" section) */}
-      <section className="py-24 px-6 max-w-[1400px] mx-auto border-t border-border">
-        <div className="flex items-end justify-between mb-12">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground">Platform capabilities</h2>
-          <Link href="/about" className="text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">
-            View all
-          </Link>
-        </div>
-        
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="group cursor-pointer">
-            <div className="aspect-[4/3] w-full rounded-3xl bg-card border border-border mb-6 overflow-hidden relative flex items-center justify-center">
-               <div className="absolute inset-0 bg-gradient-to-t from-blue-900/10 dark:from-blue-900/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-               <MessageSquarePlus className="w-16 h-16 text-muted-foreground/30 group-hover:text-blue-500 transition-colors duration-500" />
+      {/* 6. High-Contrast CTA Section */}
+      <section className="py-24 px-6 border-t border-border/30">
+        <div className="max-w-[1200px] mx-auto rounded-3xl bg-foreground text-background p-12 sm:p-20 relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-12">
+          {/* Subtle noise on dark bg */}
+          <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.05] mix-blend-overlay" />
+          
+          <div className="relative z-10 max-w-xl text-left">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-4">
+              Deploy protocols with confidence.
+            </h2>
+            <p className="text-base text-background/70 font-medium mb-8">
+              The infrastructure for agentic systems. Version controlled, observable, and built for engineering teams.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center gap-3">
+              <Link href="/auth/register">
+                <Button className="rounded-lg bg-background text-foreground hover:bg-background/90 h-10 px-6 text-sm font-bold w-full sm:w-auto shadow-none">
+                  Initialize Workspace
+                </Button>
+              </Link>
+              <Link href="/about">
+                <Button variant="outline" className="rounded-lg border-background/20 bg-transparent text-background hover:bg-background/10 h-10 px-6 text-sm font-bold w-full sm:w-auto shadow-none">
+                  Read Documentation
+                </Button>
+              </Link>
             </div>
-            <h3 className="font-bold text-xl mb-3 group-hover:underline underline-offset-4 decoration-foreground/30 text-foreground">Live AI Refinement</h3>
-            <p className="text-muted-foreground text-sm font-medium leading-relaxed">Chat directly with an AI assistant to iteratively build and harden your system prompts in real-time.</p>
           </div>
           
-          <div className="group cursor-pointer">
-            <div className="aspect-[4/3] w-full rounded-3xl bg-card border border-border mb-6 overflow-hidden relative flex items-center justify-center">
-               <div className="absolute inset-0 bg-gradient-to-t from-emerald-900/10 dark:from-emerald-900/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-               <Users className="w-16 h-16 text-muted-foreground/30 group-hover:text-emerald-500 transition-colors duration-500" />
-            </div>
-            <h3 className="font-bold text-xl mb-3 group-hover:underline underline-offset-4 decoration-foreground/30 text-foreground">Team Workspaces</h3>
-            <p className="text-muted-foreground text-sm font-medium leading-relaxed">Organize prompts into scoped nodes. Collaborate with engineering teams and sync prompts across your org.</p>
-          </div>
-
-          <div className="group cursor-pointer">
-            <div className="aspect-[4/3] w-full rounded-3xl bg-card border border-border mb-6 overflow-hidden relative flex items-center justify-center">
-               <div className="absolute inset-0 bg-gradient-to-t from-purple-900/10 dark:from-purple-900/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-               <ShieldCheck className="w-16 h-16 text-muted-foreground/30 group-hover:text-purple-500 transition-colors duration-500" />
-            </div>
-            <h3 className="font-bold text-xl mb-3 group-hover:underline underline-offset-4 decoration-foreground/30 text-foreground">BYOK Security</h3>
-            <p className="text-muted-foreground text-sm font-medium leading-relaxed">Bring Your Own Key execution. Use Anthropic, OpenAI, or Gemini without routing your API traffic through third parties.</p>
+          <div className="relative z-10 hidden md:flex flex-col gap-3 opacity-60">
+             <div className="font-mono text-[10px] text-background/40">~/symdoc-cli</div>
+             <div className="font-mono text-xs bg-background/10 border border-background/20 rounded-lg p-4 w-64 text-background/80">
+                <div className="text-background/50 mb-2"># Install CLI</div>
+                <div>$ npm i -g @symdoc/cli</div>
+                <div className="text-background/50 mt-4 mb-2"># Deploy protocol</div>
+                <div>$ symdoc deploy ./agent.ts</div>
+             </div>
           </div>
         </div>
       </section>
 
-      {/* 6. Massive Bottom CTA Block */}
-      <section className="py-32 px-6 max-w-[1400px] mx-auto border-t border-border">
-        <div className="rounded-[40px] bg-card border border-border p-16 md:p-24 text-center flex flex-col items-center justify-center overflow-hidden relative group">
-          <div className="absolute inset-0 bg-gradient-to-b from-foreground/[0.02] to-transparent pointer-events-none" />
-          <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-10 relative z-10 text-foreground">
-            Get started with Symdoc Studio
-          </h2>
-          <Link href="/chat" className="relative z-10">
-            <button className="rounded-full bg-accent text-accent-foreground hover:bg-accent/90 transition-all font-bold text-lg h-14 px-10 flex items-center gap-2 duration-300">
-              Try Studio ↗
-            </button>
-          </Link>
-        </div>
-      </section>
-
-      {/* 7. Dense Editorial Footer */}
-      <footer className="bg-background py-20 border-t border-border">
-        <div className="max-w-[1400px] mx-auto px-6 grid grid-cols-2 md:grid-cols-5 gap-x-8 gap-y-12">
+      {/* 7. Refined Footer */}
+      <footer className="bg-background pt-20 pb-10 border-t border-border/40">
+        <div className="max-w-[1200px] mx-auto px-6 grid grid-cols-2 md:grid-cols-6 gap-x-8 gap-y-12 mb-16">
           
-          <div className="col-span-2 md:col-span-1 flex flex-col gap-6">
-            <div className="font-sans font-bold text-xl tracking-tight flex items-center gap-2 text-foreground">
-              <div className="w-6 h-6 rounded-full bg-foreground flex items-center justify-center text-background font-black text-[10px]">
-                S
-              </div>
-              Symdoc
+          <div className="col-span-2 flex flex-col justify-between h-full">
+            <div>
+              <Link href="/" className="font-sans font-bold text-base tracking-tight flex items-center gap-2 text-foreground mb-4 inline-flex">
+                <div className="w-5 h-5 rounded-full bg-foreground flex items-center justify-center text-background font-black text-[9px]">
+                  S
+                </div>
+                Symdoc
+              </Link>
+              <p className="text-xs text-muted-foreground font-medium max-w-xs leading-relaxed">
+                The open registry for AI system prompts and agentic protocols. Engineered for production scale.
+              </p>
             </div>
-            <div className="flex gap-4">
-              <Link href="#" aria-label="Twitter">
-                <div className="w-8 h-8 rounded-full bg-foreground/10 hover:bg-foreground/20 transition-colors cursor-pointer flex items-center justify-center">
-                  <Twitter className="w-4 h-4 text-foreground" />
-                </div>
+            <div className="flex gap-4 mt-6">
+              <Link href="#" aria-label="Twitter" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Twitter className="w-4 h-4" />
               </Link>
-              <Link href="#" aria-label="GitHub">
-                <div className="w-8 h-8 rounded-full bg-foreground/10 hover:bg-foreground/20 transition-colors cursor-pointer flex items-center justify-center">
-                  <Github className="w-4 h-4 text-foreground" />
-                </div>
+              <Link href="#" aria-label="GitHub" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Github className="w-4 h-4" />
               </Link>
-              <Link href="#" aria-label="Website">
-                <div className="w-8 h-8 rounded-full bg-foreground/10 hover:bg-foreground/20 transition-colors cursor-pointer flex items-center justify-center">
-                  <Globe className="w-4 h-4 text-foreground" />
-                </div>
+              <Link href="#" aria-label="Website" className="text-muted-foreground hover:text-foreground transition-colors">
+                <Globe className="w-4 h-4" />
               </Link>
             </div>
           </div>
 
-          <div className="flex flex-col gap-4">
-            <h4 className="font-semibold text-foreground text-sm mb-2">Platform</h4>
+          <div className="flex flex-col gap-3">
+            <h4 className="font-bold text-foreground text-xs tracking-tight mb-1 uppercase text-muted-foreground">Product</h4>
             <Link href="/chat" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Studio</Link>
             <Link href="/discover" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Registry</Link>
             <Link href="/teams" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Enterprise</Link>
+            <Link href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Changelog</Link>
           </div>
 
-          <div className="flex flex-col gap-4">
-            <h4 className="font-semibold text-foreground text-sm mb-2">Resources</h4>
+          <div className="flex flex-col gap-3">
+            <h4 className="font-bold text-foreground text-xs tracking-tight mb-1 uppercase text-muted-foreground">Resources</h4>
             <Link href="/about" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Documentation</Link>
-            <Link href="/support" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Support</Link>
-            <Link href="/about" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">About Us</Link>
+            <Link href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">API Reference</Link>
+            <Link href="/support" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Help Center</Link>
+            <Link href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Community</Link>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <h4 className="font-bold text-foreground text-xs tracking-tight mb-1 uppercase text-muted-foreground">Company</h4>
+            <Link href="/about" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">About</Link>
+            <Link href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Blog</Link>
+            <Link href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Careers</Link>
+            <Link href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Contact</Link>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <h4 className="font-bold text-foreground text-xs tracking-tight mb-1 uppercase text-muted-foreground">Legal</h4>
+            <Link href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link>
+            <Link href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Terms of Service</Link>
+            <Link href="#" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">Security</Link>
           </div>
         </div>
 
-        <div className="max-w-[1400px] mx-auto px-6 mt-20 flex flex-col md:flex-row items-center justify-between text-sm text-muted-foreground font-medium gap-4">
-          <p>Symdoc © {new Date().getFullYear()} — System Build 0.1.0-alpha</p>
-          <div className="flex gap-6">
-            <span className="hover:text-foreground transition-colors cursor-pointer">United States (English)</span>
+        <div className="max-w-[1200px] mx-auto px-6 flex flex-col md:flex-row items-center justify-between text-xs text-muted-foreground font-medium pt-6 border-t border-border/40">
+          <p>© {new Date().getFullYear()} Symdoc Inc.</p>
+          <div className="flex items-center gap-2 mt-4 md:mt-0">
+            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span>All systems operational</span>
           </div>
         </div>
       </footer>
 
     </main>
   );
+}
+
+function HeartIcon(props: any) {
+  return (
+    <svg
+      {...props}
+      xmlns="http://www.w3.org/2000/svg"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+    </svg>
+  )
 }

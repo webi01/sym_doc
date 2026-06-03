@@ -28,6 +28,7 @@ if (process.env.NODE_ENV === "development") {
     globalWithMongo._mongoClient = new MongoClient(uri, options);
     globalWithMongo._mongoDb = globalWithMongo._mongoClient.db("symdoc");
     globalWithMongo._mongoConnectPromise = globalWithMongo._mongoClient.connect();
+    globalWithMongo._mongoConnectPromise.catch(() => {});
   }
   client = globalWithMongo._mongoClient;
   db = globalWithMongo._mongoDb!;
@@ -36,6 +37,8 @@ if (process.env.NODE_ENV === "development") {
   client = new MongoClient(uri, options);
   db = client.db("symdoc");
   connectPromise = client.connect();
+  // Prevent unhandled rejection if connection fails before any caller awaits it
+  connectPromise.catch(() => {});
 }
 
 export { client, db, connectPromise };
