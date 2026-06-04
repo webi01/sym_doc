@@ -280,6 +280,22 @@ export function ChatPanel({
   const [showTeamModal, setShowTeamModal] = useState(false);
   const [input, setInput] = useState("");
   const [chatArtifactType, setChatArtifactType] = useState<ArtifactType>("system-message");
+  
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem("symdoc_pref_artifact_type") as ArtifactType;
+      if (stored) setChatArtifactType(stored);
+    }
+  }, []);
+
+  const handleArtifactTypeChange = (val: string) => {
+    const type = val as ArtifactType;
+    setChatArtifactType(type);
+    if (typeof window !== "undefined") {
+      localStorage.setItem("symdoc_pref_artifact_type", type);
+    }
+  };
+
   const [isTyping, setIsTyping] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showScrollBtn, setShowScrollBtn] = useState(false);
@@ -1006,7 +1022,7 @@ export function ChatPanel({
             <div className="flex items-center gap-3 shrink-0 self-end mr-1 mb-0.5 ml-2">
               <select
                 value={chatArtifactType}
-                onChange={(e) => setChatArtifactType(e.target.value as ArtifactType)}
+                onChange={(e) => handleArtifactTypeChange(e.target.value)}
                 title="Artifact Type"
                 className="bg-transparent text-muted-foreground hover:text-foreground text-[10px] uppercase tracking-widest font-sans font-bold focus:outline-none cursor-pointer appearance-none py-1.5 transition-colors"
                 style={{ paddingRight: "16px", backgroundImage: "url(\"data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right center", backgroundSize: "12px" }}

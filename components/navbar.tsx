@@ -146,14 +146,21 @@ export function NavBar() {
             SYMDOC
           </Link>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           {isPending ? (
-            <div className="h-7 w-7 bg-foreground/10 animate-pulse" />
+            <div className="h-7 w-7 bg-foreground/10 animate-pulse rounded-full" />
           ) : session?.user ? (
-            <ProfileMenu
-              name={session.user.name ?? session.user.email ?? "Account"}
-              image={session.user.image}
-            />
+            <>
+              <Link href="/chat">
+                <Button size="sm" className="rounded-lg h-7 px-2.5 text-[10px] font-sans font-bold bg-primary text-primary-foreground hover:bg-primary/90 shadow-none border border-border/10">
+                  Studio
+                </Button>
+              </Link>
+              <ProfileMenu
+                name={session.user.name ?? session.user.email ?? "Account"}
+                image={session.user.image}
+              />
+            </>
           ) : (
             <>
               <Link href="/auth/login">

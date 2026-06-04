@@ -327,12 +327,18 @@ export function PromptPanel({
         resultImageAlt: loadedPrompt.resultImageAlt || "",
       });
     } else {
-      setLocalType("system-message");
+      let defaultType: ArtifactType = "system-message";
+      if (typeof window !== "undefined") {
+        const stored = localStorage.getItem("symdoc_pref_artifact_type") as ArtifactType;
+        if (stored) defaultType = stored;
+      }
+      setLocalType(defaultType);
+      
       setSaveForm({
         title: "",
         description: "",
         category: "general",
-        type: "system-message",
+        type: defaultType,
         teamId: queryTeamId || "",
         isPublic: false,
         resultImageUrl: "",
