@@ -28,8 +28,8 @@
   /* Muted red for less eye strain */
   --destructive: #8c4a4a;
   --destructive-foreground: #ffffff;
-  --border: rgba(26, 33, 28, 0.12);
-  --input: rgba(26, 33, 28, 0.14);
+  --border: rgba(26, 33, 28, 0.24);
+  --input: rgba(26, 33, 28, 0.28);
   --ring: #3d5446;
   --radius: 16px; 
 

@@ -97,10 +97,10 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
 
         <div className="grid grid-cols-2 gap-3">
           <Button
-            variant="outline"
+            variant="secondary"
             onClick={handleCopy}
-            className={`w-full rounded-xl border font-sans font-bold h-11 transition-all ${
-              copied ? "bg-primary text-primary-foreground border-border" : "bg-card border-border hover:bg-foreground/5 text-foreground"
+            className={`w-full rounded-xl border bg-transparent shadow-none font-sans font-bold h-11 transition-all ${
+              copied ? "bg-primary text-primary-foreground border-border" : "border-border hover:bg-foreground/5 hover:text-foreground text-foreground"
             }`}
           >
             {copied ? <Check className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
@@ -109,12 +109,12 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
 
           {currentUserId ? (
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={handleLike}
-              className={`w-full rounded-xl border font-sans font-bold h-11 transition-all ${
+              className={`w-full rounded-xl border bg-transparent shadow-none font-sans font-bold h-11 transition-all ${
                 liked
                   ? "border-accent/20 bg-accent/15 text-accent"
-                  : "border-border bg-card hover:bg-foreground/5 text-foreground"
+                  : "border-border hover:bg-foreground/5 hover:text-foreground text-foreground"
               }`}
             >
               <Heart className={`w-4 h-4 mr-2 transition-all ${liked ? "fill-current" : ""}`} />
@@ -122,7 +122,7 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
             </Button>
           ) : (
             <Link href="/auth/login" className="w-full">
-              <Button variant="outline" className="w-full rounded-xl border border-border font-sans font-bold h-11 transition-all bg-card hover:bg-foreground/5 text-foreground">
+              <Button variant="secondary" className="w-full rounded-xl border border-border font-sans font-bold h-11 transition-all bg-transparent shadow-none hover:bg-foreground/5 hover:text-foreground text-foreground">
                 <Heart className="w-4 h-4 mr-2" />
                 Like
               </Button>
@@ -176,7 +176,7 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
               </div>
               <button
                 onClick={() => setReportOpen(false)}
-                className="p-1 rounded-lg border border-transparent hover:border-border hover:bg-foreground/5 text-foreground transition-all"
+                className="p-1 rounded-lg border border-transparent hover:border-border hover:bg-foreground/5 hover:text-foreground text-foreground transition-all"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -196,7 +196,7 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
               <Button
                 variant="outline"
                 onClick={() => setReportOpen(false)}
-                className="rounded-xl border border-border bg-card text-foreground font-sans font-bold text-sm h-12 px-6 hover:bg-foreground/5 transition-all"
+                className="rounded-xl border border-border bg-card text-foreground font-sans font-bold text-sm h-12 px-6 hover:bg-foreground/5 hover:text-foreground transition-all"
               >
                 Cancel
               </Button>

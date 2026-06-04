@@ -297,11 +297,11 @@ export function PromptCard({
           <Button
             onClick={handleCopy}
             size="sm"
-            variant="outline"
-            className={`rounded-xl border border-border font-sans font-bold text-xs h-8 px-4 transition-all ${
+            variant="secondary"
+            className={`rounded-xl border border-border font-sans font-bold text-xs h-8 px-4 bg-transparent shadow-none transition-all ${
               copied
                 ? "bg-primary text-primary-foreground border-accent"
-                : "bg-card hover:bg-foreground/5"
+                : "hover:bg-foreground/5 hover:text-foreground"
             }`}
           >
             {copied ? (

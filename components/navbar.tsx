@@ -160,7 +160,7 @@ export function NavBar() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="rounded-lg border border-border bg-transparent text-[11px] font-sans font-semibold h-8 px-2.5 hover:bg-foreground/5"
+                  className="rounded-lg border border-border bg-transparent text-[11px] font-sans font-semibold h-8 px-2.5 hover:bg-foreground/5 hover:text-foreground"
                 >
                   Log in
                 </Button>

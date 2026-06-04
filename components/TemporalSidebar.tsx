@@ -108,7 +108,7 @@ export function TemporalSidebar() {
             <Link href="/auth/login">
               <Button
                 variant="outline"
-                className="w-full rounded-lg border border-border bg-transparent text-xs font-sans font-semibold h-8 transition-colors hover:bg-foreground/5"
+                className="w-full rounded-lg border border-border bg-transparent text-xs font-sans font-semibold h-8 transition-colors hover:bg-foreground/5 hover:text-foreground"
               >
                 <LogIn className="w-3.5 h-3.5 mr-2" />
                 Log In

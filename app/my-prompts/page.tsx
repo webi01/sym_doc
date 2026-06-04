@@ -214,7 +214,7 @@ export default function MyPromptsPage() {
                     className={`flex-1 sm:flex-none font-sans font-bold text-[10px] uppercase tracking-wider h-10 px-4 rounded-xl border border-border transition-all ${
                       filter === value
                         ? "bg-accent/15 border-accent/20 text-accent"
-                        : "bg-card hover:bg-foreground/5 text-muted-foreground"
+                        : "bg-card hover:bg-foreground/5 hover:text-foreground text-muted-foreground"
                     }`}
                   >
                     {label}

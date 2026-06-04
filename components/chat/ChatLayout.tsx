@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { Chat } from "@/types/chat";
 import { Prompt, ArtifactType } from "@/types/prompt";
@@ -35,6 +35,7 @@ export function ChatLayout({
   teamId = null,
 }: ChatLayoutProps) {
   const router = useRouter();
+  const isCreatingChatRef = useRef(false);
   const [chats, setChats] = useState<Chat[]>(cachedChats || []);
   const [currentChat, setCurrentChat] = useState<Chat | null>(null);
   const [messages, setMessages] = useState(initialMessages || []);
@@ -127,7 +128,7 @@ export function ChatLayout({
       const loadedChats = await loadChats();
       
       if (activeChatId) {
-        const exists = loadedChats.some((c) => c.id === activeChatId);
+        const exists = loadedChats.some((c) => c.id === activeChatId) || cachedActiveChat?.id === activeChatId;
         if (exists) {
           await selectChat(activeChatId);
         } else {
@@ -160,6 +161,12 @@ export function ChatLayout({
       const response = await fetch("/api/chats");
       if (response.ok) {
         const data: Chat[] = await response.json();
+        
+        // Prevent race condition: if we just created a chat, ensure it isn't lost due to DB read lag
+        if (cachedActiveChat && !data.some(c => c.id === cachedActiveChat.id)) {
+          data.unshift(cachedActiveChat);
+        }
+
         setChats(data);
         cachedChats = data;
         return data;
@@ -173,6 +180,8 @@ export function ChatLayout({
   };
 
   const createNewChat = async (promptToLoad?: Prompt) => {
+    if (isCreatingChatRef.current) return;
+    isCreatingChatRef.current = true;
     try {
       const body: {
         title?: string;
@@ -209,6 +218,8 @@ export function ChatLayout({
       }
     } catch (error) {
       console.error("Failed to create chat:", error);
+    } finally {
+      isCreatingChatRef.current = false;
     }
   };
 

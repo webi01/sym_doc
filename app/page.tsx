@@ -24,7 +24,7 @@ export default async function Home() {
   const community = communityData.prompts || [];
 
   return (
-    <main className="min-h-screen bg-background text-foreground w-full font-sans overflow-x-hidden selection:bg-foreground/10 selection:text-foreground">
+    <main className="min-h-screen bg-background text-foreground w-full font-sans overflow-x-hidden selection:bg-primary selection:text-primary-foreground">
       
       {/* Background Ambient Lighting (Reduced, Calmer) */}
       <div className="absolute top-0 inset-x-0 h-[600px] pointer-events-none z-0 overflow-hidden">
@@ -267,11 +267,11 @@ export default async function Home() {
             <h2 className="text-2xl font-bold tracking-tight text-foreground mb-2">Recent Deployments</h2>
             <p className="text-muted-foreground font-medium text-sm">The latest protocols published by the community.</p>
           </div>
-          <Link href="/discover?tab=community">
-            <Button variant="outline" className="rounded-lg px-4 font-semibold text-xs border-border hover:bg-foreground/5 h-8">
-              Explore All
-            </Button>
-          </Link>
+            <Link href="/discover?tab=community">
+              <Button variant="outline" className="rounded-lg px-4 font-semibold text-xs border-border hover:bg-foreground/5 hover:text-foreground h-8">
+                Explore All
+              </Button>
+            </Link>
         </div>
 
         <div className="space-y-3">

@@ -96,7 +96,7 @@ export default async function PromptDetailPage({
                   <div className="w-2.5 h-2.5 rounded-full bg-accent/80" />
                 </div>
               </div>
-              <pre className="p-4 sm:p-6 overflow-x-auto text-xs sm:text-sm font-mono text-foreground leading-relaxed whitespace-pre-wrap selection:bg-accent/20">
+              <pre className="p-4 sm:p-6 overflow-x-auto text-xs sm:text-sm font-mono text-foreground leading-relaxed whitespace-pre-wrap selection:bg-primary/20 selection:text-foreground">
                 {prompt.content}
               </pre>
             </div>

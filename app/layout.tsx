@@ -44,7 +44,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${plusJakartaSans.variable} ${firaCode.variable} ${newsreader.variable} font-sans antialiased bg-background text-foreground min-h-screen selection:bg-accent selection:text-black`}>
+      <body className={`${plusJakartaSans.variable} ${firaCode.variable} ${newsreader.variable} font-sans antialiased bg-background text-foreground min-h-screen selection:bg-primary selection:text-primary-foreground`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

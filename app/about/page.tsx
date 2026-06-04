@@ -93,7 +93,7 @@ export default function About() {
               </Button>
             </Link>
             <Link href="/chat">
-              <Button variant="outline" className="h-11 px-6 rounded-lg border-border font-bold text-sm shadow-none hover:bg-foreground/5">
+              <Button variant="secondary" className="h-11 px-6 rounded-lg bg-transparent border border-border font-bold text-sm shadow-none hover:bg-foreground/5 hover:text-foreground text-foreground">
                 Open Studio
               </Button>
             </Link>

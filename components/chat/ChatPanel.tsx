@@ -308,15 +308,21 @@ export function ChatPanel({
 
     // For authenticated users, we need a chat instance to send messages
     if (!isGuest && !chat) {
-      if (onNewChat && !creatingChatRef.current) {
-        creatingChatRef.current = true;
-        onNewChat();
+      if (!activeChatId) {
+        if (onNewChat && !creatingChatRef.current) {
+          creatingChatRef.current = true;
+          
+          if (sessionStorage.getItem("chatCreationLock")) return;
+          sessionStorage.setItem("chatCreationLock", "true");
+          setTimeout(() => sessionStorage.removeItem("chatCreationLock"), 5000);
+          
+          onNewChat();
+        }
       }
       return;
     }
 
     // Wait until the chat is actually the active one in the URL before sending.
-    // This prevents sending on a component instance that is about to unmount during navigation.
     if (!isGuest && chat && chat.id !== activeChatId) {
       return;
     }
@@ -325,6 +331,7 @@ export function ChatPanel({
 
     creatingChatRef.current = false;
     sessionStorage.removeItem("pendingChatMessage");
+    sessionStorage.removeItem("chatCreationLock");
     handleSend(pending);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chat, isGuest, isTyping, onNewChat, activeChatId]);
@@ -355,13 +362,24 @@ export function ChatPanel({
   };
 
   const handleSend = async (customInput?: string) => {
+    if (creatingChatRef.current) return;
+    
     const textToSend = customInput !== undefined ? customInput : input.trim();
     if (!textToSend || isTyping) return;
     
     // Auto-initialize chat if the user sends a message while not in an active session
     if (!chat && !isGuest) {
       if (customInput === undefined) setInput("");
+      
+      if (sessionStorage.getItem("chatCreationLock")) return;
+      
       sessionStorage.setItem("pendingChatMessage", textToSend);
+      sessionStorage.setItem("chatCreationLock", "true");
+      setTimeout(() => sessionStorage.removeItem("chatCreationLock"), 5000);
+      
+      creatingChatRef.current = true;
+      setIsTyping(true);
+      
       onNewChat?.();
       return;
     }
@@ -577,8 +595,8 @@ export function ChatPanel({
           <Button
             onClick={onToggleSidebar}
             size="sm"
-            variant="ghost"
-            className="h-8 w-8 p-0 mr-2 md:hidden"
+            variant="secondary"
+            className="h-8 w-8 p-0 mr-2 md:hidden bg-transparent shadow-none hover:bg-foreground/5 hover:text-foreground"
           >
             <Menu className="h-4 w-4 text-foreground" />
           </Button>
@@ -588,8 +606,8 @@ export function ChatPanel({
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
-                  variant="ghost"
-                  className="flex items-center gap-2 px-2 h-8 border border-transparent hover:bg-card hover:shadow-sm transition-all rounded-lg"
+                  variant="secondary"
+                  className="flex items-center gap-2 px-2 h-8 bg-transparent border border-transparent hover:bg-foreground/5 hover:text-foreground shadow-none transition-all rounded-lg"
                 >
                   <div className="flex items-center gap-2 truncate">
                     <div className="w-5 h-5 rounded bg-accent/10 text-accent flex items-center justify-center shrink-0">
@@ -661,9 +679,9 @@ export function ChatPanel({
           {/* Global Registry Shortcut inside ChatPanel Header */}
           <Button
             onClick={() => router.push("/discover")}
-            variant="ghost"
+            variant="secondary"
             size="sm"
-            className="h-8 text-[10px] font-sans font-bold text-muted-foreground hover:text-foreground hidden sm:flex"
+            className="h-8 text-[10px] font-sans font-bold bg-transparent shadow-none text-muted-foreground hover:bg-foreground/5 hover:text-foreground hidden sm:flex"
           >
             <Search className="w-3.5 h-3.5 mr-1.5" />
             Registry
