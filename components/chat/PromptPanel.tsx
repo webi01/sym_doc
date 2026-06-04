@@ -821,7 +821,8 @@ export function PromptPanel({
               if (id) handleAIRefine(id);
               e.target.value = "";
             }}
-            className="w-0 flex-1 min-w-0 h-9 px-3 rounded-xl border border-border bg-card font-sans font-semibold text-[11px] focus:outline-none focus:border-accent cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-0 flex-1 min-w-0 h-9 pl-3 pr-8 rounded-xl border border-border bg-card font-sans font-semibold text-[11px] focus:outline-none focus:border-accent cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed appearance-none"
+            style={{ backgroundImage: "url(\"data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 10px center", backgroundSize: "14px" }}
           >
             <option value="" disabled>
               {refining ? "Polishing…" : "AI Polish — pick a mode"}
@@ -1122,7 +1123,8 @@ export function PromptPanel({
                 <select
                   value={generateCategory}
                   onChange={(e) => setGenerateCategory(e.target.value)}
-                  className="w-full h-11 px-3 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all mb-4"
+                  className="w-full h-11 pl-3 pr-10 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all mb-4 appearance-none"
+                  style={{ backgroundImage: "url(\"data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 14px center", backgroundSize: "16px" }}
                 >
                   {CATEGORIES.map((cat) => (
                     <option key={cat.value} value={cat.value}>
@@ -1137,7 +1139,8 @@ export function PromptPanel({
                 <select
                   value={generateType}
                   onChange={(e) => setGenerateType(e.target.value as ArtifactType)}
-                  className="w-full h-11 px-3 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all"
+                  className="w-full h-11 pl-3 pr-10 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all appearance-none"
+                  style={{ backgroundImage: "url(\"data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 14px center", backgroundSize: "16px" }}
                 >
                   {ARTIFACT_TYPES.map((type) => (
                     <option key={type.value} value={type.value}>
@@ -1231,7 +1234,8 @@ export function PromptPanel({
                       category: e.target.value as Prompt["category"],
                     }))
                   }
-                  className="w-full h-11 px-3 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all"
+                  className="w-full h-11 pl-3 pr-10 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all appearance-none"
+                  style={{ backgroundImage: "url(\"data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 14px center", backgroundSize: "16px" }}
                 >
                   {CATEGORIES.map((cat) => (
                     <option key={cat.value} value={cat.value}>
@@ -1252,7 +1256,8 @@ export function PromptPanel({
                       type: e.target.value as ArtifactType,
                     }))
                   }
-                  className="w-full h-11 px-3 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all"
+                  className="w-full h-11 pl-3 pr-10 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all appearance-none"
+                  style={{ backgroundImage: "url(\"data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 14px center", backgroundSize: "16px" }}
                 >
                   {ARTIFACT_TYPES.map((t) => (
                     <option key={t.value} value={t.value}>
@@ -1273,7 +1278,8 @@ export function PromptPanel({
                       teamId: e.target.value,
                     }))
                   }
-                  className="w-full h-11 px-3 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all"
+                  className="w-full h-11 pl-3 pr-10 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all appearance-none"
+                  style={{ backgroundImage: "url(\"data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 14px center", backgroundSize: "16px" }}
                 >
                   <option value="">Private Workspace (Personal)</option>
                   {userTeams.map((t) => (
