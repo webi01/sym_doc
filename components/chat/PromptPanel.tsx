@@ -178,6 +178,7 @@ export function PromptPanel({
   onSaveSuccess,
 }: PromptPanelProps) {
   const [localPrompt, setLocalPrompt] = useState(systemPrompt);
+  const [localType, setLocalType] = useState<ArtifactType>("system-message");
   const searchParams = useSearchParams();
   const queryTeamId = searchParams ? searchParams.get("teamId") : null;
   const [userTeams, setUserTeams] = useState<Team[]>([]);
@@ -230,6 +231,7 @@ export function PromptPanel({
   // P1 — generate
   const [generateDescription, setGenerateDescription] = useState("");
   const [generateCategory, setGenerateCategory] = useState("general");
+  const [generateType, setGenerateType] = useState<ArtifactType>("system-message");
   const [generating, setGenerating] = useState(false);
 
   // P3 — versioning
@@ -313,6 +315,7 @@ export function PromptPanel({
   // ── Sync loadedPrompt to saveForm ─────────────────────────────────────────
   useEffect(() => {
     if (loadedPrompt) {
+      setLocalType(loadedPrompt.type || "system-message");
       setSaveForm({
         title: loadedPrompt.title,
         description: loadedPrompt.description || "",
@@ -324,6 +327,7 @@ export function PromptPanel({
         resultImageAlt: loadedPrompt.resultImageAlt || "",
       });
     } else {
+      setLocalType("system-message");
       setSaveForm({
         title: "",
         description: "",
@@ -336,6 +340,11 @@ export function PromptPanel({
       });
     }
   }, [loadedPrompt, queryTeamId]);
+
+  useEffect(() => {
+    setSaveForm((p) => ({ ...p, type: localType }));
+    setGenerateType(localType);
+  }, [localType]);
 
   // ── Debounced parent sync ─────────────────────────────────────────────────
   useEffect(() => {
@@ -383,7 +392,7 @@ export function PromptPanel({
     try {
       await streamSSE(
         "/api/prompts/generate",
-        { description: generateDescription, category: generateCategory },
+        { description: generateDescription, category: generateCategory, type: generateType },
         (chunk) => {
           generated += chunk;
           setLocalPrompt(generated);
@@ -846,7 +855,7 @@ export function PromptPanel({
 
       {/* Scrollable body */}
       <div className="flex-1 min-h-0 overflow-y-auto flex flex-col gap-4 p-4 bg-dots">
-        <div className="flex-1 min-h-48 flex flex-col rounded-2xl border border-border bg-background overflow-hidden relative">
+        <div className="flex-1 min-h-48 flex flex-col rounded-2xl border border-border bg-background overflow-hidden relative group">
           <Textarea
             value={localPrompt}
             onChange={(e) => setLocalPrompt(e.target.value)}
@@ -1113,11 +1122,26 @@ export function PromptPanel({
                 <select
                   value={generateCategory}
                   onChange={(e) => setGenerateCategory(e.target.value)}
-                  className="w-full h-11 px-3 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all"
+                  className="w-full h-11 px-3 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all mb-4"
                 >
                   {CATEGORIES.map((cat) => (
                     <option key={cat.value} value={cat.value}>
                       {cat.label}
+                    </option>
+                  ))}
+                </select>
+
+                <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block mb-1.5">
+                  Artifact Type
+                </label>
+                <select
+                  value={generateType}
+                  onChange={(e) => setGenerateType(e.target.value as ArtifactType)}
+                  className="w-full h-11 px-3 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all"
+                >
+                  {ARTIFACT_TYPES.map((type) => (
+                    <option key={type.value} value={type.value}>
+                      {type.label}
                     </option>
                   ))}
                 </select>

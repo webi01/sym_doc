@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Chat } from "@/types/chat";
+import { ArtifactType, ARTIFACT_TYPES } from "@/types/prompt";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -278,6 +279,7 @@ export function ChatPanel({
   const router = useRouter();
   const [showTeamModal, setShowTeamModal] = useState(false);
   const [input, setInput] = useState("");
+  const [chatArtifactType, setChatArtifactType] = useState<ArtifactType>("system-message");
   const [isTyping, setIsTyping] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showScrollBtn, setShowScrollBtn] = useState(false);
@@ -355,10 +357,16 @@ export function ChatPanel({
   }, [input]);
 
   const buildRefineModeSystemPrompt = () => {
+    const typeHint = chatArtifactType === "task-template" 
+      ? "a structured Task Template with variable placeholders like {{variable_name}}"
+      : chatArtifactType === "ai-skill"
+      ? "an AI Skill, providing highly specific instructions or a precise workflow for a single focused capability"
+      : "a comprehensive System Persona message";
+      
     if (!systemPrompt.trim()) {
-      return `You are an expert AI prompt engineer. Your job is to help the user create a system prompt for their AI assistant.\n\nRight now there is no system prompt loaded. When the user describes what they want, generate a complete, production-grade system prompt and reply in EXACTLY this format:\n\n[EXPLANATION]\n1-2 sentences explaining what kind of prompt you generated.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe full system prompt here.\n[/REFINED_PROMPT]\n\nFor the system prompt:\n- Start with "You are..." to define the AI's role\n- Include clear behavioral rules\n- Specify output format if relevant\n- Make it robust (no jailbreaks, clear constraints)\n- Return ONLY the format above, nothing else.`;
+      return `You are an expert AI prompt engineer. Your job is to help the user create a ${chatArtifactType.replace("-", " ")}.\n\nRight now there is no protocol loaded. When the user describes what they want, generate a complete, production-grade ${chatArtifactType.replace("-", " ")} that acts as ${typeHint}, and reply in EXACTLY this format:\n\n[EXPLANATION]\n1-2 sentences explaining what kind of prompt you generated.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe full ${chatArtifactType.replace("-", " ")} here.\n[/REFINED_PROMPT]\n\nRules:\n- Be specific, not generic. Include concrete rules and specs.\n- Make it robust.\n- Return ONLY the format above, nothing else.`;
     }
-    return `You are an expert prompt engineer helping the user improve their AI system prompt.\n\nThe user's current system prompt:\n<current_system_prompt>\n${systemPrompt}\n</current_system_prompt>\n\nWhen the user asks you to change, improve, or modify it, reply in EXACTLY this format:\n\n[EXPLANATION]\n1-3 sentences on what you changed and why.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe complete updated system prompt.\n[/REFINED_PROMPT]\n\nIf the user asks a clarifying question or wants to discuss the prompt, answer conversationally — omit the [REFINED_PROMPT] block. Never ask the user to "provide the prompt" — you already have it above.`;
+    return `You are an expert prompt engineer helping the user improve their AI ${chatArtifactType.replace("-", " ")}.\n\nThe user's current protocol:\n<current_protocol>\n${systemPrompt}\n</current_protocol>\n\nWhen the user asks you to change, improve, or modify it, you should ensure the output acts as ${typeHint}, and reply in EXACTLY this format:\n\n[EXPLANATION]\n1-3 sentences on what you changed and why.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe complete updated protocol.\n[/REFINED_PROMPT]\n\nIf the user asks a clarifying question or wants to discuss the prompt, answer conversationally — omit the [REFINED_PROMPT] block. Never ask the user to "provide the prompt" — you already have it above.`;
   };
 
   const handleSend = async (customInput?: string) => {
@@ -751,8 +759,8 @@ export function ChatPanel({
             </p>
             <p className="text-sm font-sans font-medium text-muted-foreground mb-6 sm:mb-10 text-center">
               {systemPrompt
-                ? "System prompt loaded — ask me to refine it, or describe changes you want"
-                : "Describe what you need and I'll generate a system prompt for you"}
+                ? `Protocol loaded — ask me to refine it, or describe changes you want`
+                : `Describe what you need and I'll generate a ${chatArtifactType.replace("-", " ")} for you`}
             </p>
             <div className="space-y-3 w-full max-w-lg">
               {(systemPrompt
@@ -987,22 +995,35 @@ export function ChatPanel({
               onKeyDown={handleKeyDown}
               placeholder={
                 systemPrompt
-                  ? "Ask me to refine, improve, or change the system prompt…"
-                  : "Describe what you need and I'll generate a system prompt…"
+                  ? `Ask me to refine, improve, or change the ${chatArtifactType.replace("-", " ")}…`
+                  : `Describe what you need and I'll generate a ${chatArtifactType.replace("-", " ")}…`
               }
-              className="flex-1 resize-none bg-transparent border-0 outline-none focus-visible:ring-0 focus-visible:border-0 p-2 text-sm min-h-[38px] max-h-50 overflow-y-auto"
+              className="flex-1 resize-none bg-transparent border-0 outline-none focus-visible:ring-0 focus-visible:border-0 p-2 pl-3 text-sm min-h-[38px] max-h-50 overflow-y-auto"
               rows={1}
               disabled={isTyping}
               style={{ height: "38px" }}
             />
-            <Button
-              onClick={() => handleSend()}
-              size="icon"
-              disabled={!input.trim() || isTyping}
-              className="rounded-xl border border-border/10 h-9 w-9 bg-primary text-primary-foreground hover:bg-primary/90 transition-all shrink-0 ml-1.5 self-end disabled:opacity-40 disabled:cursor-not-allowed shadow-none"
-            >
-              <Send className="h-4.5 w-4.5" />
-            </Button>
+            <div className="flex items-center gap-3 shrink-0 self-end mr-1 mb-0.5 ml-2">
+              <select
+                value={chatArtifactType}
+                onChange={(e) => setChatArtifactType(e.target.value as ArtifactType)}
+                title="Artifact Type"
+                className="bg-transparent text-muted-foreground hover:text-foreground text-[10px] uppercase tracking-widest font-sans font-bold focus:outline-none cursor-pointer appearance-none py-1.5 transition-colors"
+                style={{ paddingRight: "16px", backgroundImage: "url(\"data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right center", backgroundSize: "12px" }}
+              >
+                {ARTIFACT_TYPES.map((t) => (
+                  <option key={t.value} value={t.value}>{t.label}</option>
+                ))}
+              </select>
+              <Button
+                onClick={() => handleSend()}
+                size="icon"
+                disabled={!input.trim() || isTyping}
+                className="rounded-xl border border-border/10 h-8 w-8 bg-primary text-primary-foreground hover:bg-primary/90 transition-all shrink-0 disabled:opacity-40 disabled:cursor-not-allowed shadow-none"
+              >
+                <Send className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         </div>
       </div>

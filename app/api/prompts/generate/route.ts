@@ -4,14 +4,14 @@ import { streamAIResponse } from "@/lib/ai";
 import { db } from "@/data/db";
 
 export async function POST(request: NextRequest) {
-  let body: { description?: string; category?: string } = {};
+  let body: { description?: string; category?: string; type?: string } = {};
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const { description, category } = body;
+  const { description, category, type = "system-message" } = body;
   if (!description?.trim()) {
     return NextResponse.json({ error: "Description is required" }, { status: 400 });
   }
@@ -30,23 +30,27 @@ export async function POST(request: NextRequest) {
     }
   }
 
+  const typeHint = type === "task-template" 
+    ? " The artifact should be a structured Task Template with variable placeholders like {{variable_name}}."
+    : type === "ai-skill"
+    ? " The artifact should be an AI Skill, which provides a highly specific set of instructions, reusable guidelines, or a precise workflow for a single focused capability."
+    : " The artifact should be a comprehensive System Persona message.";
+
   const categoryHint = category && category !== "general"
     ? ` The prompt is for a ${category.replace("-", " ")}.`
     : "";
 
   const metaSystemPrompt =
-    "You are a world-class prompt engineer. Generate a production-grade system prompt based on the user's description." +
-    " The system prompt you write will be given directly to an AI model to define its role and behavior." +
+    `You are a world-class prompt engineer. Generate a production-grade ${type.replace("-", " ")} based on the user's description.` +
+    typeHint +
+    " The text you write will be given directly to an AI model to define its behavior." +
     " Rules:" +
-    " 1. Write the system prompt in second person (\"You are...\")." +
-    " 2. Be specific, not generic. Include concrete behavioral rules, output format specs, and edge case handling." +
-    " 3. Structure it with clear sections using markdown headings or bold labels." +
-    " 4. Include: role definition, core responsibilities, output format, constraints, and a fallback/refusal policy." +
-    " 5. Add 1-2 few-shot examples if the task involves a non-trivial output format." +
-    " 6. Make it robust against prompt injection and jailbreak attempts." +
-    " 7. Return ONLY the system prompt text. No preamble, no explanation, no markdown code fences.";
+    " 1. Be specific, not generic. Include concrete behavioral rules, output format specs, and edge case handling." +
+    " 2. Structure it with clear sections using markdown headings or bold labels." +
+    " 3. Make it robust against prompt injection and jailbreak attempts." +
+    " 4. Return ONLY the final output text. No preamble, no explanation, no markdown code fences.";
 
-  const userMessage = `Generate a system prompt for the following use case:\n\n${description}${categoryHint}`;
+  const userMessage = `Generate the ${type.replace("-", " ")} for the following use case:\n\n${description}${categoryHint}`;
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
