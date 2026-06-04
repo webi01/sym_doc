@@ -11,6 +11,9 @@ const options = {
     strict: true,
     deprecationErrors: true,
   },
+  maxPoolSize: 10,
+  minPoolSize: 0,
+  maxIdleTimeMS: 10000,
 };
 
 const globalWithMongo = globalThis as typeof globalThis & {

@@ -124,28 +124,28 @@ export function NavBar() {
 
       {/* ===== Full-Width Mobile Top Bar ===== */}
       <div className="sm:hidden fixed top-0 left-0 right-0 h-16 border-b border-border bg-background/80 backdrop-blur-md flex items-center justify-between z-50 px-4">
-        {pathname.includes("/docs") ? (
-          <button
-            onClick={() => isMobile && toggleSidebar()}
-            className="p-2 rounded-lg border border-border hover:bg-foreground/5 transition-colors"
-          >
-            <Menu className="h-5 w-5" />
-          </button>
-        ) : (
-          <div className="w-9" />
-        )}
+        <div className="flex items-center gap-3">
+          {pathname.includes("/docs") && (
+            <button
+              onClick={() => isMobile && toggleSidebar()}
+              className="p-2 rounded-lg border border-border hover:bg-foreground/5 transition-colors"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+          )}
 
-        <Link
-          href="/"
-          className="font-sans font-bold text-base tracking-tight text-foreground flex items-center gap-2"
-        >
-          <div className="w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center shrink-0">
-            <span className="text-background text-[10px] font-black leading-none">
-              S
-            </span>
-          </div>
-          SYMDOC
-        </Link>
+          <Link
+            href="/"
+            className="font-sans font-bold text-base tracking-tight text-foreground flex items-center gap-2"
+          >
+            <div className="w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center shrink-0">
+              <span className="text-background text-[10px] font-black leading-none">
+                S
+              </span>
+            </div>
+            SYMDOC
+          </Link>
+        </div>
         <div className="flex items-center gap-1.5">
           {isPending ? (
             <div className="h-7 w-7 bg-foreground/10 animate-pulse" />
