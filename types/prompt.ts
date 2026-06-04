@@ -17,7 +17,7 @@ export const ARTIFACT_TYPES: {
   },
   {
     value: "ai-skill",
-    label: "Skill",
+    label: "Skillq",
     description: "Reusable custom guidelines, instructions, or actions",
   },
 ];
