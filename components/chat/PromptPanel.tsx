@@ -377,7 +377,6 @@ export function PromptPanel({
   };
 
   const restoreVersion = (content: string) => {
-    saveVersion(localPrompt, "Before restore");
     setLocalPrompt(content);
     onChange(content);
     setShowVersions(false);
@@ -928,9 +927,9 @@ export function PromptPanel({
                   }}
                   variant="outline"
                   size="sm"
-                  className="font-mono text-[9px] uppercase tracking-wider border-2 border-foreground h-6 rounded-none font-bold bg-background hover:bg-destructive hover:text-white hover:border-destructive transition-all px-2"
+                  className="font-sans text-[10px] border border-border h-7 rounded-lg font-semibold bg-background hover:bg-destructive hover:text-white hover:border-destructive transition-all px-3"
                 >
-                  <RotateCcw className="w-2.5 h-2.5 mr-1" />
+                  <RotateCcw className="w-2.5 h-2.5 mr-1.5" />
                   Undo
                 </Button>
               </div>
@@ -941,31 +940,32 @@ export function PromptPanel({
 
         {/* Version history — P3 */}
         {versions.length > 0 && (
-          <div className="shrink-0">
+          <div className="shrink-0 border border-border bg-card rounded-2xl overflow-hidden mt-2">
             <button
               onClick={() => setShowVersions((v) => !v)}
-              className="w-full flex items-center justify-between px-3 py-2 border-2 border-foreground/30 text-foreground/60 hover:text-foreground hover:border-foreground transition-colors"
+              className="w-full flex items-center justify-between px-4 py-3 bg-accent/5 hover:bg-accent/10 transition-colors text-foreground"
             >
-              <span className="flex items-center gap-2 text-[10px] font-mono font-bold uppercase tracking-widest">
-                <History className="w-3 h-3" />
+              <span className="flex items-center gap-2 text-[11px] font-sans font-bold">
+                <History className="w-3.5 h-3.5 text-accent" />
                 Version History ({versions.length})
               </span>
               <ChevronDown
-                className={`w-3 h-3 transition-transform ${showVersions ? "rotate-180" : ""}`}
+                className={`w-3.5 h-3.5 text-muted-foreground transition-transform ${showVersions ? "rotate-180" : ""}`}
               />
             </button>
             {showVersions && (
-              <div className="border-2 border-t-0 border-foreground/30 divide-y divide-foreground/10 max-h-48 overflow-y-auto">
+              <div className="divide-y divide-border/60 max-h-48 overflow-y-auto border-t border-border">
                 {versions.map((v, i) => (
-                  <div
+                  <button
                     key={i}
-                    className="flex items-center justify-between px-3 py-2 hover:bg-foreground/5"
+                    onClick={() => restoreVersion(v.content)}
+                    className="w-full text-left flex items-center justify-between px-4 py-2.5 hover:bg-foreground/5 transition-colors cursor-pointer group"
                   >
                     <div className="min-w-0">
-                      <p className="text-[10px] font-mono font-bold truncate text-foreground">
+                      <p className="text-[11px] font-sans font-bold truncate text-foreground group-hover:text-accent transition-colors">
                         {v.label}
                       </p>
-                      <p className="text-[9px] font-mono text-foreground/40">
+                      <p className="text-[10px] font-sans font-medium text-muted-foreground mt-0.5">
                         {new Date(v.at).toLocaleTimeString([], {
                           hour: "2-digit",
                           minute: "2-digit",
@@ -974,15 +974,12 @@ export function PromptPanel({
                         {v.content.length} chars
                       </p>
                     </div>
-                    <Button
-                      onClick={() => restoreVersion(v.content)}
-                      variant="outline"
-                      size="sm"
-                      className="text-[9px] font-mono font-bold uppercase rounded-none border border-foreground/30 h-6 px-2 hover:border-foreground hover:bg-foreground hover:text-background transition-all shrink-0 ml-2"
+                    <span
+                      className="text-[10px] font-sans font-bold rounded-lg border border-border h-7 px-3 flex items-center justify-center bg-background group-hover:border-accent group-hover:bg-accent group-hover:text-accent-foreground transition-all shrink-0 ml-2"
                     >
                       Restore
-                    </Button>
-                  </div>
+                    </span>
+                  </button>
                 ))}
               </div>
             )}

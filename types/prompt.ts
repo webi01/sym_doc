@@ -7,17 +7,17 @@ export const ARTIFACT_TYPES: {
 }[] = [
   {
     value: "system-message",
-    label: "System Message",
+    label: "System",
     description: "Defines the AI's core behavior, rules, and persona",
   },
   {
     value: "task-template",
-    label: "Task Template",
+    label: "Task",
     description: "Structured prompt with variable slots for users to run",
   },
   {
     value: "ai-skill",
-    label: "AI Skill",
+    label: "Skill",
     description: "Reusable custom guidelines, instructions, or actions",
   },
 ];
