@@ -5,7 +5,7 @@ import { Button } from "./ui/button";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Menu, Home, MessageSquare, Search, Folder, Info, Users } from "lucide-react";
+import { Menu, Home, MessageSquare, Search, Folder, Info, Users, HelpCircle } from "lucide-react";
 import { useSidebar } from "./ui/sidebar";
 import { ProfileMenu } from "./profilemenu";
 import { authClient } from "@/lib/auth-client";
@@ -16,6 +16,7 @@ const navItems = [
   { title: "Workspace", href: "/my-prompts", icon: Folder },
   { title: "Teams", href: "/teams", icon: Users },
   { title: "About", href: "/about", icon: Info },
+  { title: "Support", href: "/support", icon: HelpCircle },
 ];
 
 export function NavBar() {
@@ -190,10 +191,10 @@ export function NavBar() {
         <div className="flex items-center justify-around h-full w-full">
           {navItems
             .filter((item) => {
-              if (item.href === "/my-prompts" && !session?.user) return false;
+              if ((item.href === "/my-prompts" || item.href === "/teams") && !session?.user) return false;
               return true;
             })
-            .slice(0, 5)
+            .slice(0, 6)
             .map((item) => {
               const isActive =
                 pathname === item.href ||

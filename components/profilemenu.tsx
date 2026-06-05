@@ -8,9 +8,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
-import { LogOut, Settings } from "lucide-react";
+import { LogOut, Settings, LifeBuoy } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { openSettingsModal } from "./SettingsModal";
+import Link from "next/link";
 
 interface ProfileMenuProps {
   name: string | undefined;
@@ -64,6 +65,13 @@ export function ProfileMenu({ name, image, onOpenSettings }: ProfileMenuProps) {
           <Settings className="h-4 w-4" />
           Settings
         </DropdownMenuItem>
+
+        <Link href="/support">
+          <DropdownMenuItem className="flex items-center gap-2 cursor-pointer">
+            <LifeBuoy className="h-4 w-4" />
+            Help & Support
+          </DropdownMenuItem>
+        </Link>
 
         <DropdownMenuSeparator />
         <DropdownMenuItem

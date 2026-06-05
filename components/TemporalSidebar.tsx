@@ -1,6 +1,6 @@
 "use client";
 
-import { History, Pin, Search, PlusCircle, Settings, Box, LogIn } from "lucide-react";
+import { History, Pin, Search, PlusCircle, Settings, Box, LogIn, LifeBuoy } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -77,6 +77,7 @@ export function TemporalSidebar() {
       <div className="p-3 border-t border-border mt-auto font-sans bg-card/50">
         <SidebarItem href="/my-prompts" title="My Workspace (Vault)" icon={<Box className="w-4 h-4 mr-2 text-muted-foreground" />} />
         <SidebarItem href="/discover" title="Global Registry" icon={<Search className="w-4 h-4 mr-2 text-muted-foreground" />} />
+        <SidebarItem href="/support" title="Support & Help" icon={<LifeBuoy className="w-4 h-4 mr-2 text-muted-foreground" />} />
         <button 
           onClick={openSettingsModal}
           className="flex items-center w-full px-3 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-foreground/5 rounded-lg transition-colors"
