@@ -287,9 +287,17 @@ export function ChatPanel({
   const [showContextModal, setShowContextModal] = useState(false);
   const [input, setInput] = useState("");
   const [newChatContextFiles, setNewChatContextFiles] = useState<{ id: string; name: string; content: string }[]>([]);
+  // We need local state to trigger rerenders when files are optimistically added/removed
+  const [localContextFiles, setLocalContextFiles] = useState<{ id: string; name: string; content: string }[]>(chat?.contextFiles || []);
+  const [isUploadingContext, setIsUploadingContext] = useState(false);
   const [chatArtifactType, setChatArtifactType] = useState<ArtifactType>("system-message");
 
-  const contextFiles = chat?.contextFiles || newChatContextFiles;
+  // Keep local context synced with props if chat changes
+  useEffect(() => {
+    setLocalContextFiles(chat?.contextFiles || []);
+  }, [chat?.id, chat?.contextFiles]);
+
+  const contextFiles = chat?.id ? localContextFiles : newChatContextFiles;
   
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -310,9 +318,8 @@ export function ChatPanel({
       
       setNewChatContextFiles([]);
       
-      // Optimitically update the chat object contextFiles (in practice the parent component might need to refetch, but we can do a local patch here or just let the app reload it later. 
-      // Actually ChatLayout refetches on activeChatId change, but doing it optimistically is better.
       chat.contextFiles = mergedFiles;
+      setLocalContextFiles(mergedFiles);
     }
   }, [chat?.id, newChatContextFiles]);
 
@@ -323,15 +330,30 @@ export function ChatPanel({
       toast.error("File is too large (max 2MB)");
       return;
     }
+    
+    setIsUploadingContext(true);
+    
     const reader = new FileReader();
     reader.onload = async () => {
       const content = reader.result as string;
+      
+      // Prevent exact duplicate files (by name and content)
+      const currentFiles = chat?.id ? localContextFiles : newChatContextFiles;
+      const isDuplicate = currentFiles.some(f => f.name === file.name && f.content.length === content.length);
+      
+      if (isDuplicate) {
+        toast.info(`"${file.name}" is already attached`);
+        setIsUploadingContext(false);
+        return;
+      }
+
       const newFile = { id: crypto.randomUUID(), name: file.name, content };
       
       if (chat?.id) {
-        const updatedFiles = [...(chat.contextFiles || []), newFile];
+        const updatedFiles = [...localContextFiles, newFile];
         // Optimistic update
         chat.contextFiles = updatedFiles;
+        setLocalContextFiles(updatedFiles);
         
         try {
           await fetch(`/api/chats/${chat.id}`, {
@@ -342,13 +364,23 @@ export function ChatPanel({
           toast.success(`Attached ${file.name}`);
         } catch {
           toast.error("Failed to save context file");
+          // Revert on failure
+          const revertedFiles = localContextFiles.filter(f => f.id !== newFile.id);
+          chat.contextFiles = revertedFiles;
+          setLocalContextFiles(revertedFiles);
+        } finally {
+          setIsUploadingContext(false);
         }
       } else {
         setNewChatContextFiles((prev) => [...prev, newFile]);
         toast.success(`Attached ${file.name}`);
+        setIsUploadingContext(false);
       }
     };
-    reader.onerror = () => toast.error("Failed to read file");
+    reader.onerror = () => {
+      toast.error("Failed to read file");
+      setIsUploadingContext(false);
+    }
     reader.readAsText(file);
     // clear input so same file can be selected again
     e.target.value = "";
@@ -356,9 +388,11 @@ export function ChatPanel({
 
   const removeContextFile = async (fileId: string) => {
     if (chat?.id) {
-      const updatedFiles = (chat.contextFiles || []).filter(f => f.id !== fileId);
+      const updatedFiles = localContextFiles.filter(f => f.id !== fileId);
       // Optimistic update
+      const previousFiles = [...localContextFiles];
       chat.contextFiles = updatedFiles;
+      setLocalContextFiles(updatedFiles);
       
       try {
         await fetch(`/api/chats/${chat.id}`, {
@@ -368,6 +402,8 @@ export function ChatPanel({
         });
       } catch {
         toast.error("Failed to remove context file");
+        chat.contextFiles = previousFiles;
+        setLocalContextFiles(previousFiles);
       }
     } else {
       setNewChatContextFiles((prev) => prev.filter(f => f.id !== fileId));
@@ -1214,15 +1250,22 @@ export function ChatPanel({
               )}
 
               <div>
-                <label className="cursor-pointer flex flex-col items-center justify-center gap-2 border-2 border-dashed border-border rounded-xl p-6 hover:bg-foreground/5 hover:border-accent/40 transition-all text-muted-foreground hover:text-foreground">
-                  <Upload className="w-6 h-6" />
-                  <span className="text-xs font-semibold font-sans">Click to upload (.md, .txt, .json, .csv)</span>
-                  <span className="text-[10px] font-sans opacity-70">Max 2MB per file</span>
+                <label className={`cursor-pointer flex flex-col items-center justify-center gap-2 border-2 border-dashed rounded-xl p-6 transition-all ${isUploadingContext ? "border-accent/40 bg-accent/5" : "border-border hover:bg-foreground/5 hover:border-accent/40 text-muted-foreground hover:text-foreground"}`}>
+                  {isUploadingContext ? (
+                    <Loader2 className="w-6 h-6 animate-spin text-accent" />
+                  ) : (
+                    <Upload className="w-6 h-6" />
+                  )}
+                  <span className="text-xs font-semibold font-sans">
+                    {isUploadingContext ? "Uploading and extracting text..." : "Click to upload (.md, .txt, .json, .csv)"}
+                  </span>
+                  {!isUploadingContext && <span className="text-[10px] font-sans opacity-70">Max 2MB per file</span>}
                   <input
                     type="file"
                     accept=".md,.txt,.json,.csv"
                     className="hidden"
                     onChange={handleContextFileUpload}
+                    disabled={isUploadingContext}
                   />
                 </label>
               </div>
