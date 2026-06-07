@@ -7,16 +7,21 @@ import { streamAIResponse } from "@/lib/ai";
  * Streams AI reply in same SSE format as POST /api/chats/[id]/messages.
  */
 export async function POST(request: NextRequest) {
-  let body: { systemPrompt?: string; messages?: { role: string; content: string }[]; content?: string };
+  let body: { systemPrompt?: string; messages?: { role: string; content: string }[]; content?: string; contextText?: string };
   try {
     body = await request.json();
   } catch {
     return new Response(JSON.stringify({ error: "Invalid JSON" }), { status: 400 });
   }
 
-  const systemPrompt = body.systemPrompt ?? "";
+  let systemPrompt = body.systemPrompt ?? "";
   const messages = Array.isArray(body.messages) ? body.messages : [];
   const content = body.content;
+  const contextText = body.contextText;
+
+  if (contextText) {
+    systemPrompt += `\n\n[USER PROVIDED BACKGROUND CONTEXT]\n${contextText}\n[/USER PROVIDED BACKGROUND CONTEXT]`;
+  }
 
   if (typeof content !== "string" || !content.trim()) {
     return new Response(JSON.stringify({ error: "Message content is required" }), { status: 400 });

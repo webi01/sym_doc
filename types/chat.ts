@@ -1,3 +1,9 @@
+export interface ContextFile {
+  id: string;
+  name: string;
+  content: string;
+}
+
 export interface Message {
   id: string;
   chatId: string;
@@ -12,6 +18,7 @@ export interface Chat {
   title: string;
   loadedPromptId: string | null;
   systemPromptSnapshot: string;
+  contextFiles?: ContextFile[];
   createdAt: number;
   updatedAt: number;
 }
@@ -24,9 +31,11 @@ export interface CreateChatInput {
   title?: string;
   loadedPromptId?: string | null;
   systemPromptSnapshot?: string;
+  contextFiles?: ContextFile[];
 }
 
 export interface UpdateChatInput {
   title?: string;
   systemPromptSnapshot?: string;
+  contextFiles?: ContextFile[];
 }

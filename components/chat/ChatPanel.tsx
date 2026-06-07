@@ -5,6 +5,7 @@ import { Chat } from "@/types/chat";
 import { ArtifactType, ARTIFACT_TYPES } from "@/types/prompt";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
 import {
   Send,
   Bot,
@@ -23,7 +24,12 @@ import {
   Shield,
   Users,
   ChevronsUpDown,
-  Settings
+  Settings,
+  Paperclip,
+  X,
+  Database,
+  Upload,
+  Trash2
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -60,7 +66,7 @@ interface ChatPanelProps {
   onTogglePrompt: () => void;
   onToggleSidebar?: () => void;
   isGuest?: boolean;
-  onNewChat?: () => void;
+  onNewChat?: (firstMessage?: string) => void;
   onLoadPromptFromChat?: (content: string) => void;
   isLoading?: boolean;
   isLayoutLoading?: boolean;
@@ -278,8 +284,12 @@ export function ChatPanel({
 }: ChatPanelProps) {
   const router = useRouter();
   const [showTeamModal, setShowTeamModal] = useState(false);
+  const [showContextModal, setShowContextModal] = useState(false);
   const [input, setInput] = useState("");
+  const [newChatContextFiles, setNewChatContextFiles] = useState<{ id: string; name: string; content: string }[]>([]);
   const [chatArtifactType, setChatArtifactType] = useState<ArtifactType>("system-message");
+
+  const contextFiles = chat?.contextFiles || newChatContextFiles;
   
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -287,6 +297,82 @@ export function ChatPanel({
       if (stored) setChatArtifactType(stored);
     }
   }, []);
+
+  // Migrate newChatContextFiles to the backend once a chat is created
+  useEffect(() => {
+    if (chat?.id && newChatContextFiles.length > 0) {
+      const mergedFiles = [...(chat.contextFiles || []), ...newChatContextFiles];
+      fetch(`/api/chats/${chat.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contextFiles: mergedFiles }),
+      }).catch(console.error);
+      
+      setNewChatContextFiles([]);
+      
+      // Optimitically update the chat object contextFiles (in practice the parent component might need to refetch, but we can do a local patch here or just let the app reload it later. 
+      // Actually ChatLayout refetches on activeChatId change, but doing it optimistically is better.
+      chat.contextFiles = mergedFiles;
+    }
+  }, [chat?.id, newChatContextFiles]);
+
+  const handleContextFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 2_000_000) {
+      toast.error("File is too large (max 2MB)");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const content = reader.result as string;
+      const newFile = { id: crypto.randomUUID(), name: file.name, content };
+      
+      if (chat?.id) {
+        const updatedFiles = [...(chat.contextFiles || []), newFile];
+        // Optimistic update
+        chat.contextFiles = updatedFiles;
+        
+        try {
+          await fetch(`/api/chats/${chat.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contextFiles: updatedFiles }),
+          });
+          toast.success(`Attached ${file.name}`);
+        } catch {
+          toast.error("Failed to save context file");
+        }
+      } else {
+        setNewChatContextFiles((prev) => [...prev, newFile]);
+        toast.success(`Attached ${file.name}`);
+      }
+    };
+    reader.onerror = () => toast.error("Failed to read file");
+    reader.readAsText(file);
+    // clear input so same file can be selected again
+    e.target.value = "";
+  };
+
+  const removeContextFile = async (fileId: string) => {
+    if (chat?.id) {
+      const updatedFiles = (chat.contextFiles || []).filter(f => f.id !== fileId);
+      // Optimistic update
+      chat.contextFiles = updatedFiles;
+      
+      try {
+        await fetch(`/api/chats/${chat.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contextFiles: updatedFiles }),
+        });
+      } catch {
+        toast.error("Failed to remove context file");
+      }
+    } else {
+      setNewChatContextFiles((prev) => prev.filter(f => f.id !== fileId));
+    }
+  };
 
   const handleArtifactTypeChange = (val: string) => {
     const type = val as ArtifactType;
@@ -334,7 +420,7 @@ export function ChatPanel({
           sessionStorage.setItem("chatCreationLock", "true");
           setTimeout(() => sessionStorage.removeItem("chatCreationLock"), 5000);
           
-          onNewChat();
+          onNewChat(pending);
         }
       }
       return;
@@ -404,7 +490,7 @@ export function ChatPanel({
       creatingChatRef.current = true;
       setIsTyping(true);
       
-      onNewChat?.();
+      onNewChat?.(textToSend);
       return;
     }
 
@@ -430,6 +516,11 @@ export function ChatPanel({
       ? "/api/guest/stream"
       : `/api/chats/${chat!.id}/messages`;
 
+    const combinedContextText = contextFiles
+      .map(f => `--- FILE: ${f.name} ---\n${f.content}`)
+      .join("\n\n");
+
+    // Send purely the user message to be saved
     const body = isGuest
       ? {
           systemPrompt: refineModeOn
@@ -437,14 +528,19 @@ export function ChatPanel({
             : systemPrompt,
           messages: conversationHistory,
           content: userMessage.content,
+          contextText: combinedContextText || undefined,
         }
       : refineModeOn
         ? {
             content: userMessage.content,
             systemPromptOverride: buildRefineModeSystemPrompt(),
             responseFormat: "prompt-refine" as const,
+            contextText: combinedContextText || undefined,
           }
-        : { content: userMessage.content };
+        : { 
+            content: userMessage.content,
+            contextText: combinedContextText || undefined,
+          };
 
     try {
       const response = await fetch(url, {
@@ -700,6 +796,22 @@ export function ChatPanel({
         </div>
 
         <div className="flex items-center gap-2">
+          {/* Knowledge Base Modal Trigger */}
+          <Button
+            onClick={() => setShowContextModal(true)}
+            variant="secondary"
+            size="sm"
+            className="h-8 px-2 flex items-center justify-center gap-1.5 text-[10px] font-sans font-bold bg-transparent border-transparent hover:bg-foreground/5 hover:text-foreground shadow-none text-muted-foreground rounded-lg transition-all hidden sm:flex"
+          >
+            <Database className="w-3.5 h-3.5" />
+            Knowledge Base
+            {contextFiles.length > 0 && (
+              <span className="bg-accent text-accent-foreground px-1.5 py-0.5 rounded-md text-[9px] leading-none ml-0.5">
+                {contextFiles.length}
+              </span>
+            )}
+          </Button>
+
           {/* Global Registry Shortcut inside ChatPanel Header */}
           <Button
             onClick={() => router.push("/discover")}
@@ -707,7 +819,7 @@ export function ChatPanel({
             size="sm"
             className="h-8 text-[10px] font-sans font-bold bg-transparent shadow-none text-muted-foreground hover:bg-foreground/5 hover:text-foreground hidden sm:flex"
           >
-            <Search className="w-3.5 h-3.5 mr-1.5" />
+            <Sparkles className="w-3.5 h-3.5 mr-1.5" />
             Registry
           </Button>
           
@@ -1052,6 +1164,79 @@ export function ChatPanel({
           onTeamUpdated={onTeamUpdated}
           onTeamDeleted={onTeamDeleted}
         />
+      )}
+
+      {showContextModal && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-150">
+          <div className="bg-card border border-border rounded-3xl w-full max-w-md shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+            <div className="p-5 border-b border-border flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Database className="w-5 h-5 text-accent" />
+                <h3 className="font-bold font-sans tracking-tight text-lg text-foreground">
+                  Knowledge Base
+                </h3>
+              </div>
+              <button 
+                onClick={() => setShowContextModal(false)}
+                className="p-1.5 rounded-full hover:bg-foreground/5 text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-6 space-y-4">
+              <p className="text-sm font-sans text-muted-foreground leading-relaxed">
+                Attach files to serve as background context for this chat session. The AI will read these files before responding.
+              </p>
+              
+              {contextFiles.length > 0 && (
+                <div className="space-y-2">
+                  <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block">
+                    Attached Files
+                  </label>
+                  <div className="flex flex-col gap-2 max-h-40 overflow-y-auto pr-2">
+                    {contextFiles.map((f) => (
+                      <div key={f.id} className="flex items-center justify-between bg-accent/10 border border-accent/20 px-3 py-2 rounded-xl">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <FileText className="w-4 h-4 text-accent shrink-0" />
+                          <span className="text-xs font-sans font-medium text-foreground truncate">{f.name}</span>
+                        </div>
+                        <button 
+                          onClick={() => removeContextFile(f.id)}
+                          className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-full p-1 transition-colors shrink-0"
+                          title="Remove file"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <label className="cursor-pointer flex flex-col items-center justify-center gap-2 border-2 border-dashed border-border rounded-xl p-6 hover:bg-foreground/5 hover:border-accent/40 transition-all text-muted-foreground hover:text-foreground">
+                  <Upload className="w-6 h-6" />
+                  <span className="text-xs font-semibold font-sans">Click to upload (.md, .txt, .json, .csv)</span>
+                  <span className="text-[10px] font-sans opacity-70">Max 2MB per file</span>
+                  <input
+                    type="file"
+                    accept=".md,.txt,.json,.csv"
+                    className="hidden"
+                    onChange={handleContextFileUpload}
+                  />
+                </label>
+              </div>
+            </div>
+            <div className="p-4 border-t border-border flex justify-end bg-muted/20">
+              <Button
+                onClick={() => setShowContextModal(false)}
+                className="font-sans font-bold text-xs h-10 px-6 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-all shadow-none"
+              >
+                Done
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

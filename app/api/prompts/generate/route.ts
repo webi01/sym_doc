@@ -4,14 +4,14 @@ import { streamAIResponse } from "@/lib/ai";
 import { db } from "@/data/db";
 
 export async function POST(request: NextRequest) {
-  let body: { description?: string; category?: string; type?: string } = {};
+  let body: { description?: string; category?: string; type?: string; contextText?: string } = {};
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  const { description, category, type = "system-message" } = body;
+  const { description, category, type = "system-message", contextText } = body;
   if (!description?.trim()) {
     return NextResponse.json({ error: "Description is required" }, { status: 400 });
   }
@@ -48,9 +48,10 @@ export async function POST(request: NextRequest) {
     " 1. Be specific, not generic. Include concrete behavioral rules, output format specs, and edge case handling." +
     " 2. Structure it with clear sections using markdown headings or bold labels." +
     " 3. Make it robust against prompt injection and jailbreak attempts." +
-    " 4. Return ONLY the final output text. No preamble, no explanation, no markdown code fences.";
+    " 4. If the user's description and context lack critical information to build a high-quality artifact, DO NOT generate the prompt. Instead, start your response exactly with the prefix \`NEEDS_INFO:\` followed by 1-3 extremely concise, direct questions as a bulleted list to gather what you need. Do not explain yourself." +
+    " 5. If you have enough context, return ONLY the final output text. No preamble, no explanation, no markdown code fences.";
 
-  const userMessage = `Generate the ${type.replace("-", " ")} for the following use case:\n\n${description}${categoryHint}`;
+  const userMessage = `Generate the ${type.replace("-", " ")} for the following use case:\n\n${description}${categoryHint}${contextText ? `\n\nBackground Context provided by user:\n\n${contextText}` : ""}`;
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({

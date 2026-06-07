@@ -25,6 +25,7 @@ export async function getChats(userId: string): Promise<Chat[]> {
     title: c.title,
     loadedPromptId: c.loadedPromptId,
     systemPromptSnapshot: c.systemPromptSnapshot,
+    contextFiles: c.contextFiles || [],
     createdAt: c.createdAt,
     updatedAt: c.updatedAt,
   }));
@@ -42,6 +43,7 @@ export async function getChatById(id: string, userId: string): Promise<Chat | nu
       title: chat.title,
       loadedPromptId: chat.loadedPromptId,
       systemPromptSnapshot: chat.systemPromptSnapshot,
+      contextFiles: chat.contextFiles || [],
       createdAt: chat.createdAt,
       updatedAt: chat.updatedAt,
     };
@@ -69,6 +71,7 @@ export async function getChatWithMessages(id: string, userId: string): Promise<C
       title: chat.title,
       loadedPromptId: chat.loadedPromptId,
       systemPromptSnapshot: chat.systemPromptSnapshot,
+      contextFiles: chat.contextFiles || [],
       createdAt: chat.createdAt,
       updatedAt: chat.updatedAt,
       messages: messages.map((m: MessageDocument) => ({
@@ -94,6 +97,7 @@ export async function createChat(userId: string, input: CreateChatInput): Promis
     title: input.title || "New Chat",
     loadedPromptId: input.loadedPromptId || null,
     systemPromptSnapshot: input.systemPromptSnapshot || "",
+    contextFiles: input.contextFiles || [],
     createdAt: now,
     updatedAt: now,
   };
@@ -106,6 +110,7 @@ export async function createChat(userId: string, input: CreateChatInput): Promis
     title: chatDoc.title,
     loadedPromptId: chatDoc.loadedPromptId,
     systemPromptSnapshot: chatDoc.systemPromptSnapshot,
+    contextFiles: chatDoc.contextFiles || [],
     createdAt: chatDoc.createdAt,
     updatedAt: chatDoc.updatedAt,
   };
@@ -132,6 +137,7 @@ export async function updateChat(id: string, userId: string, input: UpdateChatIn
     title: result.title,
     loadedPromptId: result.loadedPromptId,
     systemPromptSnapshot: result.systemPromptSnapshot,
+    contextFiles: result.contextFiles || [],
     createdAt: result.createdAt,
     updatedAt: result.updatedAt,
   };

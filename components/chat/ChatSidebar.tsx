@@ -43,7 +43,7 @@ interface ChatSidebarProps {
   chats: Chat[];
   currentChatId: string | null;
   onSelectChat: (id: string) => void;
-  onNewChat: () => void;
+  onNewChat: (firstMessage?: string) => void;
   onDeleteChat: (id: string) => void;
   onRenameChat: (id: string, title: string) => void;
   isLoading: boolean;
@@ -297,7 +297,7 @@ export function ChatSidebar({
             </span>
             {!isGuest && (
               <Button
-                onClick={onNewChat}
+                onClick={() => onNewChat()}
                 variant="outline"
                 size="sm"
                 title="Create New Conversation"

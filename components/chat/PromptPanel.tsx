@@ -233,6 +233,8 @@ export function PromptPanel({
   const [generateCategory, setGenerateCategory] = useState("general");
   const [generateType, setGenerateType] = useState<ArtifactType>("system-message");
   const [generating, setGenerating] = useState(false);
+  const [contextText, setContextText] = useState("");
+  const [followUpQuestions, setFollowUpQuestions] = useState<string | null>(null);
 
   // P3 — versioning
   const [versions, setVersions] = useState<
@@ -390,25 +392,81 @@ export function PromptPanel({
   };
 
   // ── P1: Generate from scratch ─────────────────────────────────────────────
+  const handleContextFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 1_000_000) {
+      toast.error("File is too large (max 1MB)");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setContextText(reader.result as string);
+      toast.success(`Attached ${file.name}`);
+    };
+    reader.onerror = () => toast.error("Failed to read file");
+    reader.readAsText(file);
+  };
+
   const handleGenerate = async () => {
     if (!generateDescription.trim() || generating) return;
     setGenerating(true);
+    setFollowUpQuestions(null);
     let generated = "";
+    let isFollowUp = false;
+    let accumulated = "";
+    let checkedPrefix = false;
     try {
       await streamSSE(
         "/api/prompts/generate",
-        { description: generateDescription, category: generateCategory, type: generateType },
+        { description: generateDescription, category: generateCategory, type: generateType, contextText },
         (chunk) => {
-          generated += chunk;
-          setLocalPrompt(generated);
+          accumulated += chunk;
+          if (!checkedPrefix) {
+            // Wait until we have enough characters to check, or the stream ends
+            if (accumulated.length >= 11) {
+              checkedPrefix = true;
+              if (accumulated.startsWith("NEEDS_INFO:")) {
+                isFollowUp = true;
+                setFollowUpQuestions(accumulated.replace("NEEDS_INFO:", "").trim());
+              } else {
+                generated = accumulated;
+                setLocalPrompt(generated);
+              }
+            }
+          } else {
+            if (isFollowUp) {
+              setFollowUpQuestions(accumulated.replace("NEEDS_INFO:", "").trim());
+            } else {
+              generated += chunk;
+              setLocalPrompt(generated);
+            }
+          }
         },
       );
-      saveVersion(localPrompt || "", "Before generate");
-      onChange(generated);
-      if (onLoadGeneratedPrompt) onLoadGeneratedPrompt(generated);
-      setShowGenerateModal(false);
-      setGenerateDescription("");
-      toast.success("Prompt generated");
+      
+      // Handle case where stream ends before 11 chars
+      if (!checkedPrefix && !isFollowUp) {
+         if (accumulated.startsWith("NEEDS_INFO:")) {
+             isFollowUp = true;
+             setFollowUpQuestions(accumulated.replace("NEEDS_INFO:", "").trim());
+         } else {
+             generated = accumulated;
+             setLocalPrompt(generated);
+         }
+      }
+
+      if (isFollowUp) {
+        toast.info("More context needed");
+      } else {
+        saveVersion(localPrompt || "", "Before generate");
+        onChange(generated);
+        if (onLoadGeneratedPrompt) onLoadGeneratedPrompt(generated);
+        setShowGenerateModal(false);
+        setGenerateDescription("");
+        setContextText("");
+        toast.success("Prompt generated");
+      }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Generation failed");
     } finally {
@@ -787,7 +845,10 @@ export function PromptPanel({
         {/* Row 1: Generate / Load / Save */}
         <div className="flex gap-2">
           <Button
-            onClick={() => setShowGenerateModal(true)}
+            onClick={() => {
+              setShowGenerateModal(true);
+              setFollowUpQuestions(null);
+            }}
             size="sm"
             variant="secondary"
             className="flex-1 min-w-0 font-sans font-semibold text-[11px] rounded-xl border border-border bg-transparent text-foreground hover:bg-foreground/5 hover:text-foreground transition-all shadow-none h-9"
@@ -1093,7 +1154,10 @@ export function PromptPanel({
                 </h3>
               </div>
               <button 
-                onClick={() => setShowGenerateModal(false)}
+                onClick={() => {
+                  setShowGenerateModal(false);
+                  setFollowUpQuestions(null);
+                }}
                 className="p-1.5 rounded-full hover:bg-foreground/5 text-muted-foreground hover:text-foreground transition-colors"
                 aria-label="Close"
               >
@@ -1101,6 +1165,16 @@ export function PromptPanel({
               </button>
             </div>
             <div className="p-6 space-y-5">
+              {followUpQuestions && (
+                <div className="bg-accent/10 border border-accent/20 rounded-xl p-4 text-sm text-foreground">
+                  <div className="flex items-center gap-2 mb-2">
+                    <Shield className="w-4 h-4 text-accent" />
+                    <span className="font-bold font-sans text-accent">Information Needed</span>
+                  </div>
+                  <div className="whitespace-pre-wrap font-sans opacity-90">{followUpQuestions}</div>
+                  <p className="mt-3 text-xs font-medium text-muted-foreground">Please update your description with this information and try again.</p>
+                </div>
+              )}
               <div>
                 <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block mb-1.5">
                   Describe your use case *
@@ -1115,9 +1189,21 @@ export function PromptPanel({
                       handleGenerate();
                   }}
                 />
-                <p className="text-[10px] font-sans text-muted-foreground/60 font-medium tracking-wide mt-1">
-                  Cmd/Ctrl + Enter to generate
-                </p>
+                <div className="flex items-center justify-between mt-2">
+                  <p className="text-[10px] font-sans text-muted-foreground/60 font-medium tracking-wide">
+                    Cmd/Ctrl + Enter to generate
+                  </p>
+                  <label className="cursor-pointer text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5">
+                    <Upload className="w-3.5 h-3.5" />
+                    {contextText ? "Context Attached" : "Attach Context (.md, .txt)"}
+                    <input
+                      type="file"
+                      accept=".md,.txt,.json,.csv"
+                      className="hidden"
+                      onChange={handleContextFileUpload}
+                    />
+                  </label>
+                </div>
               </div>
               <div>
                 <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block mb-1.5">
@@ -1156,7 +1242,10 @@ export function PromptPanel({
             <div className="p-4 border-t border-border flex justify-end gap-3 bg-muted/20">
               <Button
                 variant="outline"
-                onClick={() => setShowGenerateModal(false)}
+                onClick={() => {
+                  setShowGenerateModal(false);
+                  setFollowUpQuestions(null);
+                }}
                 className="font-sans font-semibold text-xs h-10 px-5 rounded-xl border border-border bg-transparent text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-all shadow-none"
               >
                 Cancel

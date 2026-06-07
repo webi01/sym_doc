@@ -179,7 +179,7 @@ export function ChatLayout({
     return [];
   };
 
-  const createNewChat = async (promptToLoad?: Prompt) => {
+  const createNewChat = async (promptToLoad?: Prompt, firstMessage?: string) => {
     if (isCreatingChatRef.current) return;
     isCreatingChatRef.current = true;
     try {
@@ -193,6 +193,10 @@ export function ChatLayout({
         body.title = `Refining: ${promptToLoad.title}`;
         body.loadedPromptId = promptToLoad.id;
         body.systemPromptSnapshot = promptToLoad.content;
+      } else if (firstMessage) {
+        // Truncate first message to form a title
+        const title = firstMessage.length > 40 ? firstMessage.substring(0, 40) + "..." : firstMessage;
+        body.title = title;
       }
 
       const response = await fetch("/api/chats", {
@@ -358,8 +362,8 @@ export function ChatLayout({
           router.push(teamId ? `/chat/${id}?teamId=${teamId}` : `/chat/${id}`);
           setIsMobileSidebarOpen(false);
         }}
-        onNewChat={() => {
-          createNewChat();
+        onNewChat={(firstMessage) => {
+          createNewChat(undefined, firstMessage);
           setIsMobileSidebarOpen(false);
         }}
         onDeleteChat={deleteChat}
@@ -400,7 +404,7 @@ export function ChatLayout({
         onTogglePrompt={() => setIsMobilePromptOpen(!isMobilePromptOpen)}
         onToggleSidebar={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)}
         isGuest={isGuest}
-        onNewChat={isGuest ? undefined : () => createNewChat()}
+        onNewChat={isGuest ? undefined : (firstMessage) => createNewChat(undefined, firstMessage)}
         isLoading={isChatLoading}
         isLayoutLoading={isLoading}
         onLoadPromptFromChat={(content) => {

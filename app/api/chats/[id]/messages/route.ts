@@ -15,10 +15,11 @@ export async function POST(
 
   const { id } = await params;
   const body = await request.json();
-  const { content, systemPromptOverride, responseFormat } = body as {
+  const { content, systemPromptOverride, responseFormat, contextText } = body as {
     content?: string;
     systemPromptOverride?: string;
     responseFormat?: "prompt-refine";
+    contextText?: string;
   };
 
   if (!content) {
@@ -52,10 +53,14 @@ export async function POST(
     .filter((m) => m.id !== userMessage.id)
     .map((m) => ({ role: m.role, content: m.content }));
 
-  const aiSystemPrompt =
+  let aiSystemPrompt =
     typeof systemPromptOverride === "string"
       ? systemPromptOverride
       : chat.systemPromptSnapshot;
+
+  if (contextText) {
+    aiSystemPrompt += `\n\n[USER PROVIDED BACKGROUND CONTEXT]\n${contextText}\n[/USER PROVIDED BACKGROUND CONTEXT]`;
+  }
 
   const getPersistedAssistantContent = (rawContent: string) => {
     if (responseFormat !== "prompt-refine") return rawContent;
