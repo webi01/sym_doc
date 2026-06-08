@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-// Only /my-prompts requires auth. Guests can use /chat (read-only, no persistence).
-const protectedRoutes = ["/my-prompts"];
+// Only /my-prompts and /admin require auth. Guests can use /chat (read-only, no persistence).
+const protectedRoutes = ["/my-prompts", "/admin"];
 const authRoutes = ["/signin", "/signup"];
 
 function getSessionCookie(request: NextRequest) {

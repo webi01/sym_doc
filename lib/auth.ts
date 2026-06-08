@@ -1,6 +1,7 @@
 import { client, db } from "@/data/db";
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
+import { admin } from "better-auth/plugins";
 
 const appUrl =
   process.env.BETTER_AUTH_URL ??
@@ -18,6 +19,12 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  plugins: [
+    admin({
+      defaultRole: "user",
+      adminRole: "super_admin"
+    }),
+  ],
   socialProviders: {
     ...(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
       ? {

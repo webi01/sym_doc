@@ -503,9 +503,10 @@ export function ChatSidebar({
         ) : session?.user ? (
           <div className="flex w-full items-center justify-between">
             <div className="flex items-center gap-2 overflow-hidden">
-              <ProfileMenu
-                name={session.user.name ?? session.user.email ?? "Account"}
-                image={session.user.image}
+              <ProfileMenu 
+                name={session.user.name ?? session.user.email ?? "Account"} 
+                image={session.user.image} 
+                role={session.user.role}
               />
               <span className="truncate max-w-[100px] text-muted-foreground font-semibold">
                 {session.user.name ?? session.user.email}

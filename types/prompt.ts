@@ -22,14 +22,7 @@ export const ARTIFACT_TYPES: {
   },
 ];
 
-export type PromptCategory =
-  | "coding-agent"
-  | "support-agent"
-  | "research-agent"
-  | "writing-agent"
-  | "data-agent"
-  | "general"
-  | "other";
+export type PromptCategory = string;
 
 export interface Prompt {
   id: string;

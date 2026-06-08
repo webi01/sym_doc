@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "./ui/dropdown-menu";
-import { LogOut, Settings, LifeBuoy } from "lucide-react";
+import { LogOut, Settings, LifeBuoy, Shield } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { openSettingsModal } from "./SettingsModal";
 import Link from "next/link";
@@ -16,6 +16,7 @@ import Link from "next/link";
 interface ProfileMenuProps {
   name: string | undefined;
   image?: string | null;
+  role?: string | null;
   onOpenSettings?: () => void;
 }
 
@@ -26,7 +27,7 @@ function getInitials(name: string | undefined): string {
   return parts[0][0].toUpperCase();
 }
 
-export function ProfileMenu({ name, image, onOpenSettings }: ProfileMenuProps) {
+export function ProfileMenu({ name, image, role, onOpenSettings }: ProfileMenuProps) {
   const handleSignOut = async () => {
     await authClient.signOut();
     window.location.href = "/";
@@ -51,6 +52,18 @@ export function ProfileMenu({ name, image, onOpenSettings }: ProfileMenuProps) {
           <span className="truncate font-sans font-semibold text-sm px-3">{name ?? "Account"}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+
+        {role === "super_admin" && (
+          <>
+            <Link href="/admin/users">
+              <DropdownMenuItem className="flex items-center gap-2 cursor-pointer text-blue-500 focus:text-blue-500">
+                <Shield className="h-4 w-4" />
+                Admin Panel
+              </DropdownMenuItem>
+            </Link>
+            <DropdownMenuSeparator />
+          </>
+        )}
 
         <DropdownMenuItem
           className="flex items-center gap-2 cursor-pointer"

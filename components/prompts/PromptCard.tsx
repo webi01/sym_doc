@@ -2,7 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- User screenshots are stored as data URLs and should render directly. */
 import Link from "next/link";
-import { CATEGORIES, Prompt } from "@/types/prompt";
+import { CATEGORIES as FALLBACK_CATEGORIES, Prompt } from "@/types/prompt";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,26 @@ import {
   Lock,
   Image as ImageIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+// Maintain a client-side cache of fetched categories to avoid repeated identical network requests for each card.
+let cachedCategories: { value: string; label: string; description: string }[] | null = null;
+let fetchingPromise: Promise<{ value: string; label: string; description: string }[]> | null = null;
+
+async function getCategories() {
+  if (cachedCategories) return cachedCategories;
+  if (fetchingPromise) return fetchingPromise;
+  
+  fetchingPromise = fetch("/api/categories")
+    .then(res => res.json())
+    .then(data => {
+      cachedCategories = data;
+      return data;
+    })
+    .catch(() => FALLBACK_CATEGORIES);
+    
+  return fetchingPromise;
+}
 import { authClient } from "@/lib/auth-client";
 import { toast } from "sonner";
 
@@ -45,8 +64,16 @@ export function PromptCard({
   const [liked, setLiked] = useState(prompt.liked ?? false);
   const [likes, setLikes] = useState(prompt.likes);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [categories, setCategories] = useState(cachedCategories || FALLBACK_CATEGORIES);
+
+  useEffect(() => {
+    if (!cachedCategories) {
+      getCategories().then(setCategories);
+    }
+  }, []);
+
   const categoryLabel =
-    CATEGORIES.find((category) => category.value === prompt.category)?.label ||
+    categories.find((category) => category.value === prompt.category)?.label ||
     prompt.category;
 
   const handleCopy = async () => {

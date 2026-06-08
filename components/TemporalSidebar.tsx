@@ -99,6 +99,8 @@ export function TemporalSidebar() {
             <ProfileMenu
               name={session.user.name ?? session.user.email ?? "Account"}
               image={session.user.image}
+              role={session.user.role}
+              onOpenSettings={() => {}} // Will be overridden or we can export openSettingsModal
             />
             <div className="ml-2 text-sm font-sans font-medium truncate max-w-[140px] text-muted-foreground">
               {session.user.name ?? session.user.email}

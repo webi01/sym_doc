@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Prompt, PromptCategory } from "@/types/prompt";
-import { CATEGORIES } from "@/types/prompt";
+import { CATEGORIES as FALLBACK_CATEGORIES } from "@/types/prompt";
 import { PromptCard } from "@/components/prompts/PromptCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
@@ -60,9 +60,18 @@ function DiscoverContent() {
   const [hasImage, setHasImage] = useState(
     searchParams.get("hasImage") === "true",
   );
+  const [categories, setCategories] = useState(FALLBACK_CATEGORIES);
+
+  useEffect(() => {
+    fetch("/api/categories")
+      .then(res => res.json())
+      .then(data => setCategories(data))
+      .catch(() => setCategories(FALLBACK_CATEGORIES));
+  }, []);
+
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const categoryLabel = category
-    ? CATEGORIES.find((cat) => cat.value === category)?.label || category
+    ? categories.find((cat) => cat.value === category)?.label || category
     : "All Categories";
   const sortLabel =
     sort === "popular"
@@ -264,7 +273,7 @@ function DiscoverContent() {
                       <span className="w-1.5 h-1.5 rounded-full bg-accent" />
                     )}
                   </button>
-                  {CATEGORIES.map((cat) => (
+                  {categories.map((cat) => (
                     <button
                       key={cat.value}
                       onClick={() =>

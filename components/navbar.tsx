@@ -37,7 +37,7 @@ export function NavBar() {
   return (
     <>
       {/* ===== Full-Width Desktop Top Nav ===== */}
-      <nav className="hidden sm:flex fixed top-0 left-0 right-0 h-16 border-b border-border bg-background/80 backdrop-blur-md z-50 items-center transition-colors duration-300">
+      <nav className="hidden sm:flex fixed top-0 left-0 right-0 h-16  bg-background/80 backdrop-blur-md z-50 items-center transition-colors duration-300">
         <div className="w-full px-6 sm:px-10 flex items-center justify-between h-full">
           
           {/* Left Side: Logo & Links */}
@@ -103,6 +103,7 @@ export function NavBar() {
                 <ProfileMenu
                   name={session.user.name ?? session.user.email ?? "Account"}
                   image={session.user.image}
+                  role={session.user.role}
                 />
               </div>
             ) : (
