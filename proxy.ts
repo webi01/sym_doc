@@ -3,7 +3,6 @@ import type { NextRequest } from "next/server";
 
 // Only /my-prompts and /admin require auth. Guests can use /chat (read-only, no persistence).
 const protectedRoutes = ["/my-prompts", "/admin"];
-const authRoutes = ["/signin", "/signup"];
 
 function getSessionCookie(request: NextRequest) {
   // Better Auth uses "__Secure-" prefix when baseURL is HTTPS or in production.
@@ -14,23 +13,17 @@ function getSessionCookie(request: NextRequest) {
   );
 }
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const isProtectedRoute = protectedRoutes.some((route) => pathname.startsWith(route));
-  const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route));
 
   const sessionCookie = getSessionCookie(request);
 
   if (isProtectedRoute && !sessionCookie) {
-    const url = new URL("/signin", request.url);
-    url.searchParams.set("redirect", pathname);
+    const url = new URL("/auth/login", request.url);
+    url.searchParams.set("redirect", pathname + request.nextUrl.search);
     return NextResponse.redirect(url);
-  }
-
-  if (isAuthRoute && sessionCookie) {
-    const redirectUrl = new URL("/chat", request.url);
-    return NextResponse.redirect(redirectUrl);
   }
 
   return NextResponse.next();

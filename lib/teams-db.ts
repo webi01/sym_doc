@@ -1,5 +1,6 @@
+import { pickFields } from "@/lib/validation";
 import { ObjectId } from "mongodb";
-import { db } from "@/data/db";
+import { db, client } from "@/data/db";
 import { Team, TeamMember, TeamRole, CreateTeamInput, UpdateTeamInput } from "@/types/team";
 
 interface TeamDocument extends Omit<Team, "id"> {
@@ -35,7 +36,7 @@ export async function getUserTeams(userId: string): Promise<Team[]> {
 
   // Find all teamIds where user is a member
   const memberships = await membersCollection.find({ userId }).toArray();
-  const teamIds = memberships.map((m) => new ObjectId(m.teamId));
+  const teamIds = memberships.filter(m => ObjectId.isValid(m.teamId)).map((m) => new ObjectId(m.teamId));
 
   if (teamIds.length === 0) return [];
 
@@ -45,12 +46,11 @@ export async function getUserTeams(userId: string): Promise<Team[]> {
 
 export async function getTeamById(id: string): Promise<Team | null> {
   const collection = db.collection<TeamDocument>("teams");
-  try {
+  if (!ObjectId.isValid(id)) return null;
+  {
     const team = await collection.findOne({ _id: new ObjectId(id) });
     if (!team) return null;
     return mapTeamDoc(team);
-  } catch {
-    return null;
   }
 }
 
@@ -73,7 +73,8 @@ export async function createTeam(
     ownerName,
   };
 
-  const teamResult = await teamsCollection.insertOne(teamDoc as TeamDocument);
+  return client.withSession(session => session.withTransaction(async () => {
+  const teamResult = await teamsCollection.insertOne(teamDoc as TeamDocument, { session });
   const teamId = teamResult.insertedId.toString();
 
   // Create owner membership
@@ -86,19 +87,20 @@ export async function createTeam(
     joinedAt: now,
   };
 
-  await membersCollection.insertOne(memberDoc as TeamMemberDocument);
+  await membersCollection.insertOne(memberDoc as TeamMemberDocument, { session });
 
   return {
     ...teamDoc,
     id: teamId,
   };
+  }));
 }
 
 export async function updateTeam(id: string, input: UpdateTeamInput): Promise<Team | null> {
   const collection = db.collection<TeamDocument>("teams");
   try {
     const updateData: Partial<Omit<TeamDocument, "_id">> = {
-      ...input,
+      ...pickFields(input, ["name", "description"]),
       updatedAt: Date.now(),
     };
 
@@ -120,23 +122,14 @@ export async function deleteTeam(id: string): Promise<boolean> {
   const membersCollection = db.collection<TeamMemberDocument>("team_members");
   const promptsCollection = db.collection("prompts");
 
-  try {
-    const tId = new ObjectId(id);
-    
-    // Delete team
-    const teamResult = await teamsCollection.deleteOne({ _id: tId });
-    if (teamResult.deletedCount === 0) return false;
-
-    // Delete members
-    await membersCollection.deleteMany({ teamId: id });
-
-    // Update prompts that belonged to this team to have no teamId
-    await promptsCollection.updateMany({ teamId: id }, { $set: { teamId: null } });
-
+  if (!ObjectId.isValid(id)) return false;
+  return client.withSession(session => session.withTransaction(async () => {
+    const teamResult = await teamsCollection.deleteOne({ _id: new ObjectId(id) }, { session });
+    if (!teamResult.deletedCount) return false;
+    await membersCollection.deleteMany({ teamId: id }, { session });
+    await promptsCollection.updateMany({ teamId: id }, { $set: { teamId: null, isPublic: false } }, { session });
     return true;
-  } catch {
-    return false;
-  }
+  }));
 }
 
 // ── Member Queries ───────────────────────────────────────────────────────────
@@ -149,11 +142,9 @@ export async function getTeamMembers(teamId: string): Promise<TeamMember[]> {
 
 export async function getUserRoleInTeam(teamId: string, userId: string): Promise<TeamRole | null> {
   const collection = db.collection<TeamMemberDocument>("team_members");
-  try {
+  {
     const membership = await collection.findOne({ teamId, userId });
     return membership ? membership.role : null;
-  } catch {
-    return null;
   }
 }
 
@@ -162,6 +153,7 @@ export async function addTeamMember(
   userEmail: string,
   role: TeamRole = "member"
 ): Promise<{ success: boolean; error?: string; member?: TeamMember }> {
+  if (role !== "member" && role !== "admin") return { success: false, error: "Invalid role" };
   const membersCollection = db.collection<TeamMemberDocument>("team_members");
   const usersCollection = db.collection("user"); // Better Auth user collection
 
@@ -200,8 +192,8 @@ export async function addTeamMember(
         id: result.insertedId.toString(),
       },
     };
-  } catch (err: any) {
-    return { success: false, error: err.message || "An unexpected error occurred" };
+  } catch (err: unknown) {
+    return { success: false, error: (err instanceof Error ? err.message : "") || "An unexpected error occurred" };
   }
 }
 
@@ -230,12 +222,12 @@ export async function updateTeamMemberRole(
   try {
     // Cannot change owner role directly from this function (special rules apply)
     const membership = await collection.findOne({ teamId, userId });
-    if (!membership || membership.role === "owner" || role === "owner") {
+    if (!membership || membership.role === "owner" || (role !== "member" && role !== "admin")) {
       return false;
     }
 
     const result = await collection.updateOne({ teamId, userId }, { $set: { role } });
-    return result.modifiedCount > 0;
+    return result.matchedCount > 0;
   } catch {
     return false;
   }

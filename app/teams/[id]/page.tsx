@@ -264,7 +264,7 @@ export default function TeamDashboardPage({ params }: { params: Promise<{ id: st
             return (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as any)}
+                onClick={() => setActiveTab(tab.id as typeof activeTab)}
                 className={`flex items-center gap-2 px-4 py-3 text-sm font-sans font-bold transition-all border-b-2 whitespace-nowrap ${
                   activeTab === tab.id
                     ? "border-accent text-accent"

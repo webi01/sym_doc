@@ -1,8 +1,9 @@
+import { withApiErrors } from "@/lib/api-errors";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { db } from "@/data/db";
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   const auth = await getAuth(request);
   if (!auth || !auth.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -42,44 +43,30 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   const auth = await getAuth(request);
   if (!auth || !auth.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
-    const body = await request.json();
-    const { openaiKey, anthropicKey, geminiKey, preferredModel } = body;
-
-    const settingsCol = db.collection("user_settings");
-    const existing = await settingsCol.findOne({ userId: auth.user.id });
-
-    // Handle updates. If the submitted key is a masked key (e.g. contains '•••'), keep the existing one!
-    let finalOpenaiKey = openaiKey;
-    let finalAnthropicKey = anthropicKey;
-    let finalGeminiKey = geminiKey;
-
-    if (existing) {
-      if (openaiKey && openaiKey.includes("••••")) {
-        finalOpenaiKey = existing.openaiKey;
-      }
-      if (anthropicKey && anthropicKey.includes("••••")) {
-        finalAnthropicKey = existing.anthropicKey;
-      }
-      if (geminiKey && geminiKey.includes("••••")) {
-        finalGeminiKey = existing.geminiKey;
-      }
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Expected a JSON object" }, { status: 400 });
     }
-
-    const updateDoc = {
-      userId: auth.user.id,
-      openaiKey: finalOpenaiKey || "",
-      anthropicKey: finalAnthropicKey || "",
-      geminiKey: finalGeminiKey || "",
-      preferredModel: preferredModel || "gemini-2.5-flash",
-      updatedAt: Date.now(),
-    };
+    const updateDoc: Record<string, string | number> = { updatedAt: Date.now() };
+    for (const field of ["openaiKey", "anthropicKey", "geminiKey", "preferredModel"]) {
+      const value = body[field];
+      if (value === undefined) continue;
+      if (typeof value !== "string" || value.length > 1000) {
+        return NextResponse.json({ error: `${field} must be a string under 1000 characters` }, { status: 400 });
+      }
+      // Omitted or masked keys must not overwrite credentials, including during
+      // concurrent saves. An explicit empty string removes a key.
+      if (field !== "preferredModel" && value.includes("••••")) continue;
+      updateDoc[field] = value.trim();
+    }
+    const settingsCol = db.collection("user_settings");
 
     await settingsCol.updateOne(
       { userId: auth.user.id },
@@ -93,3 +80,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Failed to update settings" }, { status: 500 });
   }
 }
+
+export const GET = withApiErrors(handleGET);
+export const POST = withApiErrors(handlePOST);

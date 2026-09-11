@@ -1,21 +1,19 @@
+import { withApiErrors } from "@/lib/api-errors";
+import { canReadPrompt } from "@/lib/prompt-access";
+import { getAuth } from "@/lib/auth";
+import { getPromptById } from "@/lib/prompts-db";
 import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/data/db";
-import { ObjectId } from "mongodb";
 
-export async function GET(
+async function handleGET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
   
   try {
-    const collection = db.collection("prompts");
-    const prompt = await collection.findOne(
-      { _id: new ObjectId(id) },
-      { projection: { resultImageUrl: 1 } }
-    );
-
-    if (!prompt || !prompt.resultImageUrl) {
+    const prompt = await getPromptById(id);
+    const auth = await getAuth(request);
+    if (!prompt || !prompt.resultImageUrl || !await canReadPrompt(prompt, auth?.user?.id)) {
       return new NextResponse(null, { status: 404 });
     }
 
@@ -31,10 +29,12 @@ export async function GET(
     return new NextResponse(buffer, {
       headers: {
         "Content-Type": mimeType,
-        "Cache-Control": "public, max-age=31536000, immutable", // Cache forever for absolute speed!
+        "Cache-Control": "private, no-store",
       },
     });
   } catch {
     return new NextResponse(null, { status: 500 });
   }
 }
+
+export const GET = withApiErrors(handleGET);

@@ -1,6 +1,8 @@
 "use client";
 
+import { BrandMark } from "@/components/BrandMark";
 import React from "react";
+import { safeRedirect } from "@/lib/navigation";
 import Link from "next/link";
 import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
@@ -12,7 +14,7 @@ import { authClient } from "@/lib/auth-client";
 
 function SignInForm() {
   const searchParams = useSearchParams();
-  const redirectTo = searchParams.get("redirect") || "/chat";
+  const redirectTo = safeRedirect(searchParams.get("redirect"));
   const signUpHref =
     redirectTo !== "/chat"
       ? `/auth/register?redirect=${encodeURIComponent(redirectTo)}`
@@ -53,9 +55,7 @@ function SignInForm() {
       {/* Top back navigation link */}
       <div className="absolute -top-12 left-4 z-10">
         <Link href="/" className="font-sans font-bold text-xs tracking-tight text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5">
-          <div className="w-5 h-5 rounded-md bg-foreground/5 flex items-center justify-center text-foreground font-black text-[10px] border border-border/40">
-            S
-          </div>
+          <BrandMark decorative className="size-5" />
           Back to Symdoc
         </Link>
       </div>
@@ -64,9 +64,7 @@ function SignInForm() {
         <Card className="bg-card border border-border/80 p-6 rounded-2xl shadow-xl backdrop-blur-sm">
           {/* Header */}
           <div className="flex flex-col items-center text-center pb-5 border-b border-border/50">
-            <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-primary-foreground font-black text-sm mb-3 shadow-xs">
-              S
-            </div>
+            <BrandMark decorative className="size-9" />
             <h1 className="text-xl font-bold tracking-tight text-foreground">
               Welcome Back
             </h1>

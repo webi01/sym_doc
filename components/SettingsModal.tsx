@@ -181,7 +181,7 @@ export function SettingsModal() {
 
   if (!isOpen) return null;
 
-  const tabs: { name: Tab; icon: any }[] = [
+  const tabs: { name: Tab; icon: import("lucide-react").LucideIcon }[] = [
     { name: "General", icon: Settings },
     { name: "API Keys", icon: Key },
     { name: "Usage", icon: BarChart3 },

@@ -1,10 +1,11 @@
+import { withApiErrors } from "@/lib/api-errors";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { getTeamById, getUserRoleInTeam, updateTeam, deleteTeam } from "@/lib/teams-db";
 
 type Params = Promise<{ id: string }>;
 
-export async function GET(request: NextRequest, { params }: { params: Params }) {
+async function handleGET(request: NextRequest, { params }: { params: Params }) {
   const auth = await getAuth(request);
   if (!auth || !auth.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -23,12 +24,12 @@ export async function GET(request: NextRequest, { params }: { params: Params }) 
     }
 
     return NextResponse.json({ ...team, userRole: role });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Failed to load team" }, { status: 500 });
+  } catch (err: unknown) {
+    return NextResponse.json({ error: (err instanceof Error ? err.message : "") || "Failed to load team" }, { status: 500 });
   }
 }
 
-export async function PATCH(request: NextRequest, { params }: { params: Params }) {
+async function handlePATCH(request: NextRequest, { params }: { params: Params }) {
   const auth = await getAuth(request);
   if (!auth || !auth.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -42,6 +43,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Params }
     }
 
     const body = await request.json();
+    if (!body || typeof body !== "object" || Array.isArray(body) || (body.name !== undefined && (typeof body.name !== "string" || !body.name.trim())) || (body.description !== undefined && typeof body.description !== "string")) {
+      return NextResponse.json({ error: "Invalid team fields" }, { status: 400 });
+    }
     const { name, description } = body;
 
     const team = await updateTeam(id, { name, description });
@@ -50,12 +54,12 @@ export async function PATCH(request: NextRequest, { params }: { params: Params }
     }
 
     return NextResponse.json(team);
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Failed to update team" }, { status: 500 });
+  } catch (err: unknown) {
+    return NextResponse.json({ error: (err instanceof Error ? err.message : "") || "Failed to update team" }, { status: 500 });
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: Params }) {
+async function handleDELETE(request: NextRequest, { params }: { params: Params }) {
   const auth = await getAuth(request);
   if (!auth || !auth.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -74,7 +78,11 @@ export async function DELETE(request: NextRequest, { params }: { params: Params 
     }
 
     return NextResponse.json({ success: true, message: "Team disbanded successfully" });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Failed to delete team" }, { status: 500 });
+  } catch (err: unknown) {
+    return NextResponse.json({ error: (err instanceof Error ? err.message : "") || "Failed to delete team" }, { status: 500 });
   }
 }
+
+export const GET = withApiErrors(handleGET);
+export const PATCH = withApiErrors(handlePATCH);
+export const DELETE = withApiErrors(handleDELETE);

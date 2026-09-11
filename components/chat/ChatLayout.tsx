@@ -23,10 +23,6 @@ interface ChatLayoutProps {
   teamId?: string | null;
 }
 
-// Client-side cache for chats to prevent sidebar reloading on dynamic route navigation
-let cachedChats: Chat[] | null = null;
-let cachedActiveChat: any = null;
-
 export function ChatLayout({
   initialMessages,
   initialPrompt,
@@ -35,8 +31,10 @@ export function ChatLayout({
   teamId = null,
 }: ChatLayoutProps) {
   const router = useRouter();
+  const cachedChats = useRef<Chat[] | null>(null);
+  const cachedActiveChat = useRef<(Chat & { messages?: ChatLayoutProps["initialMessages"] }) | null>(null);
   const isCreatingChatRef = useRef(false);
-  const [chats, setChats] = useState<Chat[]>(cachedChats || []);
+  const [chats, setChats] = useState<Chat[]>([]);
   const [currentChat, setCurrentChat] = useState<Chat | null>(null);
   const [messages, setMessages] = useState(initialMessages || []);
   const [loadedPrompt, setLoadedPrompt] = useState<Prompt | null>(
@@ -45,7 +43,7 @@ export function ChatLayout({
   const [systemPrompt, setSystemPrompt] = useState(
     initialPrompt?.content || "",
   );
-  const [isLoading, setIsLoading] = useState(!cachedChats && !isGuest);
+  const [isLoading, setIsLoading] = useState(!isGuest);
   const [isChatLoading, setIsChatLoading] = useState(false);
   const [isMobilePromptOpen, setIsMobilePromptOpen] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
@@ -128,7 +126,7 @@ export function ChatLayout({
       const loadedChats = await loadChats();
       
       if (activeChatId) {
-        const exists = loadedChats.some((c) => c.id === activeChatId) || cachedActiveChat?.id === activeChatId;
+        const exists = loadedChats.some((c) => c.id === activeChatId) || cachedActiveChat.current?.id === activeChatId;
         if (exists) {
           await selectChat(activeChatId);
         } else {
@@ -162,13 +160,8 @@ export function ChatLayout({
       if (response.ok) {
         const data: Chat[] = await response.json();
         
-        // Prevent race condition: if we just created a chat, ensure it isn't lost due to DB read lag
-        if (cachedActiveChat && !data.some(c => c.id === cachedActiveChat.id)) {
-          data.unshift(cachedActiveChat);
-        }
-
         setChats(data);
-        cachedChats = data;
+        cachedChats.current = data;
         return data;
       }
     } catch (error) {
@@ -207,10 +200,10 @@ export function ChatLayout({
 
       if (response.ok) {
         const newChat = await response.json();
-        cachedActiveChat = newChat; // Cache the created chat
+        cachedActiveChat.current = newChat; // Cache the created chat
         setChats((prev) => {
           const updated = [newChat, ...prev];
-          cachedChats = updated;
+          cachedChats.current = updated;
           return updated;
         });
         setCurrentChat(newChat);
@@ -228,10 +221,10 @@ export function ChatLayout({
   };
 
   const selectChat = async (chatId: string) => {
-    if (cachedActiveChat && cachedActiveChat.id === chatId) {
-      setCurrentChat(cachedActiveChat);
-      setMessages(cachedActiveChat.messages || []);
-      setSystemPrompt(cachedActiveChat.systemPromptSnapshot || "");
+    if (cachedActiveChat.current && cachedActiveChat.current.id === chatId) {
+      setCurrentChat(cachedActiveChat.current);
+      setMessages(cachedActiveChat.current.messages || []);
+      setSystemPrompt(cachedActiveChat.current.systemPromptSnapshot || "");
       setLoadedPrompt(null);
       return;
     }
@@ -241,7 +234,7 @@ export function ChatLayout({
       const response = await fetch(`/api/chats/${chatId}`);
       if (response.ok) {
         const data = await response.json();
-        cachedActiveChat = data; // Cache loaded chat
+        cachedActiveChat.current = data; // Cache loaded chat
         setCurrentChat(data);
         setMessages(data.messages || []);
         setSystemPrompt(data.systemPromptSnapshot || "");
@@ -263,7 +256,7 @@ export function ChatLayout({
     const remainingChats = previousChats.filter((c) => c.id !== chatId);
 
     setChats(remainingChats);
-    cachedChats = remainingChats;
+    cachedChats.current = remainingChats;
 
     if (currentChat?.id === chatId) {
       if (remainingChats.length > 0) {
@@ -286,7 +279,7 @@ export function ChatLayout({
     } catch (error) {
       console.error("Failed to delete chat:", error);
       setChats(previousChats);
-      cachedChats = previousChats;
+      cachedChats.current = previousChats;
       setCurrentChat(previousCurrentChat);
       setMessages(previousMessages);
       setSystemPrompt(previousSystemPrompt);
@@ -305,7 +298,7 @@ export function ChatLayout({
       if (response.ok) {
         setChats((prev) => {
           const updated = prev.map((c) => (c.id === chatId ? { ...c, title: newTitle } : c));
-          cachedChats = updated;
+          cachedChats.current = updated;
           return updated;
         });
         if (currentChat?.id === chatId) {
@@ -322,8 +315,8 @@ export function ChatLayout({
   const updateSystemPrompt = async (newPrompt: string) => {
     setSystemPrompt(newPrompt);
     if (currentChat) {
-      if (cachedActiveChat && cachedActiveChat.id === currentChat.id) {
-        cachedActiveChat.systemPromptSnapshot = newPrompt;
+      if (cachedActiveChat.current && cachedActiveChat.current.id === currentChat.id) {
+        cachedActiveChat.current.systemPromptSnapshot = newPrompt;
       }
       try {
         await fetch(`/api/chats/${currentChat.id}`, {
@@ -346,8 +339,8 @@ export function ChatLayout({
     setMessages((prev) => {
       const withoutStreaming = prev.filter((m) => m.id !== "streaming");
       const updated = [...withoutStreaming, message];
-      if (cachedActiveChat && cachedActiveChat.id === currentChat?.id) {
-        cachedActiveChat.messages = updated;
+      if (cachedActiveChat.current && cachedActiveChat.current.id === currentChat?.id) {
+        cachedActiveChat.current.messages = updated;
       }
       return updated;
     });
@@ -392,8 +385,8 @@ export function ChatLayout({
             const lastMsg = prev[prev.length - 1];
             if (lastMsg && lastMsg.role === "assistant") {
               const updated = prev.slice(0, -1);
-              if (cachedActiveChat && cachedActiveChat.id === currentChat?.id) {
-                cachedActiveChat.messages = updated;
+              if (cachedActiveChat.current && cachedActiveChat.current.id === currentChat?.id) {
+                cachedActiveChat.current.messages = updated;
               }
               return updated;
             }

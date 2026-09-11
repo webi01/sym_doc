@@ -1,3 +1,4 @@
+import { pickFields, promptFields } from "@/lib/validation";
 import { ObjectId } from "mongodb";
 import { db, client } from "@/data/db";
 import {
@@ -28,6 +29,11 @@ export async function getPrompts(options: {
   const collection = db.collection<PromptDocument>("prompts");
 
   const query: Record<string, unknown> = {};
+  // Unscoped queries must never include private workspaces.
+  if (!options.userId && !options.teamId) {
+    query.$and = [{ $or: [{ isOfficial: true }, { isPublic: true }] }];
+    query.teamId = { $in: [null, ""] };
+  }
 
   if (options.tab === "official") {
     query.isOfficial = true;
@@ -50,9 +56,9 @@ export async function getPrompts(options: {
 
   if (options.search) {
     query.$or = [
-      { title: { $regex: options.search, $options: "i" } },
-      { description: { $regex: options.search, $options: "i" } },
-      { content: { $regex: options.search, $options: "i" } },
+      { title: { $regex: options.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" } },
+      { description: { $regex: options.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" } },
+      { content: { $regex: options.search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" } },
     ];
   }
 
@@ -74,8 +80,8 @@ export async function getPrompts(options: {
     query.resultImageUrl = { $type: "string", $ne: "" };
   }
 
-  const page = options.page || 1;
-  const limit = options.limit || 20;
+  const page = Number.isSafeInteger(options.page) ? Math.max(1, options.page!) : 1;
+  const limit = Number.isSafeInteger(options.limit) ? Math.min(100, Math.max(1, options.limit!)) : 20;
   const skip = (page - 1) * limit;
 
   const sortOptions: Record<string, 1 | -1> = {};
@@ -88,6 +94,8 @@ export async function getPrompts(options: {
   } else {
     sortOptions.createdAt = -1;
   }
+
+  sortOptions._id = -1;
 
   const [prompts, total] = await Promise.all([
     collection.find(query, { projection: { resultImageUrl: 0 } }).sort(sortOptions).skip(skip).limit(limit).toArray(),
@@ -111,7 +119,8 @@ export async function getPrompts(options: {
 export async function getPromptById(id: string): Promise<Prompt | null> {
   const collection = db.collection<PromptDocument>("prompts");
 
-  try {
+  if (!ObjectId.isValid(id)) return null;
+  {
     const prompt = await collection.findOne({ _id: new ObjectId(id) });
     if (!prompt) return null;
     const { _id, ...rest } = prompt;
@@ -121,8 +130,6 @@ export async function getPromptById(id: string): Promise<Prompt | null> {
       type: prompt.type || "system-message",
       teamId: prompt.teamId || null,
     };
-  } catch {
-    return null;
   }
 }
 
@@ -167,9 +174,10 @@ export async function updatePrompt(
   input: UpdatePromptInput,
 ): Promise<Prompt | null> {
   const collection = db.collection<PromptDocument>("prompts");
+  if (!ObjectId.isValid(id)) return null;
 
   const updateData: Partial<Omit<PromptDocument, "_id">> = {
-    ...input,
+    ...pickFields(input, promptFields),
     updatedAt: Date.now(),
   };
 
@@ -204,42 +212,41 @@ export async function deletePrompt(
 ): Promise<boolean> {
   const collection = db.collection<PromptDocument>("prompts");
 
+  if (!ObjectId.isValid(id)) return false;
+
   const query: Record<string, unknown> = { _id: new ObjectId(id) };
   if (authorId) {
     query.authorId = authorId;
   }
 
-  const result = await collection.deleteOne(query);
-  return result.deletedCount > 0;
+  return client.withSession(session => session.withTransaction(async () => {
+    const result = await collection.deleteOne(query, { session });
+    if (!result.deletedCount) return false;
+    await db.collection("prompt_likes").deleteMany({ promptId: id }, { session });
+    await db.collection("prompt_reports").deleteMany({ promptId: id }, { session });
+    return true;
+  }));
 }
 
 export async function toggleLike(
   id: string,
   userId: string,
 ): Promise<{ liked: boolean; likes: number }> {
-  const likesCollection = db.collection("prompt_likes");
-
-  const existing = await likesCollection.findOne({ promptId: id, userId });
-
-  if (existing) {
-    await likesCollection.deleteOne({ promptId: id, userId });
-    await db
-      .collection<PromptDocument>("prompts")
-      .updateOne({ _id: new ObjectId(id) }, { $inc: { likes: -1 } });
-    const prompt = await getPromptById(id);
-    return { liked: false, likes: prompt?.likes || 0 };
-  } else {
-    await likesCollection.insertOne({
-      promptId: id,
-      userId,
-      createdAt: new Date(),
-    });
-    await db
-      .collection<PromptDocument>("prompts")
-      .updateOne({ _id: new ObjectId(id) }, { $inc: { likes: 1 } });
-    const prompt = await getPromptById(id);
-    return { liked: true, likes: prompt?.likes || 0 };
-  }
+  return client.withSession(session => session.withTransaction(async () => {
+    const prompts = db.collection<PromptDocument>("prompts");
+    const likesCollection = db.collection("prompt_likes");
+    const prompt = await prompts.findOne({ _id: new ObjectId(id) }, { session });
+    if (!prompt) throw new Error("Prompt not found");
+    const existing = await likesCollection.findOne({ promptId: id, userId }, { session });
+    if (existing) {
+      await likesCollection.deleteOne({ _id: existing._id }, { session });
+    } else {
+      await likesCollection.insertOne({ promptId: id, userId, createdAt: new Date() }, { session });
+    }
+    const likes = await likesCollection.countDocuments({ promptId: id }, { session });
+    await prompts.updateOne({ _id: prompt._id }, { $set: { likes } }, { session });
+    return { liked: !existing, likes };
+  }));
 }
 
 export async function isPromptLikedByUser(

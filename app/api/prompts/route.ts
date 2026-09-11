@@ -1,3 +1,5 @@
+import { withApiErrors } from "@/lib/api-errors";
+import { validateBody } from "@/lib/validation";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import {
@@ -29,7 +31,7 @@ function validateResultImage(resultImageUrl: unknown) {
   return null;
 }
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const tab = searchParams.get("tab") as "official" | "community" | "my" | "team" | null;
   const search = searchParams.get("search") || undefined;
@@ -86,7 +88,7 @@ export async function GET(request: NextRequest) {
       { prompts: enrichedPrompts, total: result.total },
       {
         headers: {
-          "Cache-Control": "private, max-age=5, stale-while-revalidate=30",
+          "Cache-Control": "private, no-store",
         },
       }
     );
@@ -114,19 +116,21 @@ export async function GET(request: NextRequest) {
     { prompts: enrichedPrompts, total: result.total },
     {
       headers: {
-        "Cache-Control": "private, max-age=5, stale-while-revalidate=30",
+        "Cache-Control": "private, no-store",
       },
     }
   );
 }
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   const auth = await getAuth(request);
   if (!auth || !auth.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = await request.json();
+  const body = await request.json().catch(() => null);
+  const validationError = validateBody(body, "prompt", true);
+  if (validationError) return NextResponse.json({ error: validationError }, { status: 400 });
   const {
     title,
     content,
@@ -178,3 +182,6 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json(prompt, { status: 201 });
 }
+
+export const GET = withApiErrors(handleGET);
+export const POST = withApiErrors(handlePOST);

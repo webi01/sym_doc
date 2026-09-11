@@ -1,3 +1,6 @@
+import { withApiErrors } from "@/lib/api-errors";
+import { canReadPrompt } from "@/lib/prompt-access";
+import { validateBody } from "@/lib/validation";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import {
@@ -28,7 +31,7 @@ function validateResultImage(resultImageUrl: unknown) {
   return null;
 }
 
-export async function GET(
+async function handleGET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -45,25 +48,18 @@ export async function GET(
     liked = await isPromptLikedByUser(id, auth.user.id);
   }
 
-  // If it belongs to a team, make sure user has access to it (is team member or prompt is public)
-  if (prompt.teamId && !prompt.isPublic) {
-    if (!auth || !auth.user) {
-      return NextResponse.json({ error: "Access Denied" }, { status: 403 });
-    }
-    const role = await getUserRoleInTeam(prompt.teamId, auth.user.id);
-    if (!role) {
-      return NextResponse.json({ error: "Access Denied. Private Team Prompt." }, { status: 403 });
-    }
+  if (!await canReadPrompt(prompt, auth?.user?.id)) {
+    return NextResponse.json({ error: "Prompt not found" }, { status: 404 });
   }
 
   return NextResponse.json({ ...prompt, liked }, {
     headers: {
-      "Cache-Control": "private, max-age=10, stale-while-revalidate=60",
+      "Cache-Control": "private, no-store",
     }
   });
 }
 
-export async function PATCH(
+async function handlePATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -73,7 +69,9 @@ export async function PATCH(
   }
 
   const { id } = await params;
-  const body = await request.json();
+  const body = await request.json().catch(() => null);
+  const validationError = validateBody(body, "prompt", false);
+  if (validationError) return NextResponse.json({ error: validationError }, { status: 400 });
   const imageError = validateResultImage(body.resultImageUrl);
   if (imageError) return imageError;
 
@@ -125,7 +123,7 @@ export async function PATCH(
   return NextResponse.json(prompt);
 }
 
-export async function DELETE(
+async function handleDELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -171,3 +169,7 @@ export async function DELETE(
 
   return NextResponse.json({ success: true });
 }
+
+export const GET = withApiErrors(handleGET);
+export const PATCH = withApiErrors(handlePATCH);
+export const DELETE = withApiErrors(handleDELETE);

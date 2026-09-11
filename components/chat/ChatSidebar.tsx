@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/BrandMark";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Chat } from "@/types/chat";
@@ -156,9 +157,7 @@ export function ChatSidebar({
       <div className="p-3 border-b border-border bg-card/10 shrink-0 flex items-center justify-between select-none">
         <Link href="/">
           <div className="font-sans font-bold text-base tracking-tight text-foreground hover:text-accent transition-colors flex items-center gap-1.5 px-2">
-            <div className="w-6 h-6 rounded-md bg-gradient-to-tr from-accent to-accent/60 flex items-center justify-center text-accent-foreground font-black text-[10px]">
-              S
-            </div>
+            <BrandMark decorative className="size-6" />
             SYMDOC
           </div>
         </Link>

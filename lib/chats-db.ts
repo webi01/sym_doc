@@ -1,5 +1,6 @@
+import { pickFields, chatFields } from "@/lib/validation";
 import { ObjectId } from "mongodb";
-import { db } from "@/data/db";
+import { db, client } from "@/data/db";
 import { Chat, CreateChatInput, UpdateChatInput, ChatWithMessages } from "@/types/chat";
 import { Message } from "@/types/message";
 
@@ -34,7 +35,8 @@ export async function getChats(userId: string): Promise<Chat[]> {
 export async function getChatById(id: string, userId: string): Promise<Chat | null> {
   const collection = db.collection<ChatDocument>("chats");
 
-  try {
+  if (!ObjectId.isValid(id)) return null;
+  {
     const chat = await collection.findOne({ _id: new ObjectId(id), userId });
     if (!chat) return null;
     return {
@@ -47,8 +49,6 @@ export async function getChatById(id: string, userId: string): Promise<Chat | nu
       createdAt: chat.createdAt,
       updatedAt: chat.updatedAt,
     };
-  } catch {
-    return null;
   }
 }
 
@@ -56,13 +56,14 @@ export async function getChatWithMessages(id: string, userId: string): Promise<C
   const chatsCollection = db.collection<ChatDocument>("chats");
   const messagesCollection = db.collection<MessageDocument>("messages");
 
-  try {
+  if (!ObjectId.isValid(id)) return null;
+  {
     const chat = await chatsCollection.findOne({ _id: new ObjectId(id), userId });
     if (!chat) return null;
 
     const messages = await messagesCollection
       .find({ chatId: id })
-      .sort({ createdAt: 1 })
+      .sort({ createdAt: 1, _id: 1 })
       .toArray();
 
     return {
@@ -83,8 +84,6 @@ export async function getChatWithMessages(id: string, userId: string): Promise<C
         createdAt: m.createdAt,
       })),
     };
-  } catch {
-    return null;
   }
 }
 
@@ -119,8 +118,10 @@ export async function createChat(userId: string, input: CreateChatInput): Promis
 export async function updateChat(id: string, userId: string, input: UpdateChatInput): Promise<Chat | null> {
   const collection = db.collection<ChatDocument>("chats");
 
+  if (!ObjectId.isValid(id)) return null;
+
   const updateData: Partial<Omit<ChatDocument, "_id">> = {
-    ...input,
+    ...pickFields(input, chatFields),
     updatedAt: Date.now(),
   };
 
@@ -147,16 +148,24 @@ export async function deleteChat(id: string, userId: string): Promise<boolean> {
   const chatsCollection = db.collection<ChatDocument>("chats");
   const messagesCollection = db.collection<MessageDocument>("messages");
 
-  const chatResult = await chatsCollection.deleteOne({ _id: new ObjectId(id), userId });
-  if (chatResult.deletedCount === 0) return false;
+  if (!ObjectId.isValid(id)) return false;
 
-  await messagesCollection.deleteMany({ chatId: id });
-  return true;
+  return client.withSession(session => session.withTransaction(async () => {
+    const chatResult = await chatsCollection.deleteOne({ _id: new ObjectId(id), userId }, { session });
+    if (!chatResult.deletedCount) return false;
+    await messagesCollection.deleteMany({ chatId: id }, { session });
+    return true;
+  }));
 }
 
 export async function createMessage(chatId: string, userId: string, role: "user" | "assistant", content: string): Promise<Message> {
   const collection = db.collection<MessageDocument>("messages");
   const chatsCollection = db.collection<ChatDocument>("chats");
+
+  if (!ObjectId.isValid(chatId)) throw new Error("Chat not found");
+  return client.withSession(session => session.withTransaction(async () => {
+  const chat = await chatsCollection.findOne({ _id: new ObjectId(chatId), userId }, { session });
+  if (!chat) throw new Error("Chat not found");
 
   const now = Date.now();
   const messageDoc: Omit<MessageDocument, "_id"> = {
@@ -167,11 +176,12 @@ export async function createMessage(chatId: string, userId: string, role: "user"
     createdAt: now,
   };
 
-  const result = await collection.insertOne(messageDoc as MessageDocument);
+  const result = await collection.insertOne(messageDoc as MessageDocument, { session });
 
   await chatsCollection.updateOne(
-    { _id: new ObjectId(chatId) },
-    { $set: { updatedAt: now } }
+    { _id: new ObjectId(chatId), userId },
+    { $set: { updatedAt: now } },
+    { session }
   );
 
   return {
@@ -182,6 +192,7 @@ export async function createMessage(chatId: string, userId: string, role: "user"
     content: messageDoc.content,
     createdAt: messageDoc.createdAt,
   };
+  }));
 }
 
 export async function getChatMessages(chatId: string, limit = 20): Promise<Message[]> {
@@ -189,7 +200,7 @@ export async function getChatMessages(chatId: string, limit = 20): Promise<Messa
 
   const messages = await collection
     .find({ chatId })
-    .sort({ createdAt: -1 })
+    .sort({ createdAt: -1, _id: -1 })
     .limit(limit)
     .toArray();
 

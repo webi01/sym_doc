@@ -1,3 +1,4 @@
+import { withApiErrors } from "@/lib/api-errors";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import {
@@ -10,7 +11,7 @@ import {
 
 type Params = Promise<{ id: string }>;
 
-export async function GET(request: NextRequest, { params }: { params: Params }) {
+async function handleGET(request: NextRequest, { params }: { params: Params }) {
   const auth = await getAuth(request);
   if (!auth || !auth.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -25,12 +26,12 @@ export async function GET(request: NextRequest, { params }: { params: Params }) 
 
     const members = await getTeamMembers(id);
     return NextResponse.json(members);
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Failed to load members" }, { status: 500 });
+  } catch (err: unknown) {
+    return NextResponse.json({ error: (err instanceof Error ? err.message : "") || "Failed to load members" }, { status: 500 });
   }
 }
 
-export async function POST(request: NextRequest, { params }: { params: Params }) {
+async function handlePOST(request: NextRequest, { params }: { params: Params }) {
   const auth = await getAuth(request);
   if (!auth || !auth.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -44,7 +45,8 @@ export async function POST(request: NextRequest, { params }: { params: Params })
     }
 
     const body = await request.json();
-    const { email, role } = body;
+    const { email, role } = body || {};
+    if (role !== undefined && role !== "member" && role !== "admin") return NextResponse.json({ error: "Invalid role" }, { status: 400 });
 
     if (!email || typeof email !== "string" || !email.includes("@")) {
       return NextResponse.json({ error: "Valid user email is required" }, { status: 400 });
@@ -56,12 +58,12 @@ export async function POST(request: NextRequest, { params }: { params: Params })
     }
 
     return NextResponse.json(result.member, { status: 201 });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Failed to add member" }, { status: 500 });
+  } catch (err: unknown) {
+    return NextResponse.json({ error: (err instanceof Error ? err.message : "") || "Failed to add member" }, { status: 500 });
   }
 }
 
-export async function PATCH(request: NextRequest, { params }: { params: Params }) {
+async function handlePATCH(request: NextRequest, { params }: { params: Params }) {
   const auth = await getAuth(request);
   if (!auth || !auth.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -75,9 +77,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Params }
     }
 
     const body = await request.json();
-    const { userId, role } = body;
+    const { userId, role } = body || {};
 
-    if (!userId || !role) {
+    if (typeof userId !== "string" || !userId || (role !== "member" && role !== "admin")) {
       return NextResponse.json({ error: "userId and role are required" }, { status: 400 });
     }
 
@@ -87,12 +89,12 @@ export async function PATCH(request: NextRequest, { params }: { params: Params }
     }
 
     return NextResponse.json({ success: true });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Failed to update member" }, { status: 500 });
+  } catch (err: unknown) {
+    return NextResponse.json({ error: (err instanceof Error ? err.message : "") || "Failed to update member" }, { status: 500 });
   }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: Params }) {
+async function handleDELETE(request: NextRequest, { params }: { params: Params }) {
   const auth = await getAuth(request);
   if (!auth || !auth.user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -123,7 +125,12 @@ export async function DELETE(request: NextRequest, { params }: { params: Params 
     }
 
     return NextResponse.json({ success: true });
-  } catch (err: any) {
-    return NextResponse.json({ error: err.message || "Failed to remove member" }, { status: 500 });
+  } catch (err: unknown) {
+    return NextResponse.json({ error: (err instanceof Error ? err.message : "") || "Failed to remove member" }, { status: 500 });
   }
 }
+
+export const GET = withApiErrors(handleGET);
+export const POST = withApiErrors(handlePOST);
+export const PATCH = withApiErrors(handlePATCH);
+export const DELETE = withApiErrors(handleDELETE);

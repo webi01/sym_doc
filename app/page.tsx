@@ -1,3 +1,4 @@
+import { BrandMark } from "@/components/BrandMark";
 import Link from "next/link";
 import { 
   ArrowRight, Search, Zap, Layers, TerminalSquare, 
@@ -107,7 +108,7 @@ export default async function Home() {
                     {featured[0].description}
                   </p>
                   <div className="flex items-center gap-3">
-                    <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-[10px] text-primary-foreground font-bold">S</div>
+                    <BrandMark decorative className="size-6" />
                     <span className="text-sm font-semibold text-foreground">Symdoc Engineering</span>
                   </div>
                 </div>
@@ -140,7 +141,7 @@ export default async function Home() {
                   </div>
                   <div className="relative z-10 flex items-center justify-between mt-4">
                     <div className="flex items-center gap-2">
-                      <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center text-[8px] text-primary-foreground font-bold">S</div>
+                      <BrandMark decorative className="size-5" />
                       <span className="text-xs font-semibold text-foreground">Symdoc</span>
                     </div>
                     <div className="opacity-0 group-hover:opacity-100 transition-opacity transform -translate-x-2 group-hover:translate-x-0">
@@ -184,7 +185,7 @@ export default async function Home() {
                     </span>
                   </div>
                   <div className="flex items-center gap-1 text-[10px] font-mono font-semibold text-muted-foreground">
-                    +{Math.floor(Math.random() * 50) + 10}%
+                    {prompt.copyCount} copies
                   </div>
                 </div>
                 <h3 className="font-bold text-base tracking-tight mb-2 text-foreground line-clamp-1">{prompt.title}</h3>
@@ -360,9 +361,7 @@ export default async function Home() {
           <div className="col-span-2 flex flex-col justify-between h-full">
             <div>
               <Link href="/" className="font-sans font-bold text-base tracking-tight flex items-center gap-2 text-foreground mb-4 inline-flex">
-                <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-black text-[9px]">
-                  S
-                </div>
+                <BrandMark decorative className="size-5" />
                 Symdoc
               </Link>
               <p className="text-xs text-muted-foreground font-medium max-w-xs leading-relaxed">
@@ -427,7 +426,7 @@ export default async function Home() {
   );
 }
 
-function HeartIcon(props: any) {
+function HeartIcon(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
       {...props}

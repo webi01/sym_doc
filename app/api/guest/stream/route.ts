@@ -1,3 +1,4 @@
+import { withApiErrors } from "@/lib/api-errors";
 import { NextRequest } from "next/server";
 import { streamAIResponse } from "@/lib/ai";
 
@@ -6,12 +7,18 @@ import { streamAIResponse } from "@/lib/ai";
  * Body: { systemPrompt: string, messages: { role, content }[], content: string }
  * Streams AI reply in same SSE format as POST /api/chats/[id]/messages.
  */
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   let body: { systemPrompt?: string; messages?: { role: string; content: string }[]; content?: string; contextText?: string };
   try {
     body = await request.json();
   } catch {
+
+
     return new Response(JSON.stringify({ error: "Invalid JSON" }), { status: 400 });
+  }
+
+  if (!body || typeof body !== "object" || Array.isArray(body) || Object.entries(body).some(([key, value]) => key !== "messages" && value !== undefined && typeof value !== "string")) {
+    return new Response(JSON.stringify({ error: "Invalid request fields" }), { status: 400, headers: { "Content-Type": "application/json" } });
   }
 
   let systemPrompt = body.systemPrompt ?? "";
@@ -27,6 +34,9 @@ export async function POST(request: NextRequest) {
     return new Response(JSON.stringify({ error: "Message content is required" }), { status: 400 });
   }
 
+  if (messages.length > 100 || messages.some(m => !m || !["user", "assistant"].includes(m.role) || typeof m.content !== "string")) {
+    return new Response(JSON.stringify({ error: "Invalid conversation history" }), { status: 400 });
+  }
   const conversationHistory = messages
     .filter((m) => m.role && m.content)
     .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
@@ -60,3 +70,5 @@ export async function POST(request: NextRequest) {
     },
   });
 }
+
+export const POST = withApiErrors(handlePOST);

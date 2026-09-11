@@ -1,2 +1,2 @@
-const { authClient } = require("./lib/auth-client.ts");
+import { authClient } from "./lib/auth-client.ts";
 console.log(Object.keys(authClient));

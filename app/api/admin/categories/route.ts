@@ -1,8 +1,9 @@
+import { withApiErrors } from "@/lib/api-errors";
 import { NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { db } from "@/data/db";
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   try {
     const session = await getAuth(req);
 
@@ -46,3 +47,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
+
+export const POST = withApiErrors(handlePOST);

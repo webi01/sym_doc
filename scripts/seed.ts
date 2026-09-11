@@ -4,7 +4,8 @@
  * Flags: DROP_OFFICIAL=1  — replace existing official prompts
  *        DROP_COMMUNITY=1 — replace existing community prompts
  */
-import "dotenv/config";
+import { config } from "dotenv";
+config({ path: [".env.local", ".env"] });
 import { MongoClient, ObjectId } from "mongodb";
 
 const uri = process.env.MONGODB_URI;
@@ -12,6 +13,8 @@ if (!uri) {
   console.error("MONGODB_URI is not set in .env");
   process.exit(1);
 }
+
+const uriDatabase = uri.split("://")[1]?.split("/")[1]?.split("?")[0];
 
 // ---------------------------------------------------------------------------
 // Community author pool (realistic fake users)
@@ -1198,7 +1201,7 @@ async function seed() {
     await client.connect();
     console.log("✅ Connected to MongoDB");
 
-    const db = client.db("symdoc");
+    const db = client.db(process.env.MONGODB_DB || (uriDatabase ? decodeURIComponent(uriDatabase) : "symdoc"));
     const prompts = db.collection("prompts");
 
     // ── Official prompts ────────────────────────────────────────────────────

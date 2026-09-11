@@ -35,9 +35,9 @@ A developer-focused, monospace-first documentation platform for system prompts. 
 
 ## Tech Stack
 
-- **Framework**: Next.js 16.1.6 (App Router)
+- **Framework**: Next.js 16.3.4 (App Router)
 - **UI**: React 19.2.3, Radix UI
-- **Authentication**: Better Auth 1.4.18
+- **Authentication**: Better Auth 1.7.4
 - **Database**: MongoDB via MongoDB Atlas
 - **AI Integration**: Google GenAI SDK (for Gemini support) + custom direct streaming connections for Anthropic and OpenAI
 - **Styling**: Tailwind CSS v4 with custom monospace design system
@@ -47,9 +47,9 @@ A developer-focused, monospace-first documentation platform for system prompts. 
 
 ### Prerequisites
 
-- Node.js 18+
+- Node.js 20.19+
 - Bun (recommended) or npm/yarn/pnpm
-- MongoDB instance (local or cloud)
+- MongoDB Atlas or a local MongoDB replica set (transactions are required for related database writes)
 
 ### Installation
 
@@ -71,11 +71,13 @@ Create a `.env.local` file with the following:
 
 ```env
 # MongoDB Connection
-MONGODB_URI=mongodb://localhost:27017/sym_doc
+MONGODB_URI=mongodb://localhost:27017/sym_doc?replicaSet=rs0
+# Optional explicit database override:
+# MONGODB_DB=symdoc
 
 # Better Auth Configuration
 BETTER_AUTH_SECRET=your-secret-key-min-32-chars
-BETTER_AUTH_BASE_URL=http://localhost:3000
+BETTER_AUTH_URL=http://localhost:3000
 
 # AI Provider Keys (at least one is required)
 GEMINI_API_KEY=your-gemini-api-key
@@ -180,3 +182,11 @@ sym_doc/
 ## License
 
 MIT
+
+## Database maintenance
+
+The app and seed script use the database named in `MONGODB_URI`, unless `MONGODB_DB` is set. URIs without a database path continue to use `symdoc`. Earlier versions always used `symdoc`; existing deployments should set `MONGODB_DB=symdoc` to keep using their existing data. Changing the setting does not migrate data.
+
+Indexes are initialized on API access and failures are surfaced and retried. If the unique `user_settings.userId` index fails, inspect and consolidate duplicate settings documents before retrying; credentials are never automatically discarded. Keep MongoDB replica-set transactions enabled for atomic chat, team, prompt, like, and account operations.
+
+Run `npm run typecheck`, `npm test`, and `npm run lint` before deployment. The seed command reads `.env.local` before `.env`.

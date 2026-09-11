@@ -1,8 +1,9 @@
+import { withApiErrors } from "@/lib/api-errors";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { db } from "@/data/db";
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
   const auth = await getAuth(request);
   if (!auth || !auth.user) {
     return new NextResponse("Unauthorized", { status: 401 });
@@ -10,7 +11,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const settings = await db.collection("user_settings").findOne({ userId: auth.user.id });
-    const prompts = await db.collection("prompts").find({ userId: auth.user.id }).toArray();
+    const prompts = await db.collection("prompts").find({ authorId: auth.user.id }).toArray();
 
     // Clean up sensitive data before exporting
     let safeSettings = {};
@@ -46,3 +47,5 @@ export async function GET(request: NextRequest) {
     return new NextResponse("Internal Server Error", { status: 500 });
   }
 }
+
+export const GET = withApiErrors(handleGET);

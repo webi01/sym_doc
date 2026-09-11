@@ -1,0 +1,137 @@
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { MongoMemoryReplSet } from "mongodb-memory-server";
+import { ObjectId } from "mongodb";
+import { validateBody, pickFields, promptFields } from "../lib/validation";
+
+let server: MongoMemoryReplSet;
+let database: typeof import("../data/db");
+let prompts: typeof import("../lib/prompts-db");
+let chats: typeof import("../lib/chats-db");
+let access: typeof import("../lib/prompt-access");
+const owner = new ObjectId().toString();
+before(async () => {
+  server = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
+  process.env.BETTER_AUTH_SECRET = "test-only-secret-for-regressions-1234567890";
+  process.env.BETTER_AUTH_URL = "http://localhost:3000";
+  process.env.MONGODB_URI = server.getUri("regression");
+  database = await import("../data/db");
+  prompts = await import("../lib/prompts-db");
+  chats = await import("../lib/chats-db");
+  access = await import("../lib/prompt-access");
+  await (await import("../lib/db-indexes")).ensureIndexes();
+}, { timeout: 600000 });
+after(async () => { await database?.client.close(); await server?.stop(); });
+
+test("database respects URI name", () => assert.equal(database.db.databaseName, "regression"));
+test("unscoped lists and direct access protect private prompts", async () => {
+  const privatePrompt = await prompts.createPrompt({ title: "private", content: "secret", authorId: owner, authorName: "Owner" });
+  const publicPrompt = await prompts.createPrompt({ title: "public", content: "hello", isPublic: true, authorId: owner, authorName: "Owner" });
+  const list = await prompts.getPrompts({});
+  assert.ok(!list.prompts.some(p => p.id === privatePrompt.id));
+  assert.ok(list.prompts.some(p => p.id === publicPrompt.id));
+  assert.equal(await access.canReadPrompt(privatePrompt), false);
+  assert.equal(await access.canReadPrompt(privatePrompt, owner), true);
+  assert.equal(await access.canReadPrompt(privatePrompt, "other"), false);
+  assert.equal((await prompts.getPrompts({ search: "[", limit: -2, page: -1 })).total, 0);
+});
+test("updates cannot replace ownership, official status, or counters", async () => {
+  const prompt = await prompts.createPrompt({ title: "protected", content: "text", authorId: owner, authorName: "Owner" });
+  const update = { title: "changed", authorId: "attacker", isOfficial: true, likes: 999 };
+  const changed = await prompts.updatePrompt(prompt.id, owner, update);
+  assert.equal(changed?.title, "changed");
+  assert.equal(changed?.authorId, owner);
+  assert.equal(changed?.isOfficial, false);
+  assert.equal(changed?.likes, 0);
+  assert.deepEqual(pickFields(update, promptFields), { title: "changed" });
+});
+test("concurrent likes remain consistent", async () => {
+  const prompt = await prompts.createPrompt({ title: "likes", content: "text", authorId: owner, authorName: "Owner" });
+  await Promise.all(Array.from({ length: 6 }, (_, i) => prompts.toggleLike(prompt.id, `liker-${i}`)));
+  assert.equal((await prompts.getPromptById(prompt.id))?.likes, 6);
+  await Promise.all(Array.from({ length: 6 }, (_, i) => prompts.toggleLike(prompt.id, `liker-${i}`)));
+  assert.equal((await prompts.getPromptById(prompt.id))?.likes, 0);
+  assert.equal(await database.db.collection("prompt_likes").countDocuments({ promptId: prompt.id }), 0);
+  await Promise.all(Array.from({ length: 4 }, () => prompts.toggleLike(prompt.id, "same-user")));
+  assert.equal((await prompts.getPromptById(prompt.id))?.likes, 0);
+});
+test("chats preserve context and reject ownership changes and malformed IDs", async () => {
+  const chat = await chats.createChat(owner, { contextFiles: [{ id: "file", name: "notes", content: "context" }] });
+  const updated = await chats.updateChat(chat.id, owner, { title: "renamed", userId: "attacker" } as Parameters<typeof chats.updateChat>[2]);
+  assert.equal(updated?.userId, owner);
+  assert.equal(updated?.contextFiles?.[0].content, "context");
+  assert.equal(await chats.updateChat("invalid", owner, {}), null);
+  assert.equal(await chats.deleteChat("invalid", owner), false);
+  await assert.rejects(chats.createMessage(chat.id, "attacker", "user", "bad"));
+});
+test("input validation rejects malformed fields and unsafe image types", () => {
+  assert.ok(validateBody(null, "prompt"));
+  assert.ok(validateBody({ title: {}, content: "x" }, "prompt", true));
+  assert.ok(validateBody({ isPublic: "false" }, "prompt"));
+  assert.ok(validateBody({ resultImageUrl: "data:image/svg+xml;base64,AAAA" }, "prompt"));
+  assert.ok(validateBody({ contextFiles: [null] }, "chat"));
+  assert.equal(validateBody({ title: "title", content: "text", isPublic: false }, "prompt", true), null);
+});
+test("account removal deletes the actual auth ID and related app records", async () => {
+  const id = new ObjectId();
+  const userId = id.toString();
+  await database.db.collection("user").insertOne({ _id: id, email: "delete@example.com" });
+  await database.db.collection("session").insertOne({ userId: id });
+  await database.db.collection("account").insertOne({ userId });
+  await database.db.collection("user_settings").insertOne({ userId, openaiKey: "secret" });
+  const prompt = await prompts.createPrompt({ title: "delete", content: "text", authorId: userId, authorName: "Delete" });
+  const chat = await chats.createChat(userId, {});
+  await chats.createMessage(chat.id, userId, "user", "hello");
+  assert.equal(await (await import("../lib/users-db")).deleteUserData(userId), true);
+  assert.equal(await database.db.collection("user").countDocuments({ _id: id }), 0);
+  assert.equal(await prompts.getPromptById(prompt.id), null);
+  assert.equal(await database.db.collection("session").countDocuments({ userId: id }), 0);
+  for (const name of ["account", "user_settings", "chats", "messages"]) assert.equal(await database.db.collection(name).countDocuments({ userId }), 0);
+});
+
+test("team membership cannot create an extra owner and disbanding preserves privacy", async () => {
+  const teams = await import("../lib/teams-db");
+  const team = await teams.createTeam({ name: "Team" }, owner, "Owner", "owner@example.com");
+  assert.equal(await teams.getUserRoleInTeam(team.id, owner), "owner");
+  assert.equal((await teams.addTeamMember(team.id, "other@example.com", "owner")).success, false);
+  const prompt = await prompts.createPrompt({ title: "team", content: "secret", teamId: team.id, authorId: owner, authorName: "Owner" });
+  assert.equal(await teams.deleteTeam(team.id), true);
+  const saved = await prompts.getPromptById(prompt.id);
+  assert.equal(saved?.teamId, null);
+  assert.equal(saved?.isPublic, false);
+});
+test("authenticated API saves preserve keys and anonymous APIs protect private drafts", async () => {
+  const { auth } = await import("../lib/auth");
+  const { NextRequest } = await import("next/server");
+  const signup = await auth.handler(new Request("http://localhost:3000/api/auth/sign-up/email", {
+    method: "POST", headers: { "Content-Type": "application/json", Origin: "http://localhost:3000" },
+    body: JSON.stringify({ name: "Tester", email: "api@example.com", password: "test-password-12345" }),
+  }));
+  assert.equal(signup.status, 200, await signup.clone().text());
+  const account = await signup.json();
+  const cookie = signup.headers.getSetCookie().map(c => c.split(";")[0]).join("; ");
+  const settings = await import("../app/api/user/settings/route");
+  const save = (body: object) => settings.POST(new NextRequest("http://localhost:3000/api/user/settings", {
+    method: "POST", headers: { Cookie: cookie, "Content-Type": "application/json" }, body: JSON.stringify(body),
+  }));
+  assert.equal((await save({ openaiKey: "test-key", preferredModel: "gpt-4o" })).status, 200);
+  assert.equal((await save({ preferredModel: "gemini-2.5-flash" })).status, 200);
+  assert.equal((await database.db.collection("user_settings").findOne({ userId: account.user.id }))?.openaiKey, "test-key");
+  const draft = await prompts.createPrompt({ title: "api draft", content: "private", authorId: account.user.id, authorName: "Tester" });
+  const detail = await import("../app/api/prompts/[id]/route");
+  const result = await detail.GET(new NextRequest(`http://localhost:3000/api/prompts/${draft.id}`), { params: Promise.resolve({ id: draft.id }) });
+  assert.equal(result.status, 404);
+  const listing = await import("../app/api/prompts/route");
+  const listed = await (await listing.GET(new NextRequest("http://localhost:3000/api/prompts"))).json();
+  assert.ok(!listed.prompts.some((p: { id: string }) => p.id === draft.id));
+  const bad = await detail.PATCH(new NextRequest(`http://localhost:3000/api/prompts/${draft.id}`, { method: "PATCH", headers: { Cookie: cookie }, body: "null" }), { params: Promise.resolve({ id: draft.id }) });
+  assert.equal(bad.status, 400);
+});
+
+test("AI endpoints reject malformed payloads before contacting a provider", async () => {
+  const { NextRequest } = await import("next/server");
+  for (const route of [await import("../app/api/guest/stream/route"), await import("../app/api/prompts/generate/route"), await import("../app/api/prompts/improve/route")]) {
+    const result = await route.POST(new NextRequest("http://localhost:3000/api/test", { method: "POST", body: "null" }));
+    assert.equal(result.status, 400);
+  }
+});

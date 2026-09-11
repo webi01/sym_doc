@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/BrandMark";
 import { History, Pin, Search, PlusCircle, Settings, Box, LogIn, LifeBuoy } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -20,9 +21,7 @@ export function TemporalSidebar() {
       <div className="p-4 flex items-center justify-between border-b border-border">
         <Link href="/">
           <div className="font-sans font-bold text-base tracking-tight text-foreground hover:text-accent transition-colors flex items-center gap-1.5">
-            <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-accent to-accent/60 flex items-center justify-center text-accent-foreground font-black text-[10px]">
-              S
-            </div>
+            <BrandMark decorative className="size-6" />
             SYMDOC
           </div>
         </Link>

@@ -1,9 +1,10 @@
+import { withApiErrors } from "@/lib/api-errors";
 import { NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { db } from "@/data/db";
 import { ObjectId } from "mongodb";
 
-export async function PATCH(
+async function handlePATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -18,7 +19,7 @@ export async function PATCH(
     const body = await req.json();
 
     const allowedUpdates = ["isOfficial", "title", "content", "description", "category", "isPublic"];
-    const updateData: any = {};
+    const updateData: Record<string, unknown> = {};
     
     for (const key of allowedUpdates) {
       if (body[key] !== undefined) {
@@ -54,7 +55,7 @@ export async function PATCH(
   }
 }
 
-export async function DELETE(
+async function handleDELETE(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -85,3 +86,5 @@ export async function DELETE(
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
+export const PATCH = withApiErrors(handlePATCH);
+export const DELETE = withApiErrors(handleDELETE);

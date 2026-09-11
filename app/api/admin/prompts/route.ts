@@ -1,8 +1,9 @@
+import { withApiErrors } from "@/lib/api-errors";
 import { NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { db } from "@/data/db";
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   try {
     const session = await getAuth(req);
 
@@ -11,12 +12,12 @@ export async function GET(req: Request) {
     }
 
     const { searchParams } = new URL(req.url);
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "20");
-    const search = searchParams.get("search") || "";
+    const page = Math.max(1, Math.min(100000, Math.floor(Number(searchParams.get("page")) || 1)));
+    const limit = Math.max(1, Math.min(100, Math.floor(Number(searchParams.get("limit")) || 20)));
+    const search = (searchParams.get("search") || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const tab = searchParams.get("tab") || "all";
 
-    const query: any = {};
+    const query: Record<string, unknown> = {};
     
     if (tab === "official") {
       query.isOfficial = true;
@@ -61,7 +62,7 @@ export async function GET(req: Request) {
   }
 }
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   try {
     const session = await getAuth(req);
 
@@ -104,3 +105,5 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
+export const GET = withApiErrors(handleGET);
+export const POST = withApiErrors(handlePOST);

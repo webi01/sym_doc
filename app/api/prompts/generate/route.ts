@@ -1,14 +1,21 @@
+import { withApiErrors } from "@/lib/api-errors";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { streamAIResponse } from "@/lib/ai";
 import { db } from "@/data/db";
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   let body: { description?: string; category?: string; type?: string; contextText?: string } = {};
   try {
     body = await request.json();
   } catch {
+
+
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+  }
+
+  if (!body || typeof body !== "object" || Array.isArray(body) || Object.entries(body).some(([key, value]) => key !== "messages" && value !== undefined && typeof value !== "string")) {
+    return new Response(JSON.stringify({ error: "Invalid request fields" }), { status: 400, headers: { "Content-Type": "application/json" } });
   }
 
   const { description, category, type = "system-message", contextText } = body;
@@ -78,3 +85,5 @@ export async function POST(request: NextRequest) {
     },
   });
 }
+
+export const POST = withApiErrors(handlePOST);

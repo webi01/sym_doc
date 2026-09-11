@@ -1,8 +1,10 @@
+import { withApiErrors } from "@/lib/api-errors";
+import { validateBody } from "@/lib/validation";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { getChatWithMessages, updateChat, deleteChat } from "@/lib/chats-db";
 
-export async function GET(
+async function handleGET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -21,7 +23,7 @@ export async function GET(
   return NextResponse.json(chat);
 }
 
-export async function PATCH(
+async function handlePATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -31,7 +33,9 @@ export async function PATCH(
   }
 
   const { id } = await params;
-  const body = await request.json();
+  const body = await request.json().catch(() => null);
+  const validationError = validateBody(body, "chat", false);
+  if (validationError) return NextResponse.json({ error: validationError }, { status: 400 });
 
   const chat = await updateChat(id, auth.user.id, body);
 
@@ -42,7 +46,7 @@ export async function PATCH(
   return NextResponse.json(chat);
 }
 
-export async function DELETE(
+async function handleDELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -60,3 +64,7 @@ export async function DELETE(
 
   return NextResponse.json({ success: true });
 }
+
+export const GET = withApiErrors(handleGET);
+export const PATCH = withApiErrors(handlePATCH);
+export const DELETE = withApiErrors(handleDELETE);

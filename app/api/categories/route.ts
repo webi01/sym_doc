@@ -1,8 +1,9 @@
+import { withApiErrors } from "@/lib/api-errors";
 import { NextResponse } from "next/server";
 import { db } from "@/data/db";
 import { CATEGORIES } from "@/types/prompt";
 
-export async function GET() {
+async function handleGET() {
   try {
     const categoriesCollection = db.collection("categories");
     const categories = await categoriesCollection.find().toArray();
@@ -25,3 +26,5 @@ export async function GET() {
     return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
 }
+
+export const GET = withApiErrors(handleGET);

@@ -1,12 +1,10 @@
 import { db } from "@/data/db";
 
-let initialized = false;
+let initialization: Promise<void> | undefined;
 
 export async function ensureIndexes() {
-  if (initialized) return;
-  initialized = true;
-
-  try {
+  if (initialization) return initialization;
+  initialization = (async () => {
     await Promise.all([
       // prompts
       db.collection("prompts").createIndex({ authorId: 1, createdAt: -1 }),
@@ -20,6 +18,8 @@ export async function ensureIndexes() {
       db.collection("prompt_likes").createIndex({ promptId: 1, userId: 1 }, { unique: true }),
       db.collection("prompt_likes").createIndex({ userId: 1 }),
 
+      db.collection("user_settings").createIndex({ userId: 1 }, { unique: true }),
+
       // chats
       db.collection("chats").createIndex({ userId: 1, updatedAt: -1 }),
 
@@ -30,7 +30,9 @@ export async function ensureIndexes() {
       db.collection("team_members").createIndex({ userId: 1 }),
       db.collection("team_members").createIndex({ teamId: 1, userId: 1 }, { unique: true }),
     ]);
-  } catch {
-    // Indexes already exist or non-fatal — continue
-  }
+  })().catch((error) => {
+    initialization = undefined;
+    throw error;
+  });
+  return initialization;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/BrandMark";
 import { use, useEffect, Suspense } from "react";
 import { ChatLayout } from "@/components/chat/ChatLayout";
 import { authClient } from "@/lib/auth-client";
@@ -29,9 +30,7 @@ function ChatContent({ params }: ChatPageProps) {
     return (
       <div className="flex items-center justify-center h-screen bg-background">
         <div className="flex flex-col items-center gap-4">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-accent to-accent/60 flex items-center justify-center text-accent-foreground font-black text-xs animate-pulse">
-            S
-          </div>
+          <BrandMark decorative className="size-8 animate-pulse" />
           <p className="text-muted-foreground font-sans font-semibold text-xs tracking-wider uppercase">Loading Studio...</p>
         </div>
       </div>

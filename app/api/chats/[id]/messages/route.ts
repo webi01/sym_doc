@@ -1,10 +1,11 @@
+import { withApiErrors } from "@/lib/api-errors";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { getChatById, createMessage, getChatMessages } from "@/lib/chats-db";
 import { streamAIResponse } from "@/lib/ai";
 import { db } from "@/data/db";
 
-export async function POST(
+async function handlePOST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> },
 ) {
@@ -22,7 +23,7 @@ export async function POST(
     contextText?: string;
   };
 
-  if (!content) {
+  if (typeof content !== "string" || !content.trim()) {
     return NextResponse.json(
       { error: "Message content is required" },
       { status: 400 },
@@ -128,3 +129,5 @@ export async function POST(
     },
   });
 }
+
+export const POST = withApiErrors(handlePOST);

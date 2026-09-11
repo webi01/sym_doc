@@ -96,7 +96,7 @@ export function RecentTeamPrompts({ teams }: RecentTeamPromptsProps) {
                       {prompt.title}
                     </h3>
                     <span className="shrink-0 text-[10px] uppercase tracking-wider font-bold bg-muted text-muted-foreground px-2 py-0.5 rounded-full">
-                      {(prompt as any).teamName}
+                      {(prompt as Prompt & { teamName?: string }).teamName}
                     </span>
                   </div>
                   <p className="text-xs text-muted-foreground truncate">

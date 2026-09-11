@@ -170,7 +170,7 @@ export default function About() {
             <div className="relative z-10 max-w-xl">
               <h2 className="text-3xl font-bold tracking-tight mb-3">Build agents the right way.</h2>
               <p className="text-primary-foreground/70 font-medium">
-                Join the leading engineering teams deploying AI systems with Symdoc's infrastructure.
+                Join the leading engineering teams deploying AI systems with Symdoc&apos;s infrastructure.
               </p>
             </div>
             <div className="relative z-10 shrink-0">

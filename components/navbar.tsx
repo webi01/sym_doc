@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandMark } from "@/components/BrandMark";
 import { useEffect } from "react";
 import { Button } from "./ui/button";
 import Link from "next/link";
@@ -50,9 +51,7 @@ export function NavBar() {
                   pathname.includes("/docs") && "hidden",
                 )}
               >
-                <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-black text-[10px]">
-                  S
-                </div>
+                <BrandMark decorative className="size-6" />
                 SYMDOC
               </div>
             </Link>
@@ -140,11 +139,7 @@ export function NavBar() {
             href="/"
             className="font-sans font-bold text-base tracking-tight text-foreground flex items-center gap-2"
           >
-            <div className="w-6 h-6 bg-primary text-primary-foreground rounded-full flex items-center justify-center shrink-0">
-              <span className="text-background text-[10px] font-black leading-none">
-                S
-              </span>
-            </div>
+            <BrandMark decorative className="size-6" />
             SYMDOC
           </Link>
         </div>

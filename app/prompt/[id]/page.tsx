@@ -1,3 +1,4 @@
+import { canReadPrompt } from "@/lib/prompt-access";
 /* eslint-disable @next/next/no-img-element -- User screenshots are stored as data URLs and should render directly. */
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
@@ -22,7 +23,7 @@ export default async function PromptDetailPage({
   const session = await auth.api.getSession({ headers: await headers() });
   const currentUserId = session?.user?.id ?? null;
 
-  if (!rawPrompt) {
+  if (!rawPrompt || !await canReadPrompt(rawPrompt, currentUserId)) {
     notFound();
   }
 

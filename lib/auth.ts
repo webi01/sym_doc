@@ -1,3 +1,4 @@
+import { ensureIndexes } from "@/lib/db-indexes";
 import { client, db } from "@/data/db";
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
@@ -5,6 +6,7 @@ import { admin } from "better-auth/plugins";
 
 const appUrl =
   process.env.BETTER_AUTH_URL ??
+  process.env.BETTER_AUTH_BASE_URL ??
   process.env.NEXT_PUBLIC_APP_URL ??
   (process.env.VERCEL_URL
     ? `https://${process.env.VERCEL_URL}`
@@ -15,7 +17,6 @@ export const auth = betterAuth({
   database: mongodbAdapter(db, {
     client,
   }),
-  experimental: { joins: true },
   emailAndPassword: {
     enabled: true,
   },
@@ -46,5 +47,7 @@ export const auth = betterAuth({
 });
 
 /** Get the current session in API Route Handlers. Pass the incoming request. */
-export const getAuth = async (request: Request) =>
-  auth.api.getSession({ headers: request.headers });
+export const getAuth = async (request: Request) => {
+  await ensureIndexes();
+  return auth.api.getSession({ headers: request.headers });
+};

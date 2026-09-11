@@ -35,6 +35,7 @@ export interface CreateChatInput {
 }
 
 export interface UpdateChatInput {
+  loadedPromptId?: string | null;
   title?: string;
   systemPromptSnapshot?: string;
   contextFiles?: ContextFile[];

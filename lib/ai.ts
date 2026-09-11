@@ -1,3 +1,4 @@
+import { readAIStream } from "@/lib/ai-stream";
 import { GoogleGenAI } from "@google/genai";
 
 export interface AIStreamResponse {
@@ -39,17 +40,17 @@ export async function* streamAIResponse(
       apiKey = customKeys.geminiKey;
       isGemini = true;
       isAnthropic = false;
-      model = customKeys.preferredModel || "gemini-2.5-flash";
+      model = "gemini-2.5-flash";
     } else if (customKeys.openaiKey) {
       apiKey = customKeys.openaiKey;
       isAnthropic = false;
       isGemini = false;
-      model = customKeys.preferredModel || "gpt-4o";
+      model = "gpt-4o";
     } else if (customKeys.anthropicKey) {
       apiKey = customKeys.anthropicKey;
       isAnthropic = true;
       isGemini = false;
-      model = customKeys.preferredModel || "claude-3-5-sonnet-20241022";
+      model = "claude-3-5-sonnet-20241022";
     }
   }
 
@@ -113,43 +114,8 @@ export async function* streamAIResponse(
       throw new Error(`Anthropic API error: ${error}`);
     }
 
-    const reader = response.body?.getReader();
-    if (!reader) {
-      throw new Error("Failed to read response stream");
-    }
-
-    const decoder = new TextDecoder();
-    let buffer = "";
-
-    try {
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() || "";
-
-        for (const line of lines) {
-          if (line.startsWith("data: ")) {
-            const data = line.slice(6);
-            if (data === "[DONE]") {
-              return;
-            }
-            try {
-              const parsed = JSON.parse(data);
-              if (parsed.type === "content_block_delta" && parsed.delta.type === "text_delta") {
-                yield parsed.delta.text;
-              }
-            } catch {
-              // Ignore parse errors
-            }
-          }
-        }
-      }
-    } finally {
-      reader.releaseLock();
-    }
+    if (!response.body) throw new Error("Failed to read response stream");
+    yield* readAIStream(response.body, "anthropic");
   } else {
     // OpenAI format
     const response = await fetch("https://api.openai.com/v1/chat/completions", {
@@ -170,43 +136,8 @@ export async function* streamAIResponse(
       throw new Error(`OpenAI API error: ${error}`);
     }
 
-    const reader = response.body?.getReader();
-    if (!reader) {
-      throw new Error("Failed to read response stream");
-    }
-
-    const decoder = new TextDecoder();
-    let buffer = "";
-
-    try {
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split("\n");
-        buffer = lines.pop() || "";
-
-        for (const line of lines) {
-          if (line.startsWith("data: ")) {
-            const data = line.slice(6);
-            if (data === "[DONE]") {
-              return;
-            }
-            try {
-              const parsed = JSON.parse(data);
-              if (parsed.choices?.[0]?.delta?.content) {
-                yield parsed.choices[0].delta.content;
-              }
-            } catch {
-              // Ignore parse errors
-            }
-          }
-        }
-      }
-    } finally {
-      reader.releaseLock();
-    }
+    if (!response.body) throw new Error("Failed to read response stream");
+    yield* readAIStream(response.body, "openai");
   }
 }
 
