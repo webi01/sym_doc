@@ -39,7 +39,7 @@ export function PromptExportTabs({ content }: PromptExportTabsProps) {
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 const response = await ai.models.generateContent({
-  model: 'gemini-2.5-flash',
+  model: 'gemini-3-flash',
   contents: 'Hello!',
   config: {
     systemInstruction: \`${escapedJS}\`
@@ -52,7 +52,7 @@ console.log(response.text);`,
 import { google } from '@ai-sdk/google';
 
 const { text } = await generateText({
-  model: google('gemini-2.5-flash'),
+  model: google('gemini-3-flash'),
   system: \`${escapedJS}\`,
   prompt: 'Hello!',
 });`,
@@ -74,7 +74,7 @@ print(response.choices[0].message.content)`,
     langchain: `from langchain_core.prompts import ChatPromptTemplate
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-model = ChatGoogleGenerativeAI(model="gemini-2.5-flash")
+model = ChatGoogleGenerativeAI(model="gemini-3-flash")
 
 prompt = ChatPromptTemplate.from_messages([
     ("system", """${escapedPython}"""),

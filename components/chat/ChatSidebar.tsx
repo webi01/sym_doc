@@ -12,6 +12,7 @@ import { ProfileMenu } from "@/components/profilemenu";
 import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
 import { openSettingsModal } from "@/components/SettingsModal";
+import { ThemeToggle } from "@/components/theme-toggle";
 import {
   Plus,
   MessageSquare,
@@ -161,6 +162,7 @@ export function ChatSidebar({
             SYMDOC
           </div>
         </Link>
+        <ThemeToggle />
       </div>
 
 

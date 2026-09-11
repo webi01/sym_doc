@@ -4,80 +4,90 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Soft, pale green-grey monotone background */
-  --background: #eaefe9;
-  --foreground: #1a211c;
-  --card: #eaefe9;
-  --card-foreground: #1a211c;
-  --popover: #eaefe9;
-  --popover-foreground: #1a211c;
+  /* Warm, refined editorial stone/paper background */
+  --background: #f4f6f3;
+  --foreground: #151d17;
   
-  /* Primary is a muted, deep pine green */
-  --primary: #3d5446;
-  --primary-foreground: #eaefe9;
+  /* Crisp elevated card and popover surfaces */
+  --card: #ffffff;
+  --card-foreground: #151d17;
+  --popover: #ffffff;
+  --popover-foreground: #151d17;
   
-  --secondary: #d2dad3;
-  --secondary-foreground: #1a211c;
-  --muted: #d2dad3;
-  --muted-foreground: #5c6b61;
+  /* Primary is a deep, rich forest pine */
+  --primary: #2d4536;
+  --primary-foreground: #f4f7f3;
   
-  /* Accent matches the deep foreground */
-  --accent: #1a211c; 
-  --accent-foreground: #eaefe9;
+  /* Soft sage-tinted mist for secondary and muted surfaces */
+  --secondary: #e6ede5;
+  --secondary-foreground: #18221a;
+  --muted: #e7eee6;
+  --muted-foreground: #55665a;
   
-  /* Muted red for less eye strain */
-  --destructive: #8c4a4a;
+  /* Accent matches deep foreground */
+  --accent: #1e2a21; 
+  --accent-foreground: #f4f6f3;
+  
+  /* Refined, harmonious warm brick red */
+  --destructive: #b33939;
   --destructive-foreground: #ffffff;
-  --border: rgba(26, 33, 28, 0.24);
-  --input: rgba(26, 33, 28, 0.28);
-  --ring: #3d5446;
+  
+  /* Delicate, crisp 1px borders & inputs */
+  --border: rgba(21, 29, 23, 0.1);
+  --input: rgba(21, 29, 23, 0.14);
+  --ring: #2d4536;
   --radius: 16px; 
 
   /* Neumorphic Shadow Variables - Light Theme */
-  --neu-shadow-dark: #c7ccc6;
+  --neu-shadow-dark: #d5dcd4;
   --neu-shadow-light: #ffffff;
-  --neu-shadow-inset-dark: inset 4px 4px 8px #c7ccc6;
-  --neu-shadow-inset-light: inset -4px -4px 8px #ffffff;
-  --neu-shadow-inset-dark-sm: inset 2px 2px 4px #c7ccc6;
-  --neu-shadow-inset-light-sm: inset -2px -2px 4px #ffffff;
+  --neu-shadow-inset-dark: inset 3px 3px 6px #d5dcd4;
+  --neu-shadow-inset-light: inset -3px -3px 6px #ffffff;
+  --neu-shadow-inset-dark-sm: inset 1.5px 1.5px 3px #d5dcd4;
+  --neu-shadow-inset-light-sm: inset -1.5px -1.5px 3px #ffffff;
 }
 
 .dark {
-  /* Very dark, subtle forest-carbon background */
-  --background: #181c19;
-  --foreground: #dce4de;
-  --card: #181c19;
-  --card-foreground: #dce4de;
-  --popover: #181c19;
-  --popover-foreground: #dce4de;
+  /* Deep, velvety obsidian charcoal background matching logo mark */
+  --background: #111412;
+  --foreground: #e8eee9;
   
-  /* Primary is a soft sage green */
-  --primary: #758e7d; 
-  --primary-foreground: #181c19;
+  /* Subtly elevated carbon card & popover surfaces for natural depth */
+  --card: #171c18;
+  --card-foreground: #e8eee9;
+  --popover: #191f1a;
+  --popover-foreground: #e8eee9;
   
-  --secondary: #242b26;
-  --secondary-foreground: #dce4de;
-  --muted: #242b26;
-  --muted-foreground: #8b9c90;
+  /* Primary is a luminous, calm sage green sampled from logo fold */
+  --primary: #869e80; 
+  --primary-foreground: #0e1310;
   
-  /* Accent matches the soft light-green foreground */
-  --accent: #dce4de; 
-  --accent-foreground: #181c19;
+  /* Secondary and muted pill/badge surfaces */
+  --secondary: #202721;
+  --secondary-foreground: #e8eee9;
+  --muted: #1f2620;
+  --muted-foreground: #8a9c8e;
   
-  /* Muted dark-mode red */
-  --destructive: #9c5b5b;
+  /* Accent for dark mode highlights */
+  --accent: #e8eee9; 
+  --accent-foreground: #111412;
+  
+  /* Refined dark-mode coral/crimson */
+  --destructive: #bf5656;
   --destructive-foreground: #ffffff;
-  --border: rgba(220, 228, 222, 0.1);
-  --input: rgba(220, 228, 222, 0.12);
-  --ring: #758e7d;
+  
+  /* Luminous glass-edge border & input */
+  --border: rgba(232, 238, 233, 0.09);
+  --input: rgba(232, 238, 233, 0.12);
+  --ring: #869e80;
 
   /* Neumorphic Shadow Variables - Dark Theme */
-  --neu-shadow-dark: #111412;
-  --neu-shadow-light: #1f2420;
-  --neu-shadow-inset-dark: inset 4px 4px 8px #111412;
-  --neu-shadow-inset-light: inset -4px -4px 8px #1f2420;
-  --neu-shadow-inset-dark-sm: inset 2px 2px 4px #111412;
-  --neu-shadow-inset-light-sm: inset -2px -2px 4px #1f2420;
+  --neu-shadow-dark: #090b0a;
+  --neu-shadow-light: #1a201b;
+  --neu-shadow-inset-dark: inset 3px 3px 6px #090b0a;
+  --neu-shadow-inset-light: inset -3px -3px 6px #1a201b;
+  --neu-shadow-inset-dark-sm: inset 1.5px 1.5px 3px #090b0a;
+  --neu-shadow-inset-light-sm: inset -1.5px -1.5px 3px #1a201b;
 }
 
 @theme inline {
@@ -93,7 +103,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--color-card-foreground);
+  --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -146,26 +156,24 @@
 
 @layer utilities {
   .bg-dots {
-    /* Adjusted to use the new light-mode green-tint foreground */
-    background-image: radial-gradient(rgba(26, 33, 28, 0.05) 1.5px, transparent 1.5px);
+    background-image: radial-gradient(rgba(21, 29, 23, 0.04) 1.5px, transparent 1.5px);
     background-size: 24px 24px;
   }
 
   .dark .bg-dots {
-    /* Adjusted to use the new dark-mode green-tint foreground */
-    background-image: radial-gradient(rgba(220, 228, 222, 0.03) 1.5px, transparent 1.5px);
+    background-image: radial-gradient(rgba(232, 238, 233, 0.025) 1.5px, transparent 1.5px);
   }
   
   .bg-grid {
     background-size: 40px 40px;
-    background-image: linear-gradient(to right, rgba(26, 33, 28, 0.03) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(26, 33, 28, 0.03) 1px, transparent 1px);
+    background-image: linear-gradient(to right, rgba(21, 29, 23, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(21, 29, 23, 0.03) 1px, transparent 1px);
   }
 
   .dark .bg-grid {
     background-size: 40px 40px;
-    background-image: linear-gradient(to right, rgba(220, 228, 222, 0.015) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(220, 228, 222, 0.015) 1px, transparent 1px);
+    background-image: linear-gradient(to right, rgba(232, 238, 233, 0.015) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(232, 238, 233, 0.015) 1px, transparent 1px);
   }
 
   .text-stroke {

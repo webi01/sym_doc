@@ -9,6 +9,7 @@ import { authClient } from "@/lib/auth-client";
 import { ProfileMenu } from "./profilemenu";
 import { openSettingsModal } from "./SettingsModal";
 import { Button } from "./ui/button";
+import { ThemeToggle } from "./theme-toggle";
 
 export function TemporalSidebar() {
   const pathname = usePathname();
@@ -25,6 +26,7 @@ export function TemporalSidebar() {
             SYMDOC
           </div>
         </Link>
+        <ThemeToggle />
       </div>
 
       <div className="p-4">

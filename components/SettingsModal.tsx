@@ -59,7 +59,7 @@ export function SettingsModal() {
     openaiKey: "",
     anthropicKey: "",
     geminiKey: "",
-    preferredModel: "gemini-2.5-flash",
+    preferredModel: "gemini-3-flash",
   });
 
   const [show, setShow] = useState({
@@ -114,7 +114,7 @@ export function SettingsModal() {
             openaiKey: data.openaiKey || "",
             anthropicKey: data.anthropicKey || "",
             geminiKey: data.geminiKey || "",
-            preferredModel: data.preferredModel || "gemini-2.5-flash",
+            preferredModel: data.preferredModel || "gemini-3-flash",
           });
         }
       } catch (err) {
@@ -305,6 +305,7 @@ export function SettingsModal() {
                               className="bg-transparent border-0 text-sm font-medium text-foreground focus:ring-0 cursor-pointer appearance-none outline-none"
                             >
                               <optgroup label="Google">
+                                <option value="gemini-3-flash">Gemini 3 Flash</option>
                                 <option value="gemini-2.5-flash">Gemini 2.5 Flash</option>
                                 <option value="gemini-2.5-pro">Gemini 2.5 Pro</option>
                               </optgroup>

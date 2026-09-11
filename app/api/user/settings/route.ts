@@ -19,7 +19,7 @@ async function handleGET(request: NextRequest) {
         openaiKey: "",
         anthropicKey: "",
         geminiKey: "",
-        preferredModel: "gemini-2.5-flash",
+        preferredModel: "gemini-3-flash",
       });
     }
 
@@ -35,7 +35,7 @@ async function handleGET(request: NextRequest) {
       openaiKey: maskKey(settings.openaiKey),
       anthropicKey: maskKey(settings.anthropicKey),
       geminiKey: maskKey(settings.geminiKey),
-      preferredModel: settings.preferredModel || "gemini-2.5-flash",
+      preferredModel: settings.preferredModel || "gemini-3-flash",
     });
   } catch (error) {
     console.error("Failed to fetch user settings:", error);

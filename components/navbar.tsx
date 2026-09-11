@@ -10,6 +10,7 @@ import { Menu, Home, MessageSquare, Search, Folder, Info, Users, HelpCircle } fr
 import { useSidebar } from "./ui/sidebar";
 import { ProfileMenu } from "./profilemenu";
 import { authClient } from "@/lib/auth-client";
+import { ThemeToggle } from "./theme-toggle";
 
 const navItems = [
   { title: "Home", href: "/", icon: Home },
@@ -88,8 +89,9 @@ export function NavBar() {
             </div>
           </div>
 
-          {/* Right side: Auth */}
-          <div className="flex items-center gap-4">
+          {/* Right side: Theme & Auth */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            <ThemeToggle />
             {isPending ? (
               <div className="h-8 w-24 bg-foreground/10 animate-pulse rounded-full" />
             ) : session?.user ? (
@@ -106,7 +108,7 @@ export function NavBar() {
                 />
               </div>
             ) : (
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3">
                 <Link href="/auth/login">
                   <button className="text-sm font-semibold hover:text-foreground/80 transition-colors text-muted-foreground">
                     Log in
@@ -143,7 +145,8 @@ export function NavBar() {
             SYMDOC
           </Link>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <ThemeToggle />
           {isPending ? (
             <div className="h-7 w-7 bg-foreground/10 animate-pulse rounded-full" />
           ) : session?.user ? (

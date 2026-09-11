@@ -85,7 +85,7 @@ ANTHROPIC_API_KEY=your-anthropic-api-key
 OPENAI_API_KEY=your-openai-api-key
 
 # Fallback AI Model configuration
-AI_MODEL=gemini-2.5-flash
+AI_MODEL=gemini-3-flash
 ```
 
 ### Run Development Server

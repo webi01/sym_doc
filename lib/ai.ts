@@ -15,7 +15,7 @@ export async function* streamAIResponse(
   let apiKey = process.env.GEMINI_API_KEY || process.env.ANTHROPIC_API_KEY || process.env.OPENAI_API_KEY;
   let isGemini = !!process.env.GEMINI_API_KEY;
   let isAnthropic = !isGemini && !!process.env.ANTHROPIC_API_KEY;
-  let model = process.env.AI_MODEL || (isGemini ? "gemini-2.5-flash" : isAnthropic ? "claude-3-5-sonnet-20241022" : "gpt-4o");
+  let model = process.env.AI_MODEL || (isGemini ? "gemini-3-flash" : isAnthropic ? "claude-3-5-sonnet-20241022" : "gpt-4o");
 
   if (customKeys) {
     const isPreferredGemini = customKeys.preferredModel?.startsWith("gemini");
@@ -25,7 +25,7 @@ export async function* streamAIResponse(
       apiKey = customKeys.geminiKey;
       isGemini = true;
       isAnthropic = false;
-      model = customKeys.preferredModel || "gemini-2.5-flash";
+      model = customKeys.preferredModel || "gemini-3-flash";
     } else if (isPreferredAnthropic && customKeys.anthropicKey) {
       apiKey = customKeys.anthropicKey;
       isAnthropic = true;
@@ -40,7 +40,7 @@ export async function* streamAIResponse(
       apiKey = customKeys.geminiKey;
       isGemini = true;
       isAnthropic = false;
-      model = "gemini-2.5-flash";
+      model = "gemini-3-flash";
     } else if (customKeys.openaiKey) {
       apiKey = customKeys.openaiKey;
       isAnthropic = false;
@@ -80,7 +80,7 @@ export async function* streamAIResponse(
     });
 
     const responseStream = await ai.models.generateContentStream({
-      model: model || "gemini-2.5-flash",
+      model: model || "gemini-3-flash",
       contents: chatHistory,
       config: {
         systemInstruction: systemPrompt,

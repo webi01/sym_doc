@@ -115,7 +115,7 @@ test("authenticated API saves preserve keys and anonymous APIs protect private d
     method: "POST", headers: { Cookie: cookie, "Content-Type": "application/json" }, body: JSON.stringify(body),
   }));
   assert.equal((await save({ openaiKey: "test-key", preferredModel: "gpt-4o" })).status, 200);
-  assert.equal((await save({ preferredModel: "gemini-2.5-flash" })).status, 200);
+  assert.equal((await save({ preferredModel: "gemini-3-flash" })).status, 200);
   assert.equal((await database.db.collection("user_settings").findOne({ userId: account.user.id }))?.openaiKey, "test-key");
   const draft = await prompts.createPrompt({ title: "api draft", content: "private", authorId: account.user.id, authorName: "Tester" });
   const detail = await import("../app/api/prompts/[id]/route");
