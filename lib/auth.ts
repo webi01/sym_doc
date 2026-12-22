@@ -1,4 +1,4 @@
-import { ensureIndexes } from "@/lib/db-indexes";
+import { scheduleIndexes } from "@/lib/db-indexes";
 import { client, db } from "@/data/db";
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
@@ -48,6 +48,6 @@ export const auth = betterAuth({
 
 /** Get the current session in API Route Handlers. Pass the incoming request. */
 export const getAuth = async (request: Request) => {
-  await ensureIndexes();
+  scheduleIndexes();
   return auth.api.getSession({ headers: request.headers });
 };

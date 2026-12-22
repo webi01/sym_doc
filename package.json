@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@google/genai": "^2.7.0",
+    "@vercel/functions": "^3.13.0",
     "better-auth": "^1.7.4",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
