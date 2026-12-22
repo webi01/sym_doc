@@ -65,7 +65,7 @@ export function AboutSupportSection() {
         </h2>
         <div className="flex flex-wrap gap-4">
           <a
-            href="https://github.com"
+            href="https://github.com/webi01/sym_doc/issues"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 font-sans text-sm text-muted-foreground hover:text-accent transition-colors"

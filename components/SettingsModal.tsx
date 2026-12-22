@@ -8,32 +8,24 @@ import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
 import {
   Key,
-  Save,
-  Check,
   Loader2,
   Eye,
   EyeOff,
   Settings,
-  Database,
   Cpu,
-  Zap,
   X,
   Shield,
   User,
   Monitor,
   Moon,
   Sun,
-  Server,
-  ArrowRight,
   Download,
-  Trash2,
-  Activity,
-  BarChart3
+  Trash2
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-type Tab = "General" | "API Keys" | "Usage" | "Account" | "Infrastructure";
+type Tab = "General" | "API Keys" | "Account";
 
 export const openSettingsModal = () => {
   window.location.hash = "settings";
@@ -134,7 +126,7 @@ export function SettingsModal() {
   };
 
   const handleDeleteAccount = async () => {
-    if (!confirm("Are you absolutely sure? This will permanently delete your account, settings, and all your protocols. This action cannot be undone.")) {
+    if (!confirm("Are you absolutely sure? This will permanently delete your account, settings, and all your prompts. This action cannot be undone.")) {
       return;
     }
 
@@ -184,9 +176,7 @@ export function SettingsModal() {
   const tabs: { name: Tab; icon: import("lucide-react").LucideIcon }[] = [
     { name: "General", icon: Settings },
     { name: "API Keys", icon: Key },
-    { name: "Usage", icon: BarChart3 },
     { name: "Account", icon: User },
-    { name: "Infrastructure", icon: Server },
   ];
 
   const keyFields = [
@@ -292,11 +282,7 @@ export function SettingsModal() {
                       <h3 className="text-[11px] font-semibold tracking-wider uppercase text-muted-foreground mb-4">Defaults</h3>
                       <div className="flex flex-col border-y border-border/40 divide-y divide-border/40">
                         <div className="py-4 flex items-center justify-between">
-                          <span className="text-sm font-medium text-foreground">Language</span>
-                          <span className="text-sm text-muted-foreground">Auto-detect</span>
-                        </div>
-                        <div className="py-4 flex items-center justify-between">
-                          <span className="text-sm font-medium text-foreground">Execution Model</span>
+                          <span className="text-sm font-medium text-foreground">Model</span>
                           <div className="flex items-center gap-2 border border-border/60 bg-card rounded-md px-3 py-1.5">
                             <Cpu className="w-3.5 h-3.5 text-muted-foreground" />
                             <select
@@ -340,10 +326,10 @@ export function SettingsModal() {
                       <div className="bg-background border-l-2 border-accent p-4 flex gap-3 text-sm">
                         <Shield className="w-4 h-4 text-accent shrink-0 mt-0.5" />
                         <div className="text-foreground">
-                          <p className="font-medium mb-1">Zero-Trust Architecture</p>
+                          <p className="font-medium mb-1">Use your own API key</p>
                           <p className="text-muted-foreground text-xs leading-relaxed">
-                            Symdoc executes protocols directly against inference providers using your own keys. 
-                            Keys never touch our databases in plain text.
+                            Requests made with your key are billed to your provider account. Keys are stored on the Symdoc server and
+                            are only shown masked after saving. Use a key with a spending limit.
                           </p>
                         </div>
                       </div>
@@ -394,60 +380,6 @@ export function SettingsModal() {
                   </div>
                 )}
 
-                {/* --- USAGE TAB --- */}
-                {activeTab === "Usage" && (
-                  <div className="space-y-10 animate-in fade-in duration-300">
-                    
-                    {/* Current Plan */}
-                    <div>
-                      <h3 className="text-[11px] font-semibold tracking-wider uppercase text-muted-foreground mb-4">Current Plan</h3>
-                      <div className="flex flex-col border-y border-border/40 divide-y divide-border/40">
-                        <div className="py-4 flex items-center justify-between">
-                          <div>
-                            <span className="text-sm font-medium text-foreground block mb-1">Community Tier</span>
-                            <span className="text-xs text-muted-foreground">Unlimited public protocols and BYOK execution.</span>
-                          </div>
-                          <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-muted text-muted-foreground border border-border">Current</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Activity */}
-                    <div>
-                      <h3 className="text-[11px] font-semibold tracking-wider uppercase text-muted-foreground mb-4">Activity (Last 30 Days)</h3>
-                      <div className="flex flex-col border-y border-border/40 divide-y divide-border/40">
-                        <div className="py-4 flex items-center justify-between">
-                          <span className="text-sm font-medium text-foreground">Protocol Executions</span>
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm text-foreground font-mono">1,248</span>
-                            <span className="text-[10px] font-mono text-muted-foreground/50">/ ∞</span>
-                          </div>
-                        </div>
-                        <div className="py-4 flex items-center justify-between">
-                          <span className="text-sm font-medium text-foreground">Workspace Storage</span>
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm text-foreground font-mono">4.2 MB</span>
-                            <span className="text-[10px] font-mono text-muted-foreground/50">/ 500 MB</span>
-                          </div>
-                        </div>
-                        <div className="py-5 flex flex-col gap-3">
-                          <div className="flex items-center justify-between">
-                            <span className="text-sm font-medium text-foreground">BYOK API Request Volume</span>
-                            <span className="text-sm text-foreground font-mono">482</span>
-                          </div>
-                          <div className="w-full h-1.5 bg-muted rounded-full overflow-hidden">
-                            <div className="w-1/4 h-full bg-accent rounded-full" />
-                          </div>
-                          <span className="text-xs text-muted-foreground leading-relaxed">
-                            These requests are routed locally and billed directly to your configured Anthropic, OpenAI, or Google keys.
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                  </div>
-                )}
-
                 {/* --- ACCOUNT TAB --- */}
                 {activeTab === "Account" && (
                   <div className="space-y-10 animate-in fade-in duration-300">
@@ -464,10 +396,6 @@ export function SettingsModal() {
                           <span className="text-sm font-medium text-foreground">Email address</span>
                           <span className="text-sm text-muted-foreground font-mono">{session?.user?.email || "—"}</span>
                         </div>
-                        <div className="py-4 flex items-center justify-between">
-                          <span className="text-sm font-medium text-foreground">Authentication</span>
-                          <span className="text-sm text-muted-foreground">Better Auth</span>
-                        </div>
                       </div>
                     </div>
 
@@ -477,8 +405,8 @@ export function SettingsModal() {
                       <div className="flex flex-col border-y border-border/40 divide-y divide-border/40">
                         <div className="py-4 flex items-center justify-between group">
                           <div>
-                            <span className="text-sm font-medium text-foreground block">Export Workspace Data</span>
-                            <span className="text-xs text-muted-foreground">Download all your prompts and configuration as JSON.</span>
+                            <span className="text-sm font-medium text-foreground block">Export data</span>
+                            <span className="text-xs text-muted-foreground">Download all your prompts and preferences as JSON.</span>
                           </div>
                           <Button variant="outline" size="sm" onClick={handleExport} className="h-8 rounded shadow-none text-xs">
                             <Download className="w-3.5 h-3.5 mr-2" /> Export
@@ -494,59 +422,12 @@ export function SettingsModal() {
                         <div className="py-4 flex items-center justify-between">
                           <div>
                             <span className="text-sm font-medium text-foreground block">Delete Account</span>
-                            <span className="text-xs text-muted-foreground">Permanently delete your account and all protocols.</span>
+                            <span className="text-xs text-muted-foreground">Permanently delete your account and all prompts.</span>
                           </div>
                           <Button variant="outline" size="sm" onClick={handleDeleteAccount} disabled={saving} className="h-8 rounded shadow-none text-xs text-destructive hover:text-destructive hover:bg-destructive/10 border-border/50">
                             {saving ? <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" /> : <Trash2 className="w-3.5 h-3.5 mr-2" />} Delete
                           </Button>
                         </div>
-                      </div>
-                    </div>
-
-                  </div>
-                )}
-
-                {/* --- INFRASTRUCTURE TAB --- */}
-                {activeTab === "Infrastructure" && (
-                  <div className="space-y-10 animate-in fade-in duration-300">
-                    
-                    <div>
-                      <h3 className="text-[11px] font-semibold tracking-wider uppercase text-muted-foreground mb-4">System Status</h3>
-                      <div className="flex flex-col border-y border-border/40 divide-y divide-border/40 font-mono text-sm">
-                        
-                        <div className="py-4 flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <Database className="w-4 h-4 text-muted-foreground" />
-                            <span className="text-foreground">Database</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-muted-foreground text-xs">12ms</span>
-                            <span className="flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-500 border border-emerald-500/20 uppercase tracking-wider">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> Online
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="py-4 flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <Cpu className="w-4 h-4 text-muted-foreground" />
-                            <span className="text-foreground">Execution Node</span>
-                          </div>
-                          <span className="text-muted-foreground text-xs">
-                            v1.0.0-production
-                          </span>
-                        </div>
-
-                        <div className="py-4 flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <Zap className="w-4 h-4 text-muted-foreground" />
-                            <span className="text-foreground">BYOK Layer</span>
-                          </div>
-                          <span className="text-xs text-muted-foreground">
-                            Direct Routing
-                          </span>
-                        </div>
-
                       </div>
                     </div>
 

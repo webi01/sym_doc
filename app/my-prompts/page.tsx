@@ -180,16 +180,16 @@ export default function MyPromptsPage() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-border pb-6">
               <div>
                 <h1 className="text-2xl sm:text-3xl font-sans font-bold tracking-tight text-foreground">
-                  My Workspace
+                  My Prompts
                 </h1>
                 <p className="text-xs font-sans font-medium text-muted-foreground mt-0.5">
-                  Personal instruction registry and prompt archives
+                  Your drafts and published prompts
                 </p>
               </div>
               <Link href="/chat" className="shrink-0 w-full sm:w-auto">
                 <Button className="w-full sm:w-auto rounded-xl border border-border bg-primary text-primary-foreground hover:bg-primary/90 transition-all font-sans font-bold text-xs h-10 px-4">
                   <Plus className="w-4 h-4 mr-1.5" />
-                  New Protocol
+                  New Prompt
                 </Button>
               </Link>
             </div>
@@ -201,7 +201,7 @@ export default function MyPromptsPage() {
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Search your registry..."
+                  placeholder="Search your prompts..."
                   className="pl-10 font-sans text-xs h-10 rounded-xl border border-border bg-card/50 focus-visible:ring-0 focus-visible:border-accent transition-all"
                 />
               </div>
@@ -234,7 +234,7 @@ export default function MyPromptsPage() {
               <div className="text-center py-24 border border-dashed border-border bg-card rounded-2xl px-4">
                 <MessageSquare className="h-12 w-12 mx-auto mb-4 text-foreground/20" />
                 <p className="font-sans font-bold text-lg mb-2 text-foreground">
-                  {search || filter !== "all" ? "No matches found" : "Empty Registry"}
+                  {search || filter !== "all" ? "No matches found" : "No prompts yet"}
                 </p>
                 <p className="text-xs text-muted-foreground/60 max-w-sm mx-auto mb-6">
                   {search || filter !== "all" 
@@ -244,7 +244,7 @@ export default function MyPromptsPage() {
                 {!search && filter === "all" && (
                   <Link href="/chat">
                     <Button className="rounded-xl border border-border bg-primary text-primary-foreground hover:bg-primary/90 transition-all font-sans font-bold text-xs h-11 px-5">
-                      Initialize First Protocol
+                      Create your first prompt
                     </Button>
                   </Link>
                 )}

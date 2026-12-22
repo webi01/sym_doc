@@ -63,7 +63,7 @@ export function CommandPalette() {
     },
     {
       icon: User,
-      title: "My Prompts Workspace",
+      title: "My Prompts",
       action: () => router.push("/my-prompts"),
       category: "Navigation",
     },
@@ -152,7 +152,7 @@ export function CommandPalette() {
           <input
             ref={inputRef}
             type="text"
-            placeholder="Type a command to dispatch..."
+            placeholder="Type a command..."
             value={query}
             onChange={(e) => handleQueryChange(e.target.value)}
             onKeyDown={handleInputKeyDown}
@@ -163,7 +163,7 @@ export function CommandPalette() {
         <div className="flex-1 overflow-y-auto p-2 space-y-1 bg-dots">
           {filteredItems.length === 0 ? (
             <div className="p-4 text-center text-muted-foreground font-sans text-xs">
-              No executable commands found for “{query}”
+              No commands found for “{query}”
             </div>
           ) : (
             filteredItems.map((item, index) => {
@@ -208,7 +208,7 @@ export function CommandPalette() {
             <span>esc to close</span>
           </div>
           <span className="font-bold text-foreground/60">
-            SYMDOC OS
+            SYMDOC
           </span>
         </div>
       </div>

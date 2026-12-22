@@ -1,11 +1,6 @@
 import { readAIStream } from "@/lib/ai-stream";
 import { GoogleGenAI } from "@google/genai";
 
-export interface AIStreamResponse {
-  content: string;
-  done: boolean;
-}
-
 export async function* streamAIResponse(
   systemPrompt: string,
   messages: { role: "user" | "assistant"; content: string }[],
@@ -139,16 +134,4 @@ export async function* streamAIResponse(
     if (!response.body) throw new Error("Failed to read response stream");
     yield* readAIStream(response.body, "openai");
   }
-}
-
-export async function generateAIResponse(
-  systemPrompt: string,
-  messages: { role: "user" | "assistant"; content: string }[],
-  userMessage: string
-): Promise<string> {
-  let fullContent = "";
-  for await (const chunk of streamAIResponse(systemPrompt, messages, userMessage)) {
-    fullContent += chunk;
-  }
-  return fullContent;
 }

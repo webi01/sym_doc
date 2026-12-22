@@ -50,7 +50,7 @@ export default async function PromptDetailPage({
                 variant="outline"
                 className="font-sans font-bold text-[10px] bg-primary text-primary-foreground border border-transparent rounded-full px-2.5 py-1"
               >
-                OFFICIAL PROTOCOL
+                OFFICIAL
               </Badge>
             )}
             <Badge
@@ -158,7 +158,7 @@ export default async function PromptDetailPage({
                 <div className="space-y-1">
                   <div className="flex items-center gap-1.5 text-muted-foreground">
                     <Copy className="w-3.5 h-3.5" />
-                    <span className="text-[10px] font-sans font-bold uppercase tracking-wider">Deployments</span>
+                    <span className="text-[10px] font-sans font-bold uppercase tracking-wider">Copies</span>
                   </div>
                   <p className="text-sm font-sans font-semibold text-foreground">
                     {prompt.copyCount.toLocaleString()}

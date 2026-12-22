@@ -451,9 +451,9 @@ export function ChatPanel({
 
   const buildRefineModeSystemPrompt = () => {
     if (!systemPrompt.trim()) {
-      return `You are an expert AI prompt engineer. Your job is to help the user create a system prompt.\n\nRight now there is no protocol loaded. When the user describes what they want, generate a complete, production-grade system prompt, and reply in EXACTLY this format:\n\n[EXPLANATION]\n1-2 sentences explaining what kind of prompt you generated.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe full system prompt here.\n[/REFINED_PROMPT]\n\nRules:\n- Be specific, not generic. Include concrete rules and specs.\n- Make it robust.\n- Return ONLY the format above, nothing else.`;
+      return `You are an expert AI prompt engineer. Your job is to help the user create a system prompt.\n\nRight now there is no prompt loaded. When the user describes what they want, generate a complete, production-grade system prompt, and reply in EXACTLY this format:\n\n[EXPLANATION]\n1-2 sentences explaining what kind of prompt you generated.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe full system prompt here.\n[/REFINED_PROMPT]\n\nRules:\n- Be specific, not generic. Include concrete rules and specs.\n- Make it robust.\n- Return ONLY the format above, nothing else.`;
     }
-    return `You are an expert prompt engineer helping the user improve their system prompt.\n\nThe user's current protocol:\n<current_protocol>\n${systemPrompt}\n</current_protocol>\n\nWhen the user asks you to change, improve, or modify it, reply in EXACTLY this format:\n\n[EXPLANATION]\n1-3 sentences on what you changed and why.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe complete updated protocol.\n[/REFINED_PROMPT]\n\nIf the user asks a clarifying question or wants to discuss the prompt, answer conversationally — omit the [REFINED_PROMPT] block. Never ask the user to "provide the prompt" — you already have it above.`;
+    return `You are an expert prompt engineer helping the user improve their system prompt.\n\nThe user's current prompt:\n<current_prompt>\n${systemPrompt}\n</current_prompt>\n\nWhen the user asks you to change, improve, or modify it, reply in EXACTLY this format:\n\n[EXPLANATION]\n1-3 sentences on what you changed and why.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe complete updated prompt.\n[/REFINED_PROMPT]\n\nIf the user asks a clarifying question or wants to discuss the prompt, answer conversationally — omit the [REFINED_PROMPT] block. Never ask the user to "provide the prompt" — you already have it above.`;
   };
 
   const handleSend = async (customInput?: string) => {
@@ -708,7 +708,7 @@ export function ChatPanel({
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Knowledge Base Modal Trigger */}
+          {/* Context files */}
           <Button
             onClick={() => setShowContextModal(true)}
             variant="secondary"
@@ -716,7 +716,7 @@ export function ChatPanel({
             className="h-8 px-2 flex items-center justify-center gap-1.5 text-[10px] font-sans font-bold bg-transparent border-transparent hover:bg-foreground/5 hover:text-foreground shadow-none text-muted-foreground rounded-lg transition-all hidden sm:flex"
           >
             <Database className="w-3.5 h-3.5" />
-            Knowledge Base
+            Context files
             {contextFiles.length > 0 && (
               <span className="bg-accent text-accent-foreground px-1.5 py-0.5 rounded-md text-[9px] leading-none ml-0.5">
                 {contextFiles.length}
@@ -724,7 +724,7 @@ export function ChatPanel({
             )}
           </Button>
 
-          {/* Global Registry Shortcut inside ChatPanel Header */}
+          {/* Registry shortcut */}
           <Button
             onClick={() => router.push("/discover")}
             variant="secondary"
@@ -799,7 +799,7 @@ export function ChatPanel({
             </p>
             <p className="text-sm font-sans font-medium text-muted-foreground mb-6 sm:mb-10 text-center">
               {systemPrompt
-                ? `Protocol loaded — ask me to refine it, or describe changes you want`
+                ? `Prompt loaded — ask me to refine it, or describe changes you want`
                 : "Describe what you need and I'll generate a system prompt for you"}
             </p>
             <div className="space-y-3 w-full max-w-lg">
@@ -1064,7 +1064,7 @@ export function ChatPanel({
               <div className="flex items-center gap-2">
                 <Database className="w-5 h-5 text-accent" />
                 <h3 className="font-bold font-sans tracking-tight text-lg text-foreground">
-                  Knowledge Base
+                  Context files
                 </h3>
               </div>
               <button 

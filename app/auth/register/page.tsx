@@ -86,7 +86,7 @@ function SignUpForm() {
               Create Account
             </h1>
             <p className="text-xs text-muted-foreground mt-1">
-              Initialize your protocol engineering workspace
+              Save your prompts and chats
             </p>
           </div>
 
@@ -192,7 +192,7 @@ function SignUpForm() {
               {loading ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  Creating workspace...
+                  Creating account...
                 </>
               ) : (
                 <>

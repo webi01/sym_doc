@@ -6,8 +6,7 @@ import { Button } from "./ui/button";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Menu, Home, MessageSquare, Search, Folder, Info, HelpCircle } from "lucide-react";
-import { useSidebar } from "./ui/sidebar";
+import { Home, Search, Folder, Info, HelpCircle } from "lucide-react";
 import { ProfileMenu } from "./profilemenu";
 import { authClient } from "@/lib/auth-client";
 import { ThemeToggle } from "./theme-toggle";
@@ -15,7 +14,7 @@ import { ThemeToggle } from "./theme-toggle";
 const navItems = [
   { title: "Home", href: "/", icon: Home },
   { title: "Registry", href: "/discover", icon: Search },
-  { title: "Workspace", href: "/my-prompts", icon: Folder },
+  { title: "My Prompts", href: "/my-prompts", icon: Folder },
   { title: "About", href: "/about", icon: Info },
   { title: "Support", href: "/support", icon: HelpCircle },
 ];
@@ -23,7 +22,6 @@ const navItems = [
 export function NavBar() {
   const pathname = usePathname();
   const { data: session, isPending, refetch } = authClient.useSession();
-  const { toggleSidebar, isMobile } = useSidebar();
 
   // Refetch session on mount so client always gets session with cookies (SSR may have no session)
   useEffect(() => {
@@ -46,10 +44,7 @@ export function NavBar() {
             {/* Logo */}
             <Link href="/">
               <div
-                className={cn(
-                  "font-sans font-bold text-base tracking-tight text-foreground hover:text-accent transition-colors flex items-center gap-2",
-                  pathname.includes("/docs") && "hidden",
-                )}
+                className="font-sans font-bold text-base tracking-tight text-foreground hover:text-accent transition-colors flex items-center gap-2"
               >
                 <BrandMark decorative className="size-6" />
                 SYMDOC
@@ -127,15 +122,6 @@ export function NavBar() {
       {/* ===== Full-Width Mobile Top Bar ===== */}
       <div className="sm:hidden fixed top-0 left-0 right-0 h-16 border-b border-border bg-background/80 backdrop-blur-md flex items-center justify-between z-50 px-4">
         <div className="flex items-center gap-3">
-          {pathname.includes("/docs") && (
-            <button
-              onClick={() => isMobile && toggleSidebar()}
-              className="p-2 rounded-lg border border-border hover:bg-foreground/5 transition-colors"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-          )}
-
           <Link
             href="/"
             className="font-sans font-bold text-base tracking-tight text-foreground flex items-center gap-2"

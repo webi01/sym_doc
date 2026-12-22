@@ -69,7 +69,7 @@ function SignInForm() {
               Welcome Back
             </h1>
             <p className="text-xs text-muted-foreground mt-1">
-              Sign in to manage your agentic protocols
+              Sign in to your prompts and chats
             </p>
           </div>
 

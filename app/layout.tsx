@@ -4,7 +4,6 @@ import { ThemeProvider } from "next-themes";
 import { Plus_Jakarta_Sans, Fira_Code, Newsreader } from "next/font/google";
 import "./globals.css";
 import { NavBar } from "@/components/navbar";
-import { SidebarProvider } from "@/components/ui/sidebar";
 import { CommandPalette } from "@/components/CommandPalette";
 import { Toaster } from "sonner";
 import { SettingsModal } from "@/components/SettingsModal";
@@ -16,7 +15,7 @@ const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-serif", di
 export const metadata: Metadata = {
   title: "System Prompt Library",
   description:
-    "A developer-focused documentation site for system prompt templates",
+    "Write, test, and share system prompts for AI agents",
   applicationName: "SymDoc",
   icons: {
     icon: [
@@ -43,7 +42,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <SidebarProvider defaultOpen={false}>
+          <div className="flex min-h-svh w-full">
             <NavBar />
             <CommandPalette />
             <Toaster
@@ -61,7 +60,7 @@ export default function RootLayout({
               {children}
             </main>
             <SettingsModal />
-          </SidebarProvider>
+          </div>
         </ThemeProvider>
       </body>
     </html>

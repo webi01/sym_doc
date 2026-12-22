@@ -2,70 +2,62 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
   ArrowRight,
-  Shield,
   Zap,
-  Users,
   GitBranch,
-  Lock,
+  Braces,
+  KeyRound,
   Globe,
   ChevronRight,
 } from "lucide-react";
-import { AboutSupportSection } from "@/components/about/AboutSupportSection";
 
 const features = [
   {
-    icon: Shield,
-    title: "Hardened by default",
+    icon: Zap,
+    title: "Fit your use case",
     description:
-      "Every protocol ships with injection resistance and adversarial guardrails baked in — not bolted on.",
+      "Say what the prompt or skill is for and what goes wrong. Symdoc suggests specific changes, each with a reason.",
   },
   {
     icon: GitBranch,
-    title: "Version controlled",
+    title: "You decide each change",
     description:
-      "Track every iteration of your system prompts. Roll back, diff, and audit changes across your team.",
+      "Keep or reject every suggested edit. The rest of your text stays exactly as you wrote it.",
   },
   {
-    icon: Users,
-    title: "Team workspaces",
+    icon: Braces,
+    title: "Variables",
     description:
-      "Scope prompts to your org. Collaborate with engineering teams and sync protocols across nodes.",
+      "Write {{placeholders}} in a prompt and fill them in when you copy it.",
   },
   {
-    icon: Lock,
-    title: "BYOK execution",
+    icon: KeyRound,
+    title: "Your own key",
     description:
-      "Bring your own API key. Anthropic, OpenAI, or Gemini — your traffic never routes through us.",
-  },
-  {
-    icon: Zap,
-    title: "Live refinement",
-    description:
-      "Chat directly with AI to iterate on prompts in real time. Changes sync instantly to the right panel.",
+      "Use your own Gemini, OpenAI, or Anthropic key and pick the model that runs your requests.",
   },
   {
     icon: Globe,
-    title: "Global registry",
+    title: "Shared library",
     description:
-      "Discover and fork community-optimized protocols. Publish your own for the ecosystem to build on.",
+      "Start from an official or community prompt, adapt it, and publish your own.",
   },
 ];
 
 const steps = [
   {
     n: "01",
-    title: "Browse",
-    body: "Explore the registry or open Chat Studio to start from scratch.",
+    title: "Bring it",
+    body: "Paste a prompt or a skill, pick one from the library, or start from nothing.",
   },
   {
     n: "02",
-    title: "Refine",
-    body: "Use AI-assisted chat to improve, harden, and restructure your system prompt.",
+    title: "Explain it",
+    body: "Describe your use case and what is going wrong today.",
   },
   {
     n: "03",
-    title: "Deploy",
-    body: "Export to JSON, OpenAI, or Anthropic format. Ship directly into your architecture.",
+    title: "Review it",
+    body: "Keep the changes you agree with, then copy the prompt or download the skill.",
   },
 ];
 
@@ -81,10 +73,10 @@ export default function About() {
             About Symdoc
           </div>
           <h1 className="text-4xl sm:text-6xl md:text-7xl font-bold tracking-tighter text-foreground mb-6 leading-[1.05] max-w-3xl">
-            Infrastructure for agentic systems.
+            Prompts and skills that fit your use case.
           </h1>
           <p className="text-lg sm:text-xl text-muted-foreground font-medium leading-relaxed max-w-2xl mb-10">
-            Symdoc is an enterprise registry for system prompts — built for engineering teams who care about AI behavior being constrained, observable, and production-ready.
+            Symdoc helps developers adapt prompts and skills to what they are actually building.
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
             <Link href="/discover">
@@ -106,10 +98,10 @@ export default function About() {
         <div className="max-w-300 mx-auto px-6 py-20 sm:py-24">
           <div className="mb-12">
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mb-3">
-              Everything you need
+              What you can do
             </h2>
             <p className="text-muted-foreground font-medium">
-              The full stack for prompt engineering at scale.
+              Everything is built around getting one prompt or skill right.
             </p>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-px bg-border/40">
@@ -141,7 +133,7 @@ export default function About() {
               How it works
             </h2>
             <p className="text-muted-foreground font-medium">
-              From idea to production in three steps.
+              Three steps.
             </p>
           </div>
           <div className="grid sm:grid-cols-3 gap-8">
@@ -162,39 +154,14 @@ export default function About() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="border-b border-border/40">
-        <div className="max-w-300 mx-auto px-6 py-20 sm:py-24">
-          <div className="rounded-2xl bg-primary text-primary-foreground p-10 sm:p-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-8 relative overflow-hidden">
-            <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.05] mix-blend-overlay" />
-            <div className="relative z-10 max-w-xl">
-              <h2 className="text-3xl font-bold tracking-tight mb-3">Build agents the right way.</h2>
-              <p className="text-primary-foreground/70 font-medium">
-                Join the leading engineering teams deploying AI systems with Symdoc&apos;s infrastructure.
-              </p>
-            </div>
-            <div className="relative z-10 shrink-0">
-              <Button className="h-12 px-8 rounded-xl bg-primary-foreground text-primary hover:bg-primary-foreground/90 font-bold shadow-none">
-                Get Started <ArrowRight className="w-4 h-4 ml-2" />
-              </Button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FAQ + support */}
       <section>
-        <div className="max-w-300 mx-auto px-6 py-20 sm:py-24">
-          <div className="mb-10">
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground mb-3">
-              Questions
-            </h2>
-            <p className="text-muted-foreground font-medium">
-              Common things people ask about Symdoc.
-            </p>
-          </div>
-          <AboutSupportSection />
-        </div>
+        <p className="max-w-300 mx-auto px-6 py-12 text-sm text-muted-foreground font-medium">
+          Questions? See the{" "}
+          <Link href="/support" className="text-foreground underline underline-offset-4 hover:text-accent">
+            support page
+          </Link>
+          .
+        </p>
       </section>
     </div>
   );

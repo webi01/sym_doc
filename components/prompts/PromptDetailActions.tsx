@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Heart, Copy, Check, Flag, MessageSquare, Edit, Trash2, X, AlertTriangle } from "lucide-react";
+import { Heart, Copy, Check, Flag, MessageSquare, Edit, Trash2, X } from "lucide-react";
 import type { Prompt } from "@/types/prompt";
 import { toast } from "sonner";
 
@@ -15,7 +15,7 @@ interface PromptDetailActionsProps {
 export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActionsProps) {
   const [copied, setCopied] = useState(false);
   const [liked, setLiked] = useState(prompt.liked ?? false);
-  const [likes, setLikes] = useState(prompt.likes);
+  const [, setLikes] = useState(prompt.likes);
   const [reportOpen, setReportOpen] = useState(false);
   const [reportReason, setReportReason] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);

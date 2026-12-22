@@ -677,7 +677,7 @@ export function PromptPanel({
             ? "Prompt updated successfully"
             : saveForm.isPublic
               ? "Prompt published to registry"
-              : "Prompt saved to workspace",
+              : "Prompt saved to My Prompts",
         );
       } else if (res.status === 404 && isEditing) {
         // If updating failed because they don't own the prompt, save as a copy instead
@@ -736,7 +736,6 @@ export function PromptPanel({
 
   const charCount = localPrompt.length;
   const charLimit = 32000;
-  const isNearLimit = charCount > charLimit * 0.8;
 
   // ── Diff view ─────────────────────────────────────────────────────────────
   const renderDiff = () => {
@@ -786,7 +785,7 @@ export function PromptPanel({
       {/* Header */}
       <div className="px-4 pt-4 pb-4 border-b border-border bg-card/50 shrink-0">
         <h2 className="font-bold font-sans tracking-tight text-foreground text-lg leading-none">
-          System Protocol
+          System Prompt
         </h2>
         {loadedPrompt && (
           <p className="text-[10px] text-muted-foreground font-sans font-semibold mt-1 truncate">
@@ -881,7 +880,7 @@ export function PromptPanel({
           <Textarea
             value={localPrompt}
             onChange={(e) => setLocalPrompt(e.target.value)}
-            placeholder="INPUT SYSTEM PARAMETERS... or click Generate to create one from scratch"
+            placeholder="Write your system prompt here, or click Generate to create one"
             className="flex-1 resize-none font-mono text-sm bg-transparent border-0 p-4 focus-visible:ring-0 focus-visible:border-0 rounded-none min-h-36"
           />
           
@@ -1024,7 +1023,7 @@ export function PromptPanel({
               ) : (
                 <Copy className="w-4 h-4 shrink-0" />
               )}
-              {copied ? "Copied" : "Copy Payload"}
+              {copied ? "Copied" : "Copy prompt"}
             </Button>
             
             <div className="w-[1px] h-5 bg-primary-foreground/20 shrink-0" />
@@ -1216,7 +1215,7 @@ export function PromptPanel({
           <div className="bg-card border border-border rounded-3xl w-full max-w-md shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             <div className="p-5 border-b border-border flex items-center justify-between">
               <h3 className="font-bold font-sans tracking-tight text-lg text-foreground">
-                Save Protocol
+                Save Prompt
               </h3>
               <button 
                 onClick={() => setShowSaveModal(false)}
@@ -1249,7 +1248,7 @@ export function PromptPanel({
                   onChange={(e) =>
                     setSaveForm((p) => ({ ...p, description: e.target.value }))
                   }
-                  placeholder="Brief protocol summary"
+                  placeholder="Brief summary"
                   className="font-sans font-medium text-sm border border-border bg-background rounded-xl h-11 focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:border-accent shadow-none"
                 />
               </div>
@@ -1357,7 +1356,7 @@ export function PromptPanel({
                   </span>
                   <span className="text-[10px] font-sans text-muted-foreground leading-relaxed">
                     Public prompts and their screenshots appear in the Registry.
-                    Private drafts stay in Workspace only.
+                    Private drafts are only visible to you.
                   </span>
                 </span>
               </label>
@@ -1388,7 +1387,7 @@ export function PromptPanel({
           <div className="bg-card border border-border rounded-3xl w-full max-w-md max-h-[80vh] flex flex-col shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">
             <div className="p-5 border-b border-border flex items-center justify-between">
               <h3 className="font-bold font-sans tracking-tight text-lg text-foreground">
-                Load Protocol
+                Load Prompt
               </h3>
               <button 
                 onClick={() => setShowLoadModal(false)}
@@ -1412,7 +1411,7 @@ export function PromptPanel({
             <div className="flex-1 overflow-y-auto p-4 space-y-3 min-h-0">
               {filteredPrompts.length === 0 ? (
                 <div className="p-12 border border-dashed border-border rounded-2xl flex flex-col items-center justify-center text-center text-muted-foreground font-sans font-semibold text-xs">
-                  No matching protocols
+                  No matching prompts
                 </div>
               ) : (
                 filteredPrompts.map((prompt) => (
@@ -1597,7 +1596,7 @@ export function PromptPanel({
       <div
         onMouseDown={startResize}
         className="absolute -left-2 top-0 bottom-0 w-4 cursor-col-resize z-50 hover:bg-accent/15 active:bg-accent/30 transition-all flex items-center justify-center group/handle"
-        title="Drag left or right to resize workspace"
+        title="Drag left or right to resize panel"
       >
         <div className="w-[2px] h-8 bg-border group-hover/handle:bg-accent rounded-full transition-colors" />
       </div>
