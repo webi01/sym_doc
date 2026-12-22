@@ -1,7 +1,12 @@
+import type { PromptKind } from "@/lib/prompt-kind";
+
 export type PromptCategory = string;
 
 export interface Prompt {
   id: string;
+  type: PromptKind;
+  /** What the author uses it for. Private: only returned to the author. */
+  useCase?: string;
   title: string;
   content: string;
   description: string;
@@ -22,6 +27,8 @@ export interface Prompt {
 }
 
 export interface CreatePromptInput {
+  type?: PromptKind;
+  useCase?: string;
   title: string;
   content: string;
   description?: string;
@@ -34,6 +41,8 @@ export interface CreatePromptInput {
 }
 
 export interface UpdatePromptInput {
+  type?: PromptKind;
+  useCase?: string;
   title?: string;
   content?: string;
   description?: string;

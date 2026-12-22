@@ -1,4 +1,4 @@
-export const promptFields = ["title", "content", "description", "category", "isPublic", "tags", "resultImageUrl", "resultImageAlt"] as const;
+export const promptFields = ["title", "content", "description", "category", "type", "useCase", "isPublic", "tags", "resultImageUrl", "resultImageAlt"] as const;
 export const chatFields = ["title", "loadedPromptId", "systemPromptSnapshot", "contextFiles"] as const;
 
 export function pickFields<T extends object>(input: T, fields: readonly string[]): Partial<T> {
@@ -8,7 +8,7 @@ export function pickFields<T extends object>(input: T, fields: readonly string[]
 export function validateBody(body: unknown, kind: "prompt" | "chat", create = false): string | null {
   if (!body || typeof body !== "object" || Array.isArray(body)) return "Expected a JSON object";
   const value = body as Record<string, unknown>;
-  const stringFields = kind === "prompt" ? ["title", "content", "description", "category", "resultImageUrl", "resultImageAlt"] : ["title", "systemPromptSnapshot"];
+  const stringFields = kind === "prompt" ? ["title", "content", "description", "category", "type", "useCase", "resultImageUrl", "resultImageAlt"] : ["title", "systemPromptSnapshot"];
   for (const key of stringFields) {
     if (value[key] !== undefined && typeof value[key] !== "string") return `${key} must be a string`;
   }
@@ -16,6 +16,8 @@ export function validateBody(body: unknown, kind: "prompt" | "chat", create = fa
     for (const key of ["title", "content"]) {
       if ((create || value[key] !== undefined) && (typeof value[key] !== "string" || !(value[key] as string).trim())) return `${key} is required`;
     }
+    if (value.type !== undefined && !["system-message", "ai-skill"].includes(value.type as string)) return "Invalid prompt type";
+    if (typeof value.useCase === "string" && value.useCase.length > 4000) return "useCase must be under 4,000 characters";
     if (value.isPublic !== undefined && typeof value.isPublic !== "boolean") return "isPublic must be a boolean";
     if (value.tags !== undefined && (!Array.isArray(value.tags) || value.tags.length > 50 || value.tags.some(t => typeof t !== "string"))) return "tags must be an array of strings";
     if (value.resultImageUrl) {

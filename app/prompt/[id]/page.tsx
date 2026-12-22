@@ -1,4 +1,4 @@
-import { canReadPrompt } from "@/lib/prompt-access";
+import { canReadPrompt, forViewer } from "@/lib/prompt-access";
 /* eslint-disable @next/next/no-img-element -- User screenshots are stored as data URLs and should render directly. */
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
@@ -32,7 +32,7 @@ export default async function PromptDetailPage({
   if (currentUserId) {
     liked = await isPromptLikedByUser(id, currentUserId);
   }
-  const prompt = { ...rawPrompt, liked };
+  const prompt = { ...forViewer(rawPrompt, currentUserId), liked };
 
   const categoryLabel =
     CATEGORIES.find((c) => c.value === prompt.category)?.label ||
@@ -89,7 +89,7 @@ export default async function PromptDetailPage({
               <div className="border-b border-border bg-muted/40 p-4 flex justify-between items-center">
                 <div className="flex items-center gap-2 text-foreground font-sans font-bold text-sm sm:text-base">
                   <Code2 className="w-4 h-4 text-accent" />
-                  System prompt
+                  {prompt.type === "ai-skill" ? "Skill" : "System prompt"}
                 </div>
                 <div className="flex gap-1.5 shrink-0 ml-2">
                   <div className="w-2.5 h-2.5 rounded-full bg-border" />

@@ -140,3 +140,19 @@ test("AI endpoints reject malformed payloads before contacting a provider", asyn
     assert.equal(result.status, 400);
   }
 });
+
+test("skills keep their type and use cases are only visible to the author", async () => {
+  const viewer = new ObjectId().toString();
+  const skill = await prompts.createPrompt({ title: "skill", content: "text", type: "ai-skill", useCase: "internal details", isPublic: true, authorId: owner, authorName: "Owner" });
+  const saved = await prompts.getPromptById(skill.id);
+  assert.ok(saved);
+  assert.equal(saved.type, "ai-skill");
+  assert.equal(access.forViewer(saved, owner).useCase, "internal details");
+  assert.equal(access.forViewer(saved, viewer).useCase, undefined);
+  assert.equal(access.forViewer(saved).useCase, undefined);
+  const find = async (options: Parameters<typeof prompts.getPrompts>[0]) => (await prompts.getPrompts({ ...options, limit: 100 })).prompts.find(p => p.id === skill.id);
+  assert.equal((await find({ tab: "community" }))?.useCase, undefined);
+  assert.equal((await find({ userId: owner }))?.useCase, "internal details");
+  assert.equal((await find({ tab: "community" }))?.type, "ai-skill");
+  assert.ok(validateBody({ type: "task-template" }, "prompt"));
+});

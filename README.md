@@ -1,6 +1,6 @@
-# System Prompt Library
+# SYMDOC
 
-A developer-focused, monospace-first documentation platform for system prompts. Browse, copy, customize, and deploy production-ready system message templates for AI applications.
+Bring a system prompt or a skill, or start from nothing. SYMDOC makes it fit your use case.
 
 ## Features
 
@@ -15,6 +15,7 @@ A developer-focused, monospace-first documentation platform for system prompts. 
 
 ### Core Functionality
 
+- **Improve or create (`/`)** — Paste a prompt or `SKILL.md`, say what it is for and what goes wrong. SYMDOC asks short questions if it needs to, then suggests specific edits, each with a reason to keep or reject. Copy the result, download a skill as `SKILL.md`, or save it with its use case. Use cases are only visible to the author.
 - **Live Chat Studio & Refine Mode** — Converse with AI under your active system prompt. With **Refine Mode** enabled, AI modifications and optimizations update your prompt editor live in real time.
 - **AI Polish Presets** — Polish prompts instantly with five targeted preset optimization modes:
   - *General*: Enhance clarity, layout, and robustness.
@@ -118,9 +119,10 @@ sym_doc/
 │   ├── settings/            # Masked BYOK and fallback model settings
 │   ├── signin/ & signup/    # Authentication templates
 │   ├── about/ & support/    # Information & static pages
-│   └── page.tsx             # Main promotional and onboarding landing page
+│   └── page.tsx             # Improve or create a prompt or skill
 ├── components/               # React components
 │   ├── chat/                # Live Chat, Prompt panels, variables drawer, versions, and lists
+│   ├── improve/             # Improve/create flow on the first page
 │   ├── ui/                  # Monospace-first customized design primitives
 │   └── ...
 ├── docs/                     # Documentation and specifications
@@ -130,6 +132,7 @@ sym_doc/
 │   ├── auth.ts              # Better Auth configuration
 │   ├── auth-client.ts       # Better Auth client library
 │   ├── chats-db.ts          # Chats and messages db adapter
+│   ├── improve.ts           # Improve requests, AI reply parsing, and applying edits
 │   ├── prompts-db.ts        # System prompts CRUD and query helpers
 │   └── utils.ts             # Tailwind class utilities
 └── types/                    # TypeScript schema definitions
@@ -187,6 +190,6 @@ MIT
 
 The app and seed script use the database named in `MONGODB_URI`, unless `MONGODB_DB` is set. URIs without a database path continue to use `symdoc`. Earlier versions always used `symdoc`; existing deployments should set `MONGODB_DB=symdoc` to keep using their existing data. Changing the setting does not migrate data.
 
-Indexes are initialized on API access and failures are surfaced and retried. If the unique `user_settings.userId` index fails, inspect and consolidate duplicate settings documents before retrying; credentials are never automatically discarded. Keep MongoDB replica-set transactions enabled for atomic chat, team, prompt, like, and account operations.
+Indexes are initialized on API access and failures are surfaced and retried. If the unique `user_settings.userId` index fails, inspect and consolidate duplicate settings documents before retrying; credentials are never automatically discarded. Keep MongoDB replica-set transactions enabled for atomic chat, prompt, like, and account operations.
 
 Run `npm run typecheck`, `npm test`, and `npm run lint` before deployment. The seed command reads `.env.local` before `.env`.

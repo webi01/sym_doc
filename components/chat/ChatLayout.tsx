@@ -173,6 +173,11 @@ export function ChatLayout({
         // Truncate first message to form a title
         const title = firstMessage.length > 40 ? firstMessage.substring(0, 40) + "..." : firstMessage;
         body.title = title;
+        // Sending from a blank studio must not discard a prompt already written in the panel.
+        if (!currentChat && systemPrompt) {
+          body.systemPromptSnapshot = systemPrompt;
+          if (loadedPrompt) body.loadedPromptId = loadedPrompt.id;
+        }
       }
 
       const response = await fetch("/api/chats", {
@@ -192,7 +197,7 @@ export function ChatLayout({
         setCurrentChat(newChat);
         setMessages([]);
         setLoadedPrompt(promptToLoad || null);
-        setSystemPrompt(promptToLoad?.content || "");
+        setSystemPrompt(newChat.systemPromptSnapshot || "");
         
         router.push(`/chat/${newChat.id}`);
       }

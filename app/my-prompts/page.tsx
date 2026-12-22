@@ -123,6 +123,8 @@ export default function MyPromptsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: `${prompt.title} (Copy)`,
+          type: prompt.type,
+          useCase: prompt.useCase,
           content: prompt.content,
           description: prompt.description,
           category: prompt.category,

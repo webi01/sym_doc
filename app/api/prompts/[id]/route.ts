@@ -1,5 +1,5 @@
 import { withApiErrors } from "@/lib/api-errors";
-import { canReadPrompt } from "@/lib/prompt-access";
+import { canReadPrompt, forViewer } from "@/lib/prompt-access";
 import { validateBody } from "@/lib/validation";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
@@ -31,7 +31,7 @@ async function handleGET(
     return NextResponse.json({ error: "Prompt not found" }, { status: 404 });
   }
 
-  return NextResponse.json({ ...prompt, liked }, {
+  return NextResponse.json({ ...forViewer(prompt, auth?.user?.id), liked }, {
     headers: {
       "Cache-Control": "private, no-store",
     }

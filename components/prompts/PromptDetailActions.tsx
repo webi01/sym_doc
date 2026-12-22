@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Heart, Copy, Check, Flag, MessageSquare, Edit, Trash2, X } from "lucide-react";
+import { Heart, Copy, Check, Flag, Wand2, Edit, Trash2, X } from "lucide-react";
 import type { Prompt } from "@/types/prompt";
 import { toast } from "sonner";
 
@@ -88,10 +88,10 @@ export function PromptDetailActions({ prompt, currentUserId }: PromptDetailActio
   return (
     <>
       <div className="flex flex-col gap-3">
-        <Link href={`/chat?promptId=${prompt.id}`} className="w-full">
+        <Link href={`/?promptId=${prompt.id}`} className="w-full">
           <Button className="w-full rounded-xl border border-border bg-primary text-primary-foreground hover:bg-primary/90 font-sans font-bold h-11 transition-all">
-            <MessageSquare className="w-4 h-4 mr-2" />
-            Refine in Studio
+            <Wand2 className="w-4 h-4 mr-2" />
+            Adapt to my use case
           </Button>
         </Link>
 

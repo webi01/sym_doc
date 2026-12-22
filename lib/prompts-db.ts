@@ -1,4 +1,5 @@
 import { pickFields, promptFields } from "@/lib/validation";
+import { normalizeKind } from "@/lib/prompt-kind";
 import { ObjectId } from "mongodb";
 import { db, client } from "@/data/db";
 import {
@@ -86,7 +87,7 @@ export async function getPrompts(options: {
   sortOptions._id = -1;
 
   const [prompts, total] = await Promise.all([
-    collection.find(query, { projection: { resultImageUrl: 0 } }).sort(sortOptions).skip(skip).limit(limit).toArray(),
+    collection.find(query, { projection: { resultImageUrl: 0, ...(options.userId ? {} : { useCase: 0 }) } }).sort(sortOptions).skip(skip).limit(limit).toArray(),
     collection.countDocuments(query),
   ]);
 
@@ -96,6 +97,7 @@ export async function getPrompts(options: {
       return {
         ...rest,
         id: _id.toString(),
+        type: normalizeKind(p.type),
       };
     }),
     total,
@@ -113,6 +115,7 @@ export async function getPromptById(id: string): Promise<Prompt | null> {
     return {
       ...rest,
       id: _id.toString(),
+      type: normalizeKind(rest.type),
     };
   }
 }
@@ -128,6 +131,8 @@ export async function createPrompt(
     content: input.content,
     description: input.description || "",
     category: input.category || "other",
+    type: normalizeKind(input.type),
+    useCase: input.useCase || "",
     isOfficial: false,
     authorId: input.authorId,
     authorName: input.authorName,
@@ -186,6 +191,7 @@ export async function updatePrompt(
   return {
     ...rest,
     id: _id.toString(),
+    type: normalizeKind(rest.type),
   };
 }
 

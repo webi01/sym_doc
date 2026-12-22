@@ -5,21 +5,14 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Copy, Check, Eye, EyeOff, Sliders } from "lucide-react";
 import { toast } from "sonner";
+import { extractVariables, fillVariables } from "@/lib/variables";
 
 interface PromptVariableFormProps {
   content: string;
 }
 
 export function PromptVariableForm({ content }: PromptVariableFormProps) {
-  const variables = useMemo(() => {
-    const regex = /\{\{([^}]+)\}\}/g;
-    const matches: string[] = [];
-    let match;
-    while ((match = regex.exec(content)) !== null) {
-      if (!matches.includes(match[1])) matches.push(match[1]);
-    }
-    return matches;
-  }, [content]);
+  const variables = useMemo(() => extractVariables(content), [content]);
 
   const [values, setValues] = useState<Record<string, string>>({});
   const [copied, setCopied] = useState(false);
@@ -27,13 +20,7 @@ export function PromptVariableForm({ content }: PromptVariableFormProps) {
 
   if (variables.length === 0) return null;
 
-  const getFilledPrompt = () => {
-    let filled = content;
-    variables.forEach((v) => {
-      filled = filled.split(`{{${v}}}`).join(values[v] || `{{${v}}}`);
-    });
-    return filled;
-  };
+  const getFilledPrompt = () => fillVariables(content, values);
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(getFilledPrompt());

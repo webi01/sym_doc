@@ -3,6 +3,8 @@
 /* eslint-disable @next/next/no-img-element -- User screenshots are stored as data URLs and should render directly. */
 import { useState, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
+import { extractVariables, fillVariables } from "@/lib/variables";
+import { PROMPT_KINDS, detectKind, normalizeKind, type PromptKind } from "@/lib/prompt-kind";
 import { Prompt } from "@/types/prompt";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -225,6 +227,7 @@ export function PromptPanel({
   // P1 — generate
   const [generateDescription, setGenerateDescription] = useState("");
   const [generateCategory, setGenerateCategory] = useState("general");
+  const [generateType, setGenerateType] = useState<PromptKind>("system-message");
   const [generating, setGenerating] = useState(false);
   const [contextText, setContextText] = useState("");
   const [followUpQuestions, setFollowUpQuestions] = useState<string | null>(null);
@@ -240,7 +243,7 @@ export function PromptPanel({
   const [showDiff, setShowDiff] = useState(false);
 
   // variables
-  const [variables, setVariables] = useState<string[]>([]);
+  const variables = extractVariables(localPrompt);
   const [variableValues, setVariableValues] = useState<Record<string, string>>(
     {},
   );
@@ -255,6 +258,7 @@ export function PromptPanel({
     title: "",
     description: "",
     category: "general" as Prompt["category"],
+    type: "system-message" as PromptKind,
     isPublic: false,
     resultImageUrl: "",
     resultImageAlt: "",
@@ -262,26 +266,7 @@ export function PromptPanel({
 
   const exportMenuRef = useRef<HTMLDivElement>(null);
 
-  // ── Variable extraction ───────────────────────────────────────────────────
-  useEffect(() => {
-    const regex = /\{\{([^}]+)\}\}/g;
-    const matches: string[] = [];
-    let m;
-    while ((m = regex.exec(localPrompt)) !== null) {
-      if (!matches.includes(m[1])) matches.push(m[1]);
-    }
-    setVariables(matches);
-  }, [localPrompt]);
-
-  const getCompiledPrompt = () => {
-    let compiled = localPrompt;
-    variables.forEach((v) => {
-      compiled = compiled
-        .split(`{{${v}}}`)
-        .join(variableValues[v] || `{{${v}}}`);
-    });
-    return compiled;
-  };
+  const getCompiledPrompt = () => fillVariables(localPrompt, variableValues);
 
   // ── Sync parent → local ───────────────────────────────────────────────────
   useEffect(() => {
@@ -295,6 +280,7 @@ export function PromptPanel({
         title: loadedPrompt.title,
         description: loadedPrompt.description || "",
         category: loadedPrompt.category || "general",
+        type: normalizeKind(loadedPrompt.type),
         isPublic: loadedPrompt.isPublic || false,
         resultImageUrl: loadedPrompt.resultImageUrl || "",
         resultImageAlt: loadedPrompt.resultImageAlt || "",
@@ -304,6 +290,7 @@ export function PromptPanel({
         title: "",
         description: "",
         category: "general",
+        type: "system-message",
         isPublic: false,
         resultImageUrl: "",
         resultImageAlt: "",
@@ -314,10 +301,11 @@ export function PromptPanel({
   // ── Debounced parent sync ─────────────────────────────────────────────────
   useEffect(() => {
     if (refining || generating) return;
-    const t = setTimeout(() => onChange(getCompiledPrompt()), 500);
+    if (localPrompt === systemPrompt) return;
+    const t = setTimeout(() => onChange(localPrompt), 500);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [localPrompt, variableValues, refining, generating]);
+  }, [localPrompt, refining, generating]);
 
   // ── Close export menu on outside click ───────────────────────────────────
   useEffect(() => {
@@ -376,7 +364,7 @@ export function PromptPanel({
     try {
       await streamSSE(
         "/api/prompts/generate",
-        { description: generateDescription, category: generateCategory, contextText },
+        { description: generateDescription, category: generateCategory, type: generateType, contextText },
         (chunk) => {
           accumulated += chunk;
           if (!checkedPrefix) {
@@ -453,7 +441,8 @@ export function PromptPanel({
       toast.success(`Refined: ${mode.label}`);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Refine failed");
-      setLocalPrompt(preRefinedPrompt ?? localPrompt);
+      setLocalPrompt(localPrompt);
+      setPreRefinedPrompt(null);
     } finally {
       setRefining(false);
     }
@@ -660,6 +649,7 @@ export function PromptPanel({
             title: "",
             description: "",
             category: "general",
+            type: "system-message",
             isPublic: false,
             resultImageUrl: "",
             resultImageAlt: "",
@@ -679,16 +669,19 @@ export function PromptPanel({
               ? "Prompt published to registry"
               : "Prompt saved to My Prompts",
         );
-      } else if (res.status === 404 && isEditing) {
+      } else if ((res.status === 403 || res.status === 404) && isEditing) {
         // If updating failed because they don't own the prompt, save as a copy instead
         const createRes = await fetch("/api/prompts", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...saveForm, content: localPrompt }),
+          // The form was filled from someone else's published prompt, so never publish the copy by accident.
+          body: JSON.stringify({ ...saveForm, isPublic: false, content: localPrompt }),
         });
         if (createRes.ok) {
           setShowSaveModal(false);
-          toast.success("Saved as a new copy in your workspace");
+          const copy = await createRes.json().catch(() => null);
+          if (copy) onSaveSuccess?.(copy);
+          toast.success("Saved as a private copy in My Prompts");
         } else {
           toast.error("Failed to save copy");
         }
@@ -820,7 +813,10 @@ export function PromptPanel({
             Load
           </Button>
           <Button
-            onClick={() => setShowSaveModal(true)}
+            onClick={() => {
+              if (!loadedPrompt) setSaveForm((p) => ({ ...p, type: detectKind(localPrompt) }));
+              setShowSaveModal(true);
+            }}
             size="sm"
             variant="secondary"
             disabled={!localPrompt.trim()}
@@ -1161,6 +1157,22 @@ export function PromptPanel({
               </div>
               <div>
                 <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block mb-1.5">
+                  Type
+                </label>
+                <select
+                  value={generateType}
+                  onChange={(e) => setGenerateType(e.target.value as PromptKind)}
+                  className="w-full h-11 px-3 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 cursor-pointer"
+                >
+                  {PROMPT_KINDS.map((kind) => (
+                    <option key={kind.value} value={kind.value}>
+                      {kind.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block mb-1.5">
                   Category
                 </label>
                 <select
@@ -1251,6 +1263,22 @@ export function PromptPanel({
                   placeholder="Brief summary"
                   className="font-sans font-medium text-sm border border-border bg-background rounded-xl h-11 focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:border-accent shadow-none"
                 />
+              </div>
+              <div>
+                <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block mb-1.5">
+                  Type
+                </label>
+                <select
+                  value={saveForm.type}
+                  onChange={(e) => setSaveForm((p) => ({ ...p, type: e.target.value as PromptKind }))}
+                  className="w-full h-11 px-3 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 cursor-pointer"
+                >
+                  {PROMPT_KINDS.map((kind) => (
+                    <option key={kind.value} value={kind.value}>
+                      {kind.label}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div>
                 <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block mb-1.5">

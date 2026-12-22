@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Chat } from "@/types/chat";
+import { detectKind } from "@/lib/prompt-kind";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -382,6 +383,7 @@ export function ChatPanel({
   );
   const [loadedFromChatId, setLoadedFromChatId] = useState<string | null>(null);
   const refineModeOn = true;
+  const kind = detectKind(systemPrompt) === "ai-skill" ? "skill (a SKILL.md file: keep its frontmatter, and make the description say when to use it)" : "system prompt";
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -453,7 +455,7 @@ export function ChatPanel({
     if (!systemPrompt.trim()) {
       return `You are an expert AI prompt engineer. Your job is to help the user create a system prompt.\n\nRight now there is no prompt loaded. When the user describes what they want, generate a complete, production-grade system prompt, and reply in EXACTLY this format:\n\n[EXPLANATION]\n1-2 sentences explaining what kind of prompt you generated.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe full system prompt here.\n[/REFINED_PROMPT]\n\nRules:\n- Be specific, not generic. Include concrete rules and specs.\n- Make it robust.\n- Return ONLY the format above, nothing else.`;
     }
-    return `You are an expert prompt engineer helping the user improve their system prompt.\n\nThe user's current prompt:\n<current_prompt>\n${systemPrompt}\n</current_prompt>\n\nWhen the user asks you to change, improve, or modify it, reply in EXACTLY this format:\n\n[EXPLANATION]\n1-3 sentences on what you changed and why.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe complete updated prompt.\n[/REFINED_PROMPT]\n\nIf the user asks a clarifying question or wants to discuss the prompt, answer conversationally — omit the [REFINED_PROMPT] block. Never ask the user to "provide the prompt" — you already have it above.`;
+    return `You are an expert prompt engineer helping the user improve their ${kind}.\n\nThe user's current prompt:\n<current_prompt>\n${systemPrompt}\n</current_prompt>\n\nWhen the user asks you to change, improve, or modify it, reply in EXACTLY this format:\n\n[EXPLANATION]\n1-3 sentences on what you changed and why.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe complete updated prompt.\n[/REFINED_PROMPT]\n\nIf the user asks a clarifying question or wants to discuss the prompt, answer conversationally — omit the [REFINED_PROMPT] block. Never ask the user to "provide the prompt" — you already have it above.`;
   };
 
   const handleSend = async (customInput?: string) => {

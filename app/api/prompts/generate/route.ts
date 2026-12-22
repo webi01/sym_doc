@@ -2,10 +2,10 @@ import { withApiErrors } from "@/lib/api-errors";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { streamAIResponse } from "@/lib/ai";
-import { db } from "@/data/db";
+import { getUserKeys } from "@/lib/user-keys";
 
 async function handlePOST(request: NextRequest) {
-  let body: { description?: string; category?: string; contextText?: string } = {};
+  let body: { description?: string; category?: string; type?: string; contextText?: string } = {};
   try {
     body = await request.json();
   } catch {
@@ -18,31 +18,25 @@ async function handlePOST(request: NextRequest) {
     return new Response(JSON.stringify({ error: "Invalid request fields" }), { status: 400, headers: { "Content-Type": "application/json" } });
   }
 
-  const { description, category, contextText } = body;
+  const { description, category, type, contextText } = body;
   if (!description?.trim()) {
     return NextResponse.json({ error: "Description is required" }, { status: 400 });
   }
 
   const auth = await getAuth(request);
-  let customKeys: { openaiKey?: string; anthropicKey?: string; geminiKey?: string; preferredModel?: string } | undefined;
-  if (auth?.user) {
-    const userSettings = await db.collection("user_settings").findOne({ userId: auth.user.id });
-    if (userSettings) {
-      customKeys = {
-        openaiKey: userSettings.openaiKey,
-        anthropicKey: userSettings.anthropicKey,
-        geminiKey: userSettings.geminiKey,
-        preferredModel: userSettings.preferredModel,
-      };
-    }
-  }
+  const customKeys = await getUserKeys(auth?.user?.id);
+  const kind = type === "ai-skill" ? "skill" : "system prompt";
+  const kindHint = type === "ai-skill"
+    ? " A skill is a SKILL.md file: YAML frontmatter with a `name` (lowercase, hyphens) and a `description` saying what it does and exactly when to use it, then markdown instructions."
+    : "";
 
   const categoryHint = category && category !== "general"
     ? ` The prompt is for a ${category.replace("-", " ")}.`
     : "";
 
   const metaSystemPrompt =
-    "You are a world-class prompt engineer. Generate a production-grade system prompt based on the user's description." +
+    `You are a world-class prompt engineer. Generate a production-grade ${kind} based on the user's description.` +
+    kindHint +
     " The text you write will be given directly to an AI model to define its behavior." +
     " Rules:" +
     " 1. Be specific, not generic. Include concrete behavioral rules, output format specs, and edge case handling." +
@@ -51,7 +45,7 @@ async function handlePOST(request: NextRequest) {
     " 4. If the user's description and context lack critical information to build a high-quality prompt, DO NOT generate the prompt. Instead, start your response exactly with the prefix \`NEEDS_INFO:\` followed by 1-3 extremely concise, direct questions as a bulleted list to gather what you need. Do not explain yourself." +
     " 5. If you have enough context, return ONLY the final output text. No preamble, no explanation, no markdown code fences.";
 
-  const userMessage = `Generate the system prompt for the following use case:\n\n${description}${categoryHint}${contextText ? `\n\nBackground Context provided by user:\n\n${contextText}` : ""}`;
+  const userMessage = `Generate the ${kind} for the following use case:\n\n${description}${categoryHint}${contextText ? `\n\nBackground Context provided by user:\n\n${contextText}` : ""}`;
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({

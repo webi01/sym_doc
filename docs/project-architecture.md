@@ -7,7 +7,7 @@
 
 **SYMDOC** (System Message Documentation & Refiner) is a developer-focused web studio for generating, refining, publishing, and discovering high-quality system prompts for AI agents.
 
-The core loop: users open a chat session, load or generate a system prompt, converse with the built-in AI (which always operates under that prompt as its active system message), iterate until satisfied, then copy the final result for use in their own agents or publish it to the community.
+The core loop starts on `/`: users bring a system prompt or a skill (or nothing), describe their use case and what goes wrong, answer short questions if needed, keep or reject each suggested edit, then copy, download, or save the result. The Chat Studio remains for longer, conversational refinement.
 
 | Attribute | Value |
 |---|---|
@@ -80,6 +80,8 @@ Stores all system prompts — official, community-published, and user drafts.
 interface PromptDocument {
   _id: ObjectId;
   title: string;
+  type: "system-message" | "ai-skill"; // missing or legacy values read as system-message
+  useCase?: string;          // what the author uses it for; returned to the author only
   content: string;           // the actual system prompt text
   description: string;
   category: PromptCategory;  // see enum below
@@ -213,6 +215,7 @@ interface UserSettingsDocument {
 | POST | `/api/prompts/[id]/copy` | Public | Increment copy count |
 | POST | `/api/prompts/[id]/report` | Required | Report a public prompt for inappropriate content |
 | POST | `/api/prompts/generate` | Public/Optional Auth | Streams newly generated prompt using AI based on a description. Streams SSE data. |
+| POST | `/api/improve` | Public/Optional Auth | Fits a prompt or skill to a use case. JSON in; returns `questions`, `summary` + `edits`, or `content` for a new draft. |
 | POST | `/api/prompts/improve` | Public/Optional Auth | Streams an optimized/refined prompt using AI based on an input prompt. Streams SSE data. |
 
 ---
@@ -281,16 +284,12 @@ interface UserSettingsDocument {
 
 ### 6.1 Home Page — `/`
 
-**Purpose:** Communicates value, drives users to Chat Studio or Discover.
+**Purpose:** The main tool (`ImproveStudio`). No account needed.
 
-**Sections:**
-- **Hero:** Headline + sub-headline + two CTAs: "Open Chat Studio" (`/chat`) and "Browse Prompts" (`/discover`)
-- **How It Works:** 3-step visual: Generate → Refine → Copy/Share
-- **Featured Prompts:** Carousel of 4–6 official prompts pulled from `/api/prompts?tab=official&limit=6`
-- **Community Highlights:** Top-liked community prompts (3 cards)
-- **Footer:** Links to About, Support, GitHub
-
-**State:** Fully static-rendered (ISR), no auth required.
+- **Start:** "Improve what I have" or "Create a new one", for a system prompt or a skill, plus the use case and the problem
+- **Review:** suggested edits with reasons, keep or reject each, edit by hand, improve again, copy, download `SKILL.md`, save
+- **Below the start step:** official examples and new community prompts
+- `/?promptId=[id]` loads a library or saved prompt. Work in progress is kept in `sessionStorage`, so it survives signing in.
 
 ---
 
@@ -390,7 +389,7 @@ The `POST /api/chats/[id]/messages` handler always uses the chat's `systemPrompt
 - Title + metadata row (author, category, created date, likes, copies)
 - Full `content` displayed in a scrollable code/pre block with syntax-friendly font
 - **Action Bar:**
-  - `Refine in Chat` — navigates to `/chat?promptId=[id]` which triggers auto-load of the prompt into a new or existing chat
+  - `Adapt to my use case` — opens `/?promptId=[id]` with the prompt loaded
   - `Copy Prompt` — copies to clipboard, fires `POST /api/prompts/[id]/copy`
   - `Like` (auth required) — fires `POST /api/prompts/[id]/like`
   - `Report` (auth required) — opens report modal (minimal: reason text + submit)
@@ -501,10 +500,8 @@ components/
 ├── ui/                         # shadcn/radix primitives: Button, Dialog, Input, etc.
 │   └── ...
 │
-└── home/
-    ├── HeroSection.tsx
-    ├── FeaturedPrompts.tsx
-    └── HowItWorks.tsx
+└── improve/
+    └── ImproveStudio.tsx       # improve/create flow on the first page
 ```
 
 ---
@@ -655,11 +652,10 @@ sym_doc/
 ### Flow 2 — Refine a Community or Official Prompt
 1. Browse `/discover`, find a prompt
 2. Click prompt card → `/prompt/[id]`
-3. Click `Refine in Chat` → `/chat?promptId=[id]`
-4. New chat auto-created with prompt pre-loaded in PromptPanel
-5. Chat with AI: *"Make this less verbose"* / *"Add safety guardrails"*
-6. PromptPanel updates live as user edits
-7. Click `Copy Prompt` to grab the refined version for external use
+3. Click `Adapt to my use case` → `/?promptId=[id]`
+4. Describe the use case and what goes wrong
+5. Keep or reject each suggested edit
+6. Copy, download, or save the result
 
 ### Flow 3 — Quick Copy (No Chat)
 1. Browse `/discover` or `/prompt/[id]`
