@@ -23,6 +23,9 @@ export interface Chat {
   updatedAt: number;
 }
 
+/** What the chat list needs; prompts and file contents are loaded with the chat itself. */
+export type ChatSummary = Omit<Chat, "systemPromptSnapshot" | "contextFiles"> & { hasPrompt: boolean };
+
 export interface ChatWithMessages extends Chat {
   messages: Message[];
 }

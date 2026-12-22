@@ -4,10 +4,10 @@ import { cn } from "@/lib/utils";
 export function BrandMark({ className, decorative = false }: { className?: string; decorative?: boolean }) {
   return (
     <Image
-      src="/brand/symdoc-logo.png"
+      src="/brand/icon-192.png"
       alt={decorative ? "" : "SymDoc"}
-      width={256}
-      height={256}
+      width={192}
+      height={192}
       className={cn("size-8 shrink-0 rounded-lg object-contain", className)}
       unoptimized
     />

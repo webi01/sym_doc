@@ -29,7 +29,8 @@ async function handleGET(
     return new NextResponse(buffer, {
       headers: {
         "Content-Type": mimeType,
-        "Cache-Control": "private, no-store",
+        // The page requests a new URL whenever the prompt changes.
+        "Cache-Control": prompt.isPublic || prompt.isOfficial ? "private, max-age=3600" : "private, no-store",
       },
     });
   } catch {

@@ -24,12 +24,15 @@ import { useEffect, useState } from "react";
 let cachedCategories: { value: string; label: string; description: string }[] | null = null;
 let fetchingPromise: Promise<{ value: string; label: string; description: string }[]> | null = null;
 
-async function getCategories() {
+export async function getCategories() {
   if (cachedCategories) return cachedCategories;
   if (fetchingPromise) return fetchingPromise;
   
   fetchingPromise = fetch("/api/categories")
-    .then(res => res.json())
+    .then(res => {
+      if (!res.ok) throw new Error("Failed to load categories");
+      return res.json();
+    })
     .then(data => {
       cachedCategories = data;
       return data;

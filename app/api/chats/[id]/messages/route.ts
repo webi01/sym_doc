@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { getChatById, createMessage, getChatMessages } from "@/lib/chats-db";
 import { streamAIResponse } from "@/lib/ai";
-import { db } from "@/data/db";
+import { getUserKeys } from "@/lib/user-keys";
 
 async function handlePOST(
   request: NextRequest,
@@ -30,22 +30,10 @@ async function handlePOST(
     );
   }
 
-  const chat = await getChatById(id, auth.user.id);
+  const [chat, customKeys] = await Promise.all([getChatById(id, auth.user.id), getUserKeys(auth.user.id)]);
   if (!chat) {
     return NextResponse.json({ error: "Chat not found" }, { status: 404 });
   }
-
-  // Fetch custom keys
-  const settingsCol = db.collection("user_settings");
-  const userSettings = await settingsCol.findOne({ userId: auth.user.id });
-  const customKeys = userSettings
-    ? {
-        openaiKey: userSettings.openaiKey,
-        anthropicKey: userSettings.anthropicKey,
-        geminiKey: userSettings.geminiKey,
-        preferredModel: userSettings.preferredModel,
-      }
-    : undefined;
 
   const userMessage = await createMessage(id, auth.user.id, "user", content);
 

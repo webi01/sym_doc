@@ -1,5 +1,5 @@
 import { canReadPrompt, forViewer } from "@/lib/prompt-access";
-/* eslint-disable @next/next/no-img-element -- User screenshots are stored as data URLs and should render directly. */
+/* eslint-disable @next/next/no-img-element -- User screenshots are served by our own API and may be private. */
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { getPromptById, isPromptLikedByUser } from "@/lib/prompts-db";
@@ -19,8 +19,11 @@ export default async function PromptDetailPage({
   params,
 }: PromptDetailPageProps) {
   const { id } = await params;
-  const rawPrompt = await getPromptById(id);
-  const session = await auth.api.getSession({ headers: await headers() });
+  const requestHeaders = await headers();
+  const [rawPrompt, session] = await Promise.all([
+    getPromptById(id),
+    auth.api.getSession({ headers: requestHeaders }),
+  ]);
   const currentUserId = session?.user?.id ?? null;
 
   if (!rawPrompt || !canReadPrompt(rawPrompt, currentUserId)) {
@@ -32,7 +35,9 @@ export default async function PromptDetailPage({
   if (currentUserId) {
     liked = await isPromptLikedByUser(id, currentUserId);
   }
-  const prompt = { ...forViewer(rawPrompt, currentUserId), liked };
+  // The screenshot can be megabytes, so it is loaded by URL instead of being part of the page.
+  const hasResultImage = !!rawPrompt.resultImageUrl;
+  const prompt = { ...forViewer(rawPrompt, currentUserId), liked, resultImageUrl: undefined };
 
   const categoryLabel =
     CATEGORIES.find((c) => c.value === prompt.category)?.label ||
@@ -168,7 +173,7 @@ export default async function PromptDetailPage({
             </div>
 
             {/* Optional Result Preview Thumbnail */}
-            {prompt.resultImageUrl && (
+            {hasResultImage && (
               <div className="bg-card border border-border rounded-2xl overflow-hidden group">
                 <div className="border-b border-border bg-muted/40 px-4 py-3 flex items-center gap-2">
                   <ImageIcon className="w-4 h-4 text-muted-foreground" />
@@ -178,7 +183,8 @@ export default async function PromptDetailPage({
                 </div>
                 <div className="relative aspect-video bg-foreground/5 p-2">
                   <img
-                    src={prompt.resultImageUrl}
+                    src={`/api/prompts/${prompt.id}/image?v=${prompt.updatedAt}`}
+                    loading="lazy"
                     alt={prompt.resultImageAlt || `${prompt.title} result screenshot`}
                     className="w-full h-full object-contain mix-blend-multiply dark:mix-blend-lighten"
                   />

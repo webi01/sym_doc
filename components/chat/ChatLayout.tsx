@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { Chat } from "@/types/chat";
+import type { Chat, ChatSummary } from "@/types/chat";
 import { Prompt } from "@/types/prompt";
 import { ChatSidebar } from "./ChatSidebar";
 import { ChatPanel } from "./ChatPanel";
@@ -28,10 +28,10 @@ export function ChatLayout({
   activeChatId = null,
 }: ChatLayoutProps) {
   const router = useRouter();
-  const cachedChats = useRef<Chat[] | null>(null);
+  const cachedChats = useRef<ChatSummary[] | null>(null);
   const cachedActiveChat = useRef<(Chat & { messages?: ChatLayoutProps["initialMessages"] }) | null>(null);
   const isCreatingChatRef = useRef(false);
-  const [chats, setChats] = useState<Chat[]>([]);
+  const [chats, setChats] = useState<ChatSummary[]>([]);
   const [currentChat, setCurrentChat] = useState<Chat | null>(null);
   const [messages, setMessages] = useState(initialMessages || []);
   const [loadedPrompt, setLoadedPrompt] = useState<Prompt | null>(
@@ -106,16 +106,9 @@ export function ChatLayout({
       return;
     }
     const init = async () => {
-      const loadedChats = await loadChats();
-      
-      if (activeChatId) {
-        const exists = loadedChats.some((c) => c.id === activeChatId) || cachedActiveChat.current?.id === activeChatId;
-        if (exists) {
-          await selectChat(activeChatId);
-        } else {
-          router.replace("/chat");
-        }
-      } else {
+      // The effect below loads the active chat at the same time as this list.
+      await loadChats();
+      if (!activeChatId) {
         if (initialPrompt) {
           await createNewChat(initialPrompt);
         } else {
@@ -137,22 +130,20 @@ export function ChatLayout({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeChatId]);
 
-  const loadChats = async (): Promise<Chat[]> => {
+  const loadChats = async () => {
     try {
       const response = await fetch("/api/chats");
       if (response.ok) {
-        const data: Chat[] = await response.json();
+        const data: ChatSummary[] = await response.json();
         
         setChats(data);
         cachedChats.current = data;
-        return data;
       }
     } catch (error) {
       console.error("Failed to load chats:", error);
     } finally {
       setIsLoading(false);
     }
-    return [];
   };
 
   const createNewChat = async (promptToLoad?: Prompt, firstMessage?: string) => {
@@ -190,7 +181,7 @@ export function ChatLayout({
         const newChat = await response.json();
         cachedActiveChat.current = newChat; // Cache the created chat
         setChats((prev) => {
-          const updated = [newChat, ...prev];
+          const updated = [{ ...newChat, hasPrompt: !!newChat.systemPromptSnapshot }, ...prev];
           cachedChats.current = updated;
           return updated;
         });
@@ -227,9 +218,12 @@ export function ChatLayout({
         setMessages(data.messages || []);
         setSystemPrompt(data.systemPromptSnapshot || "");
         setLoadedPrompt(null);
+      } else {
+        router.replace("/chat");
       }
     } catch (error) {
       console.error("Failed to load chat:", error);
+      toast.error("Failed to load chat");
     } finally {
       setIsChatLoading(false);
     }

@@ -1,13 +1,18 @@
 import { BrandMark } from "@/components/BrandMark";
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { getPrompts } from "@/lib/prompts-db";
+import { getPromptPreviews } from "@/lib/prompts-db";
 import { ImproveStudio } from "@/components/improve/ImproveStudio";
-import type { Prompt } from "@/types/prompt";
 
 export const dynamic = "force-dynamic";
 
-function Examples({ title, href, prompts }: { title: string; href: string; prompts: Prompt[] }) {
+async function Examples({ title, href, tab }: { title: string; href: string; tab: "official" | "community" }) {
+  const prompts = await getPromptPreviews(tab, 4).catch((error) => {
+    // The tool above still works without the examples.
+    console.error("Failed to load examples:", error instanceof Error ? error.name : error);
+    return [];
+  });
   if (prompts.length === 0) return null;
   return (
     <section className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 pb-16">
@@ -35,17 +40,16 @@ function Examples({ title, href, prompts }: { title: string; href: string; promp
 }
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ promptId?: string | string[] }> }) {
-  const [{ promptId }, official, community] = await Promise.all([
-    searchParams,
-    getPrompts({ tab: "official", sort: "copies", limit: 4 }),
-    getPrompts({ tab: "community", sort: "newest", limit: 4 }),
-  ]);
+  const { promptId } = await searchParams;
 
   return (
     <div className="flex-1 bg-background text-foreground w-full">
       <ImproveStudio promptId={typeof promptId === "string" ? promptId : undefined}>
-        <Examples title="Start from an example" href="/discover" prompts={official.prompts} />
-        <Examples title="New from the community" href="/discover?tab=community" prompts={community.prompts} />
+        {/* Streamed in, so the tool never waits for the database. */}
+        <Suspense>
+          <Examples title="Start from an example" href="/discover" tab="official" />
+          <Examples title="New from the community" href="/discover?tab=community" tab="community" />
+        </Suspense>
         <footer className="border-t border-border">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
             <span className="flex items-center gap-2 font-semibold text-foreground">

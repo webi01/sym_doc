@@ -3,7 +3,7 @@
 import { BrandMark } from "@/components/BrandMark";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Chat } from "@/types/chat";
+import type { ChatSummary } from "@/types/chat";
 import { Prompt } from "@/types/prompt";
 import { Button } from "@/components/ui/button";
 import { ProfileMenu } from "@/components/profilemenu";
@@ -26,7 +26,7 @@ import {
 import { toast } from "sonner";
 
 interface ChatSidebarProps {
-  chats: Chat[];
+  chats: ChatSummary[];
   currentChatId: string | null;
   onSelectChat: (id: string) => void;
   onNewChat: (firstMessage?: string) => void;
@@ -42,9 +42,9 @@ interface ChatSidebarProps {
   onNewPrompt?: () => void;
 }
 
-function groupChatsByDate(chats: Chat[]): { label: string; items: Chat[] }[] {
+function groupChatsByDate(chats: ChatSummary[]): { label: string; items: ChatSummary[] }[] {
   const now = Date.now();
-  const groups: Record<string, Chat[]> = {
+  const groups: Record<string, ChatSummary[]> = {
     Today: [],
     Yesterday: [],
     "This week": [],
@@ -97,7 +97,7 @@ export function ChatSidebar({
     return () => document.removeEventListener("mousedown", handler);
   }, [menuOpenId]);
 
-  const startEditing = (chat: Chat) => {
+  const startEditing = (chat: ChatSummary) => {
     setEditingId(chat.id);
     setEditTitle(chat.title);
     setConfirmDeleteId(null);
@@ -227,7 +227,7 @@ export function ChatSidebar({
                         const isActive = currentChatId === chat.id;
                         const isEditing = editingId === chat.id;
                         const isConfirmingDelete = confirmDeleteId === chat.id;
-                        const hasPrompt = !!chat.systemPromptSnapshot;
+                        const hasPrompt = chat.hasPrompt;
 
                         return (
                           <div

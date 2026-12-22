@@ -59,7 +59,7 @@ test("chats preserve context and reject ownership changes and malformed IDs", as
   const chat = await chats.createChat(owner, { contextFiles: [{ id: "file", name: "notes", content: "context" }] });
   const updated = await chats.updateChat(chat.id, owner, { title: "renamed", userId: "attacker" } as Parameters<typeof chats.updateChat>[2]);
   assert.equal(updated?.userId, owner);
-  assert.equal(updated?.contextFiles?.[0].content, "context");
+  assert.equal((await chats.getChatWithMessages(chat.id, owner))?.contextFiles?.[0].content, "context");
   assert.equal(await chats.updateChat("invalid", owner, {}), null);
   assert.equal(await chats.deleteChat("invalid", owner), false);
   await assert.rejects(chats.createMessage(chat.id, "attacker", "user", "bad"));
@@ -155,4 +155,27 @@ test("skills keep their type and use cases are only visible to the author", asyn
   assert.equal((await find({ userId: owner }))?.useCase, "internal details");
   assert.equal((await find({ tab: "community" }))?.type, "ai-skill");
   assert.ok(validateBody({ type: "task-template" }, "prompt"));
+});
+
+test("chat lists and autosaves leave out large context files, and keep them stored", async () => {
+  const contextFiles = [{ id: "1", name: "a.txt", content: "x".repeat(1000) }];
+  const user = new ObjectId().toString();
+  const chat = await chats.createChat(user, { title: "files", systemPromptSnapshot: "prompt", contextFiles });
+  await chats.createChat(user, { title: "empty" });
+  const list = await chats.getChats(user);
+  assert.equal(JSON.stringify(list).includes("xxx"), false);
+  assert.deepEqual(Object.fromEntries(list.map(c => [c.title, c.hasPrompt])), { files: true, empty: false });
+  assert.equal((await chats.updateChat(chat.id, user, { systemPromptSnapshot: "new" }))?.contextFiles, undefined);
+  const full = await chats.getChatWithMessages(chat.id, user);
+  assert.deepEqual(full?.contextFiles, contextFiles);
+  assert.equal(full?.systemPromptSnapshot, "new");
+});
+
+test("home page previews only include public prompts and never their text", async () => {
+  const hidden = await prompts.createPrompt({ title: "hidden preview", content: "secret text", authorId: owner, authorName: "Owner" });
+  const shown = await prompts.createPrompt({ title: "shown preview", content: "secret text", isPublic: true, authorId: owner, authorName: "Owner" });
+  const previews = await prompts.getPromptPreviews("community", 100);
+  assert.ok(previews.some(p => p.id === shown.id));
+  assert.ok(!previews.some(p => p.id === hidden.id));
+  assert.equal(JSON.stringify(previews).includes("secret text"), false);
 });

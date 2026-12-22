@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { memo, useState, useRef, useEffect, useCallback } from "react";
 import { Chat } from "@/types/chat";
 import { detectKind } from "@/lib/prompt-kind";
 import { Button } from "@/components/ui/button";
@@ -147,7 +147,8 @@ function CodeBlock({
   );
 }
 
-function MarkdownMessage({ content }: { content: string }) {
+// Memoized: while a reply streams in, earlier messages must not be parsed again for every chunk.
+const MarkdownMessage = memo(function MarkdownMessage({ content }: { content: string }) {
   return (
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
@@ -232,7 +233,7 @@ function MarkdownMessage({ content }: { content: string }) {
       {content}
     </ReactMarkdown>
   );
-}
+});
 
 function StreamingCursor() {
   return (
@@ -529,6 +530,8 @@ export function ChatPanel({
             contextText: combinedContextText || undefined,
           };
 
+    // Chunks can arrive faster than the Studio can redraw, so show them in batches.
+    let redraw: ReturnType<typeof setTimeout> | undefined;
     try {
       const response = await fetch(url, {
         method: "POST",
@@ -558,20 +561,23 @@ export function ChatPanel({
                 if (data.error) throw new Error(data.error);
                 if (data.content) {
                   assistantContent += data.content;
-                  // In refine mode show only the explanation while streaming
-                  const displayContent = refineModeOn
-                    ? (assistantContent
-                        .match(
-                          /\[EXPLANATION\]([\s\S]*?)(\[\/EXPLANATION\]|$)/,
-                        )?.[1]
-                        ?.trim() ?? assistantContent)
-                    : assistantContent;
-                  onSendMessage({
-                    role: "assistant",
-                    content: displayContent,
-                    id: "streaming",
-                    createdAt: Date.now(),
-                  });
+                  redraw ??= setTimeout(() => {
+                    redraw = undefined;
+                    // In refine mode show only the explanation while streaming
+                    const displayContent = refineModeOn
+                      ? (assistantContent
+                          .match(
+                            /\[EXPLANATION\]([\s\S]*?)(\[\/EXPLANATION\]|$)/,
+                          )?.[1]
+                          ?.trim() ?? assistantContent)
+                      : assistantContent;
+                    onSendMessage({
+                      role: "assistant",
+                      content: displayContent,
+                      id: "streaming",
+                      createdAt: Date.now(),
+                    });
+                  }, 50);
                 }
               } catch (e) {
                 if (
@@ -585,6 +591,7 @@ export function ChatPanel({
           if (done) break;
         }
 
+        clearTimeout(redraw);
         const finalId = crypto.randomUUID();
 
         if (refineModeOn && onLoadPromptFromChat) {
@@ -625,6 +632,7 @@ export function ChatPanel({
         }
       }
     } catch {
+      clearTimeout(redraw);
       onSendMessage({
         role: "assistant",
         content: "Sorry, I encountered an error. Please try again.",

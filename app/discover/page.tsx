@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Prompt, PromptCategory } from "@/types/prompt";
 import { CATEGORIES as FALLBACK_CATEGORIES } from "@/types/prompt";
-import { PromptCard } from "@/components/prompts/PromptCard";
+import { PromptCard, getCategories } from "@/components/prompts/PromptCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -63,10 +63,7 @@ function DiscoverContent() {
   const [categories, setCategories] = useState(FALLBACK_CATEGORIES);
 
   useEffect(() => {
-    fetch("/api/categories")
-      .then(res => res.json())
-      .then(data => setCategories(data))
-      .catch(() => setCategories(FALLBACK_CATEGORIES));
+    getCategories().then(setCategories);
   }, []);
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);

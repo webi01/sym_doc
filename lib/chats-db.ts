@@ -1,7 +1,7 @@
 import { pickFields, chatFields } from "@/lib/validation";
 import { ObjectId } from "mongodb";
 import { db, client } from "@/data/db";
-import { Chat, CreateChatInput, UpdateChatInput, ChatWithMessages } from "@/types/chat";
+import { Chat, ChatSummary, CreateChatInput, UpdateChatInput, ChatWithMessages } from "@/types/chat";
 import { Message } from "@/types/message";
 
 interface ChatDocument extends Omit<Chat, "id"> {
@@ -12,32 +12,36 @@ interface MessageDocument extends Omit<Message, "id"> {
   _id: ObjectId;
 }
 
-export async function getChats(userId: string): Promise<Chat[]> {
+export async function getChats(userId: string): Promise<ChatSummary[]> {
   const collection = db.collection<ChatDocument>("chats");
 
   const chats = await collection
     .find({ userId })
+    .project<Omit<ChatDocument, "systemPromptSnapshot" | "contextFiles"> & { hasPrompt: boolean }>({
+      userId: 1, title: 1, loadedPromptId: 1, createdAt: 1, updatedAt: 1,
+      hasPrompt: { $gt: ["$systemPromptSnapshot", ""] },
+    })
     .sort({ updatedAt: -1 })
     .toArray();
 
-  return chats.map((c: ChatDocument) => ({
+  return chats.map((c) => ({
     id: c._id.toString(),
     userId: c.userId,
     title: c.title,
     loadedPromptId: c.loadedPromptId,
-    systemPromptSnapshot: c.systemPromptSnapshot,
-    contextFiles: c.contextFiles || [],
+    hasPrompt: c.hasPrompt,
     createdAt: c.createdAt,
     updatedAt: c.updatedAt,
   }));
 }
 
+/** A chat without its context files, which can be megabytes and are only needed by getChatWithMessages. */
 export async function getChatById(id: string, userId: string): Promise<Chat | null> {
   const collection = db.collection<ChatDocument>("chats");
 
   if (!ObjectId.isValid(id)) return null;
   {
-    const chat = await collection.findOne({ _id: new ObjectId(id), userId });
+    const chat = await collection.findOne({ _id: new ObjectId(id), userId }, { projection: { contextFiles: 0 } });
     if (!chat) return null;
     return {
       id: chat._id.toString(),
@@ -45,7 +49,6 @@ export async function getChatById(id: string, userId: string): Promise<Chat | nu
       title: chat.title,
       loadedPromptId: chat.loadedPromptId,
       systemPromptSnapshot: chat.systemPromptSnapshot,
-      contextFiles: chat.contextFiles || [],
       createdAt: chat.createdAt,
       updatedAt: chat.updatedAt,
     };
@@ -115,6 +118,7 @@ export async function createChat(userId: string, input: CreateChatInput): Promis
   };
 }
 
+/** Returns the chat without its context files, so autosaves do not send them back. */
 export async function updateChat(id: string, userId: string, input: UpdateChatInput): Promise<Chat | null> {
   const collection = db.collection<ChatDocument>("chats");
 
@@ -128,7 +132,7 @@ export async function updateChat(id: string, userId: string, input: UpdateChatIn
   const result = await collection.findOneAndUpdate(
     { _id: new ObjectId(id), userId },
     { $set: updateData },
-    { returnDocument: "after" }
+    { returnDocument: "after", projection: { contextFiles: 0 } }
   );
 
   if (!result) return null;
@@ -138,7 +142,6 @@ export async function updateChat(id: string, userId: string, input: UpdateChatIn
     title: result.title,
     loadedPromptId: result.loadedPromptId,
     systemPromptSnapshot: result.systemPromptSnapshot,
-    contextFiles: result.contextFiles || [],
     createdAt: result.createdAt,
     updatedAt: result.updatedAt,
   };

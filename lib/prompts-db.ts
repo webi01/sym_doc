@@ -104,6 +104,21 @@ export async function getPrompts(options: {
   };
 }
 
+export type PromptPreview = Pick<Prompt, "id" | "type" | "title" | "description">;
+
+/** Just enough to link to public prompts, without loading their text. */
+export async function getPromptPreviews(tab: "official" | "community", limit: number): Promise<PromptPreview[]> {
+  const official = tab === "official";
+  const prompts = await db
+    .collection<PromptDocument>("prompts")
+    .find(official ? { isOfficial: true, teamId: { $in: [null, ""] } } : { isOfficial: false, isPublic: true, teamId: { $in: [null, ""] } })
+    .sort(official ? { copyCount: -1, _id: -1 } : { createdAt: -1, _id: -1 })
+    .project<Pick<PromptDocument, "_id" | "type" | "title" | "description">>({ type: 1, title: 1, description: 1 })
+    .limit(limit)
+    .toArray();
+  return prompts.map(({ _id, type, title, description }) => ({ id: _id.toString(), type: normalizeKind(type), title, description }));
+}
+
 export async function getPromptById(id: string): Promise<Prompt | null> {
   const collection = db.collection<PromptDocument>("prompts");
 
