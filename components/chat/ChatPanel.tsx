@@ -532,6 +532,7 @@ export function ChatPanel({
 
     // Chunks can arrive faster than the Studio can redraw, so show them in batches.
     let redraw: ReturnType<typeof setTimeout> | undefined;
+    let failure = "Sorry, I encountered an error. Please try again.";
     try {
       const response = await fetch(url, {
         method: "POST",
@@ -539,6 +540,7 @@ export function ChatPanel({
         body: JSON.stringify(body),
       });
 
+      if (response.status === 429) failure = (await response.json().catch(() => null))?.error || failure;
       if (!response.ok) throw new Error("Failed to send message");
 
       const reader = response.body?.getReader();
@@ -635,7 +637,7 @@ export function ChatPanel({
       clearTimeout(redraw);
       onSendMessage({
         role: "assistant",
-        content: "Sorry, I encountered an error. Please try again.",
+        content: failure,
         id: crypto.randomUUID(),
         createdAt: Date.now(),
       });

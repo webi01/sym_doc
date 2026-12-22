@@ -2,7 +2,8 @@ import { withApiErrors } from "@/lib/api-errors";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { streamAIResponse } from "@/lib/ai";
-import { db } from "@/data/db";
+import { limitAIUse } from "@/lib/ai-limits";
+import { getUserKeys } from "@/lib/user-keys";
 
 async function handlePOST(request: NextRequest) {
   let body: { prompt?: string; systemPromptOverride?: string } = {};
@@ -23,21 +24,10 @@ async function handlePOST(request: NextRequest) {
     return NextResponse.json({ error: "Prompt is required" }, { status: 400 });
   }
 
-  // Check if authenticated to load custom BYOK settings
   const auth = await getAuth(request);
-  let customKeys: { openaiKey?: string; anthropicKey?: string; geminiKey?: string; preferredModel?: string } | undefined;
-  if (auth?.user) {
-    const settingsCol = db.collection("user_settings");
-    const userSettings = await settingsCol.findOne({ userId: auth.user.id });
-    if (userSettings) {
-      customKeys = {
-        openaiKey: userSettings.openaiKey,
-        anthropicKey: userSettings.anthropicKey,
-        geminiKey: userSettings.geminiKey,
-        preferredModel: userSettings.preferredModel,
-      };
-    }
-  }
+  const customKeys = await getUserKeys(auth?.user?.id);
+  const limited = await limitAIUse(request, auth?.user?.id, customKeys);
+  if (limited) return limited;
 
   const metaSystemPrompt = body.systemPromptOverride ??
     "You are an expert prompt engineer. Your task is to analyze the system prompt provided by the user and optimize it " +

@@ -138,6 +138,11 @@ export function ImproveStudio({ promptId, children }: { promptId?: string; child
         }),
       });
       const data: ImproveResult & { error?: string } = await response.json();
+      if (response.status === 429 && !session?.user) {
+        // The draft is kept in this tab, so signing in continues where they left off.
+        toast.error(data.error, { duration: 10_000, action: { label: "Sign in", onClick: () => window.location.assign("/auth/login?redirect=/") } });
+        return;
+      }
       if (!response.ok) throw new Error(data.error || "Request failed");
       if ("questions" in data) {
         update({ questions: data.questions, answers: "" });

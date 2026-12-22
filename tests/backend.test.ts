@@ -179,3 +179,47 @@ test("home page previews only include public prompts and never their text", asyn
   assert.ok(!previews.some(p => p.id === hidden.id));
   assert.equal(JSON.stringify(previews).includes("secret text"), false);
 });
+
+test("AI requests on the site's key are limited per guest and per user", async () => {
+  const { limitAIUse } = await import("../lib/ai-limits");
+  const from = (ip: string) => new Request("http://localhost:3000", { headers: { "x-forwarded-for": ip } });
+  // At the same time, so a burst cannot slip past the count.
+  const results = await Promise.all(Array.from({ length: 15 }, () => limitAIUse(from("203.0.113.5, 10.0.0.1"))));
+  assert.equal(results.filter(r => r === null).length, 10);
+  const denied = results.find(r => r !== null);
+  assert.equal(denied?.status, 429);
+  assert.match((await denied!.json()).error, /Sign in/);
+  assert.ok(Number(denied!.headers.get("retry-after")) > 0);
+  assert.equal(await limitAIUse(from("203.0.113.6")), null);
+  assert.equal(await limitAIUse(from("203.0.113.5"), owner), null);
+  process.env.AI_USER_DAILY_LIMIT = "1";
+  assert.match((await (await limitAIUse(from("203.0.113.5"), owner))!.json()).error, /own API key/);
+  delete process.env.AI_USER_DAILY_LIMIT;
+  assert.equal(await limitAIUse(from("203.0.113.5"), undefined, { geminiKey: "own" } as Parameters<typeof limitAIUse>[2]), null);
+  assert.equal(JSON.stringify(await database.db.collection("ai_usage").find().toArray()).includes("203.0.113"), false);
+});
+
+test("guest addresses are grouped by connection", async () => {
+  const { clientAddress } = await import("../lib/ai-limits");
+  const ip = (value: string) => clientAddress(new Headers({ "x-forwarded-for": value }));
+  assert.equal(ip("2001:db8:1:2:3:4:5:6"), ip("2001:0db8:0001:0002::9"));
+  assert.notEqual(ip("2001:db8:1:2::1"), ip("2001:db8:1:3::1"));
+  assert.equal(ip("::ffff:203.0.113.5"), "203.0.113.5");
+});
+
+test("every AI endpoint refuses a guest who is out of requests", async () => {
+  const { NextRequest } = await import("next/server");
+  process.env.AI_GUEST_DAILY_LIMIT = "0";
+  const body = JSON.stringify({ content: "x", description: "x", prompt: "x", mode: "create", kind: "ai-skill", useCase: "x" });
+  const calls: [string, { POST: (r: InstanceType<typeof NextRequest>) => Promise<Response> }, string][] = [
+    ["guest", await import("../app/api/guest/stream/route"), JSON.stringify({ content: "x" })],
+    ["generate", await import("../app/api/prompts/generate/route"), body],
+    ["refine", await import("../app/api/prompts/improve/route"), body],
+    ["improve", await import("../app/api/improve/route"), body],
+  ];
+  for (const [name, route, payload] of calls) {
+    const result = await route.POST(new NextRequest("http://localhost:3000/api/test", { method: "POST", body: payload }));
+    assert.equal(result.status, 429, name);
+  }
+  delete process.env.AI_GUEST_DAILY_LIMIT;
+});

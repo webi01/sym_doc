@@ -85,6 +85,11 @@ GEMINI_API_KEY=your-gemini-api-key
 ANTHROPIC_API_KEY=your-anthropic-api-key
 OPENAI_API_KEY=your-openai-api-key
 
+# Daily AI requests on the keys above, per guest and per signed-in user.
+# Users with their own key are not limited. Defaults: 10 and 100.
+# AI_GUEST_DAILY_LIMIT=10
+# AI_USER_DAILY_LIMIT=100
+
 # Fallback AI Model configuration
 AI_MODEL=gemini-3-flash
 ```

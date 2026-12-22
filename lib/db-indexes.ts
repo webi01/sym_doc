@@ -19,6 +19,9 @@ export async function ensureIndexes() {
 
       db.collection("user_settings").createIndex({ userId: 1 }, { unique: true }),
 
+      // daily AI request counts, removed when the day is over
+      db.collection("ai_usage").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
+
       // chats
       db.collection("chats").createIndex({ userId: 1, updatedAt: -1 }),
 

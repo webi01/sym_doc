@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { withApiErrors } from "@/lib/api-errors";
 import { getAuth } from "@/lib/auth";
 import { streamAIResponse } from "@/lib/ai";
+import { limitAIUse } from "@/lib/ai-limits";
 import { buildImproveMessages, parseImproveReply, parseImproveRequest } from "@/lib/improve";
 import { getUserKeys } from "@/lib/user-keys";
 
@@ -13,6 +14,8 @@ async function handlePOST(request: NextRequest) {
 
   const auth = await getAuth(request);
   const keys = await getUserKeys(auth?.user?.id);
+  const limited = await limitAIUse(request, auth?.user?.id, keys);
+  if (limited) return limited;
   const { system, user } = buildImproveMessages(input);
 
   let reply = "";

@@ -1,6 +1,7 @@
 import { withApiErrors } from "@/lib/api-errors";
 import { NextRequest } from "next/server";
 import { streamAIResponse } from "@/lib/ai";
+import { limitAIUse } from "@/lib/ai-limits";
 
 /**
  * Guest streaming: no auth, no persistence.
@@ -40,6 +41,9 @@ async function handlePOST(request: NextRequest) {
   const conversationHistory = messages
     .filter((m) => m.role && m.content)
     .map((m) => ({ role: m.role as "user" | "assistant", content: m.content }));
+
+  const limited = await limitAIUse(request);
+  if (limited) return limited;
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({

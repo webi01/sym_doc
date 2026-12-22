@@ -2,6 +2,7 @@ import { withApiErrors } from "@/lib/api-errors";
 import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { streamAIResponse } from "@/lib/ai";
+import { limitAIUse } from "@/lib/ai-limits";
 import { getUserKeys } from "@/lib/user-keys";
 
 async function handlePOST(request: NextRequest) {
@@ -25,6 +26,8 @@ async function handlePOST(request: NextRequest) {
 
   const auth = await getAuth(request);
   const customKeys = await getUserKeys(auth?.user?.id);
+  const limited = await limitAIUse(request, auth?.user?.id, customKeys);
+  if (limited) return limited;
   const kind = type === "ai-skill" ? "skill" : "system prompt";
   const kindHint = type === "ai-skill"
     ? " A skill is a SKILL.md file: YAML frontmatter with a `name` (lowercase, hyphens) and a `description` saying what it does and exactly when to use it, then markdown instructions."

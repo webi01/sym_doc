@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { getChatById, createMessage, getChatMessages } from "@/lib/chats-db";
 import { streamAIResponse } from "@/lib/ai";
+import { limitAIUse } from "@/lib/ai-limits";
 import { getUserKeys } from "@/lib/user-keys";
 
 async function handlePOST(
@@ -34,6 +35,9 @@ async function handlePOST(
   if (!chat) {
     return NextResponse.json({ error: "Chat not found" }, { status: 404 });
   }
+
+  const limited = await limitAIUse(request, auth.user.id, customKeys);
+  if (limited) return limited;
 
   const userMessage = await createMessage(id, auth.user.id, "user", content);
 
