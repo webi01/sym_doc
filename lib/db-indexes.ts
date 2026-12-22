@@ -10,7 +10,6 @@ export async function ensureIndexes() {
       db.collection("prompts").createIndex({ authorId: 1, createdAt: -1 }),
       db.collection("prompts").createIndex({ isOfficial: 1, createdAt: -1 }),
       db.collection("prompts").createIndex({ isOfficial: 1, isPublic: 1, teamId: 1, createdAt: -1 }),
-      db.collection("prompts").createIndex({ teamId: 1, createdAt: -1 }),
       db.collection("prompts").createIndex({ likes: -1 }),
       db.collection("prompts").createIndex({ copyCount: -1 }),
 
@@ -25,10 +24,6 @@ export async function ensureIndexes() {
 
       // messages
       db.collection("messages").createIndex({ chatId: 1, createdAt: 1 }),
-
-      // team_members
-      db.collection("team_members").createIndex({ userId: 1 }),
-      db.collection("team_members").createIndex({ teamId: 1, userId: 1 }, { unique: true }),
     ]);
   })().catch((error) => {
     initialization = undefined;

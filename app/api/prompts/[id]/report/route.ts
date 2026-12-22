@@ -16,7 +16,7 @@ async function handlePOST(
 
   const { id } = await params;
   const prompt = await getPromptById(id);
-  if (!prompt || !await canReadPrompt(prompt, auth.user.id)) return NextResponse.json({ error: "Prompt not found" }, { status: 404 });
+  if (!prompt || !canReadPrompt(prompt, auth.user.id)) return NextResponse.json({ error: "Prompt not found" }, { status: 404 });
   let body: { reason?: string } = {};
   
   try {

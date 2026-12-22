@@ -11,7 +11,6 @@ function StudioContent() {
   const searchParams = useSearchParams();
   const { data: session, isPending: authPending } = authClient.useSession();
   const promptId = searchParams.get("promptId");
-  const teamId = searchParams.get("teamId");
   const [initialPrompt, setInitialPrompt] = useState<Prompt | null>(null);
   const [promptLoaded, setPromptLoaded] = useState(!promptId);
 
@@ -44,7 +43,6 @@ function StudioContent() {
       initialMessages={[]}
       initialPrompt={initialPrompt}
       isGuest={isGuest}
-      teamId={teamId}
     />
   );
 }

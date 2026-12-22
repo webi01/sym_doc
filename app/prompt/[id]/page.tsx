@@ -23,7 +23,7 @@ export default async function PromptDetailPage({
   const session = await auth.api.getSession({ headers: await headers() });
   const currentUserId = session?.user?.id ?? null;
 
-  if (!rawPrompt || !await canReadPrompt(rawPrompt, currentUserId)) {
+  if (!rawPrompt || !canReadPrompt(rawPrompt, currentUserId)) {
     notFound();
   }
 

@@ -13,7 +13,7 @@ async function handleGET(
   try {
     const prompt = await getPromptById(id);
     const auth = await getAuth(request);
-    if (!prompt || !prompt.resultImageUrl || !await canReadPrompt(prompt, auth?.user?.id)) {
+    if (!prompt || !prompt.resultImageUrl || !canReadPrompt(prompt, auth?.user?.id)) {
       return new NextResponse(null, { status: 404 });
     }
 

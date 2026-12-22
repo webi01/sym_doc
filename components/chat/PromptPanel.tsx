@@ -2,10 +2,8 @@
 
 /* eslint-disable @next/next/no-img-element -- User screenshots are stored as data URLs and should render directly. */
 import { useState, useEffect, useRef } from "react";
-import { useSearchParams } from "next/navigation";
 import { cn } from "@/lib/utils";
-import { Prompt, ArtifactType, ARTIFACT_TYPES } from "@/types/prompt";
-import { Team } from "@/types/team";
+import { Prompt } from "@/types/prompt";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -178,10 +176,6 @@ export function PromptPanel({
   onSaveSuccess,
 }: PromptPanelProps) {
   const [localPrompt, setLocalPrompt] = useState(systemPrompt);
-  const [localType, setLocalType] = useState<ArtifactType>("system-message");
-  const searchParams = useSearchParams();
-  const queryTeamId = searchParams ? searchParams.get("teamId") : null;
-  const [userTeams, setUserTeams] = useState<Team[]>([]);
 
   // Resize handler state
   const [width, setWidth] = useState(380); // Default to w-95 equivalent
@@ -231,7 +225,6 @@ export function PromptPanel({
   // P1 — generate
   const [generateDescription, setGenerateDescription] = useState("");
   const [generateCategory, setGenerateCategory] = useState("general");
-  const [generateType, setGenerateType] = useState<ArtifactType>("system-message");
   const [generating, setGenerating] = useState(false);
   const [contextText, setContextText] = useState("");
   const [followUpQuestions, setFollowUpQuestions] = useState<string | null>(null);
@@ -262,31 +255,12 @@ export function PromptPanel({
     title: "",
     description: "",
     category: "general" as Prompt["category"],
-    type: "system-message" as ArtifactType,
-    teamId: "" as string,
     isPublic: false,
     resultImageUrl: "",
     resultImageAlt: "",
   });
 
   const exportMenuRef = useRef<HTMLDivElement>(null);
-
-  // Fetch teams on modal open
-  useEffect(() => {
-    if (isAuthenticated && showSaveModal) {
-      fetch("/api/teams")
-        .then((res) => (res.ok ? res.json() : []))
-        .then((teams) => setUserTeams(teams))
-        .catch(() => {});
-    }
-  }, [isAuthenticated, showSaveModal]);
-
-  // Automatically pre-select team from URL query parameters
-  useEffect(() => {
-    if (queryTeamId && !loadedPrompt) {
-      setSaveForm((prev) => ({ ...prev, teamId: queryTeamId }));
-    }
-  }, [queryTeamId, loadedPrompt]);
 
   // ── Variable extraction ───────────────────────────────────────────────────
   useEffect(() => {
@@ -317,42 +291,25 @@ export function PromptPanel({
   // ── Sync loadedPrompt to saveForm ─────────────────────────────────────────
   useEffect(() => {
     if (loadedPrompt) {
-      setLocalType(loadedPrompt.type || "system-message");
       setSaveForm({
         title: loadedPrompt.title,
         description: loadedPrompt.description || "",
         category: loadedPrompt.category || "general",
-        type: loadedPrompt.type || "system-message",
-        teamId: loadedPrompt.teamId || "",
         isPublic: loadedPrompt.isPublic || false,
         resultImageUrl: loadedPrompt.resultImageUrl || "",
         resultImageAlt: loadedPrompt.resultImageAlt || "",
       });
     } else {
-      let defaultType: ArtifactType = "system-message";
-      if (typeof window !== "undefined") {
-        const stored = localStorage.getItem("symdoc_pref_artifact_type") as ArtifactType;
-        if (stored) defaultType = stored;
-      }
-      setLocalType(defaultType);
-      
       setSaveForm({
         title: "",
         description: "",
         category: "general",
-        type: defaultType,
-        teamId: queryTeamId || "",
         isPublic: false,
         resultImageUrl: "",
         resultImageAlt: "",
       });
     }
-  }, [loadedPrompt, queryTeamId]);
-
-  useEffect(() => {
-    setSaveForm((p) => ({ ...p, type: localType }));
-    setGenerateType(localType);
-  }, [localType]);
+  }, [loadedPrompt]);
 
   // ── Debounced parent sync ─────────────────────────────────────────────────
   useEffect(() => {
@@ -419,7 +376,7 @@ export function PromptPanel({
     try {
       await streamSSE(
         "/api/prompts/generate",
-        { description: generateDescription, category: generateCategory, type: generateType, contextText },
+        { description: generateDescription, category: generateCategory, contextText },
         (chunk) => {
           accumulated += chunk;
           if (!checkedPrefix) {
@@ -703,8 +660,6 @@ export function PromptPanel({
             title: "",
             description: "",
             category: "general",
-            type: "system-message",
-            teamId: "",
             isPublic: false,
             resultImageUrl: "",
             resultImageAlt: "",
@@ -1221,22 +1176,6 @@ export function PromptPanel({
                     </option>
                   ))}
                 </select>
-
-                <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block mb-1.5">
-                  Artifact Type
-                </label>
-                <select
-                  value={generateType}
-                  onChange={(e) => setGenerateType(e.target.value as ArtifactType)}
-                  className="w-full h-11 pl-3 pr-10 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all appearance-none"
-                  style={{ backgroundImage: "url(\"data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 14px center", backgroundSize: "16px" }}
-                >
-                  {ARTIFACT_TYPES.map((type) => (
-                    <option key={type.value} value={type.value}>
-                      {type.label}
-                    </option>
-                  ))}
-                </select>
               </div>
             </div>
             <div className="p-4 border-t border-border flex justify-end gap-3 bg-muted/20">
@@ -1332,51 +1271,6 @@ export function PromptPanel({
                   {CATEGORIES.map((cat) => (
                     <option key={cat.value} value={cat.value}>
                       {cat.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block mb-1.5">
-                  Artifact Type
-                </label>
-                <select
-                  value={saveForm.type}
-                  onChange={(e) =>
-                    setSaveForm((p) => ({
-                      ...p,
-                      type: e.target.value as ArtifactType,
-                    }))
-                  }
-                  className="w-full h-11 pl-3 pr-10 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all appearance-none"
-                  style={{ backgroundImage: "url(\"data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 14px center", backgroundSize: "16px" }}
-                >
-                  {ARTIFACT_TYPES.map((t) => (
-                    <option key={t.value} value={t.value}>
-                      {t.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="text-xs font-semibold font-sans tracking-wide text-muted-foreground uppercase block mb-1.5">
-                  Save Location (Workspace / Team)
-                </label>
-                <select
-                  value={saveForm.teamId}
-                  onChange={(e) =>
-                    setSaveForm((p) => ({
-                      ...p,
-                      teamId: e.target.value,
-                    }))
-                  }
-                  className="w-full h-11 pl-3 pr-10 border border-border bg-background font-sans font-medium text-sm rounded-xl focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent cursor-pointer transition-all appearance-none"
-                  style={{ backgroundImage: "url(\"data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right 14px center", backgroundSize: "16px" }}
-                >
-                  <option value="">Private Workspace (Personal)</option>
-                  {userTeams.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      Team: {t.name}
                     </option>
                   ))}
                 </select>

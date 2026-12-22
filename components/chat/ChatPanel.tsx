@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { Chat } from "@/types/chat";
-import { ArtifactType, ARTIFACT_TYPES } from "@/types/prompt";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
@@ -17,15 +16,8 @@ import {
   RotateCcw,
   ChevronDown,
   Menu,
-  Search,
   Wand2,
   Loader2,
-  Plus,
-  Shield,
-  Users,
-  ChevronsUpDown,
-  Settings,
-  Paperclip,
   X,
   Database,
   Upload,
@@ -33,16 +25,6 @@ import {
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { TeamDashboardModal } from "@/components/teams/TeamDashboardModal";
-import { Team } from "@/types/team";
 import { useRouter } from "next/navigation";
 
 interface Message {
@@ -70,11 +52,6 @@ interface ChatPanelProps {
   onLoadPromptFromChat?: (content: string) => void;
   isLoading?: boolean;
   isLayoutLoading?: boolean;
-  teamId?: string | null;
-  workspaces?: Team[];
-  onWorkspaceChange?: (id: string) => void;
-  onTeamUpdated?: () => void;
-  onTeamDeleted?: () => void;
   activeChatId?: string | null;
 }
 
@@ -275,22 +252,15 @@ export function ChatPanel({
   onLoadPromptFromChat,
   isLoading = false,
   isLayoutLoading = false,
-  teamId,
-  workspaces = [],
-  onWorkspaceChange,
-  onTeamUpdated,
-  onTeamDeleted,
   activeChatId,
 }: ChatPanelProps) {
   const router = useRouter();
-  const [showTeamModal, setShowTeamModal] = useState(false);
   const [showContextModal, setShowContextModal] = useState(false);
   const [input, setInput] = useState("");
   const [newChatContextFiles, setNewChatContextFiles] = useState<{ id: string; name: string; content: string }[]>([]);
   // We need local state to trigger rerenders when files are optimistically added/removed
   const [localContextFiles, setLocalContextFiles] = useState<{ id: string; name: string; content: string }[]>(chat?.contextFiles || []);
   const [isUploadingContext, setIsUploadingContext] = useState(false);
-  const [chatArtifactType, setChatArtifactType] = useState<ArtifactType>("system-message");
 
   // Keep local context synced with props if chat changes
   useEffect(() => {
@@ -298,13 +268,6 @@ export function ChatPanel({
   }, [chat?.id, chat?.contextFiles]);
 
   const contextFiles = chat?.id ? localContextFiles : newChatContextFiles;
-  
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("symdoc_pref_artifact_type") as ArtifactType;
-      if (stored) setChatArtifactType(stored);
-    }
-  }, []);
 
   // Migrate newChatContextFiles to the backend once a chat is created
   useEffect(() => {
@@ -410,14 +373,6 @@ export function ChatPanel({
     }
   };
 
-  const handleArtifactTypeChange = (val: string) => {
-    const type = val as ArtifactType;
-    setChatArtifactType(type);
-    if (typeof window !== "undefined") {
-      localStorage.setItem("symdoc_pref_artifact_type", type);
-    }
-  };
-
   const [isTyping, setIsTyping] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showScrollBtn, setShowScrollBtn] = useState(false);
@@ -495,16 +450,10 @@ export function ChatPanel({
   }, [input]);
 
   const buildRefineModeSystemPrompt = () => {
-    const typeHint = chatArtifactType === "task-template" 
-      ? "a structured Task Template with variable placeholders like {{variable_name}}"
-      : chatArtifactType === "ai-skill"
-      ? "an AI Skill, providing highly specific instructions or a precise workflow for a single focused capability"
-      : "a comprehensive System Persona message";
-      
     if (!systemPrompt.trim()) {
-      return `You are an expert AI prompt engineer. Your job is to help the user create a ${chatArtifactType.replace("-", " ")}.\n\nRight now there is no protocol loaded. When the user describes what they want, generate a complete, production-grade ${chatArtifactType.replace("-", " ")} that acts as ${typeHint}, and reply in EXACTLY this format:\n\n[EXPLANATION]\n1-2 sentences explaining what kind of prompt you generated.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe full ${chatArtifactType.replace("-", " ")} here.\n[/REFINED_PROMPT]\n\nRules:\n- Be specific, not generic. Include concrete rules and specs.\n- Make it robust.\n- Return ONLY the format above, nothing else.`;
+      return `You are an expert AI prompt engineer. Your job is to help the user create a system prompt.\n\nRight now there is no protocol loaded. When the user describes what they want, generate a complete, production-grade system prompt, and reply in EXACTLY this format:\n\n[EXPLANATION]\n1-2 sentences explaining what kind of prompt you generated.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe full system prompt here.\n[/REFINED_PROMPT]\n\nRules:\n- Be specific, not generic. Include concrete rules and specs.\n- Make it robust.\n- Return ONLY the format above, nothing else.`;
     }
-    return `You are an expert prompt engineer helping the user improve their AI ${chatArtifactType.replace("-", " ")}.\n\nThe user's current protocol:\n<current_protocol>\n${systemPrompt}\n</current_protocol>\n\nWhen the user asks you to change, improve, or modify it, you should ensure the output acts as ${typeHint}, and reply in EXACTLY this format:\n\n[EXPLANATION]\n1-3 sentences on what you changed and why.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe complete updated protocol.\n[/REFINED_PROMPT]\n\nIf the user asks a clarifying question or wants to discuss the prompt, answer conversationally — omit the [REFINED_PROMPT] block. Never ask the user to "provide the prompt" — you already have it above.`;
+    return `You are an expert prompt engineer helping the user improve their system prompt.\n\nThe user's current protocol:\n<current_protocol>\n${systemPrompt}\n</current_protocol>\n\nWhen the user asks you to change, improve, or modify it, reply in EXACTLY this format:\n\n[EXPLANATION]\n1-3 sentences on what you changed and why.\n[/EXPLANATION]\n\n[REFINED_PROMPT]\nThe complete updated protocol.\n[/REFINED_PROMPT]\n\nIf the user asks a clarifying question or wants to discuss the prompt, answer conversationally — omit the [REFINED_PROMPT] block. Never ask the user to "provide the prompt" — you already have it above.`;
   };
 
   const handleSend = async (customInput?: string) => {
@@ -744,7 +693,7 @@ export function ChatPanel({
         </div>
       )}
 
-      {/* Top Header with Workspace Switcher */}
+      {/* Top header */}
       <div className="h-12 bg-background flex items-center justify-between px-3 shrink-0">
         <div className="flex items-center">
           {/* Mobile Sidebar Toggle */}
@@ -756,79 +705,6 @@ export function ChatPanel({
           >
             <Menu className="h-4 w-4 text-foreground" />
           </Button>
-
-          {/* Workspace Switcher */}
-          {!isGuest && (
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="secondary"
-                  className="flex items-center gap-2 px-2 h-8 bg-transparent border border-transparent hover:bg-foreground/5 hover:text-foreground shadow-none transition-all rounded-lg"
-                >
-                  <div className="flex items-center gap-2 truncate">
-                    <div className="w-5 h-5 rounded bg-accent/10 text-accent flex items-center justify-center shrink-0">
-                      {teamId ? <Users className="w-3.5 h-3.5" /> : <Shield className="w-3.5 h-3.5" />}
-                    </div>
-                    <span className="font-sans font-bold text-xs truncate">
-                      {teamId ? workspaces.find(w => w.id === teamId)?.name : "Personal Node"}
-                    </span>
-                  </div>
-                  <ChevronsUpDown className="w-3.5 h-3.5 text-muted-foreground shrink-0 opacity-50" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-[216px] font-sans rounded-xl border-border bg-card" align="start">
-                <DropdownMenuLabel className="text-[10px] uppercase tracking-wider text-muted-foreground font-black px-2 py-1.5">
-                  Workspaces
-                </DropdownMenuLabel>
-                <DropdownMenuItem 
-                  onClick={() => onWorkspaceChange?.("personal")}
-                  className="text-xs font-semibold cursor-pointer flex justify-between items-center rounded-lg px-2 py-2"
-                >
-                  <span className="flex items-center gap-2">
-                    <Shield className="w-3.5 h-3.5 text-muted-foreground" />
-                    Personal Node
-                  </span>
-                  {!teamId && <Check className="w-3.5 h-3.5 text-accent" />}
-                </DropdownMenuItem>
-                {workspaces.map((w) => (
-                  <DropdownMenuItem 
-                    key={w.id} 
-                    onClick={() => onWorkspaceChange?.(w.id)}
-                    className="text-xs font-semibold cursor-pointer flex justify-between items-center rounded-lg px-2 py-2"
-                  >
-                    <span className="flex items-center gap-2 truncate">
-                      <Users className="w-3.5 h-3.5 text-muted-foreground" />
-                      <span className="truncate">{w.name}</span>
-                    </span>
-                    {teamId === w.id && <Check className="w-3.5 h-3.5 text-accent" />}
-                  </DropdownMenuItem>
-                ))}
-
-                <DropdownMenuSeparator className="bg-border/60" />
-
-                {teamId && (
-                  <>
-                    <DropdownMenuItem 
-                      onClick={() => setShowTeamModal(true)}
-                      className="text-xs font-semibold cursor-pointer text-muted-foreground rounded-lg px-2 py-2 focus:text-foreground"
-                    >
-                      <Settings className="w-3.5 h-3.5 mr-2" />
-                      Workspace Settings
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator className="bg-border/60" />
-                  </>
-                )}
-
-                <DropdownMenuItem 
-                  onClick={() => router.push("/teams")}
-                  className="text-xs font-semibold cursor-pointer text-accent focus:text-accent focus:bg-accent/10 rounded-lg px-2 py-2"
-                >
-                  <Plus className="w-3.5 h-3.5 mr-2" />
-                  Create Workspace
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -924,7 +800,7 @@ export function ChatPanel({
             <p className="text-sm font-sans font-medium text-muted-foreground mb-6 sm:mb-10 text-center">
               {systemPrompt
                 ? `Protocol loaded — ask me to refine it, or describe changes you want`
-                : `Describe what you need and I'll generate a ${chatArtifactType.replace("-", " ")} for you`}
+                : "Describe what you need and I'll generate a system prompt for you"}
             </p>
             <div className="space-y-3 w-full max-w-lg">
               {(systemPrompt
@@ -1159,8 +1035,8 @@ export function ChatPanel({
               onKeyDown={handleKeyDown}
               placeholder={
                 systemPrompt
-                  ? `Ask me to refine, improve, or change the ${chatArtifactType.replace("-", " ")}…`
-                  : `Describe what you need and I'll generate a ${chatArtifactType.replace("-", " ")}…`
+                  ? "Ask me to refine, improve, or change the prompt…"
+                  : "Describe what you need and I'll generate a system prompt…"
               }
               className="flex-1 resize-none bg-transparent border-0 outline-none focus-visible:ring-0 focus-visible:border-0 p-2 pl-3 text-sm min-h-[38px] max-h-50 overflow-y-auto"
               rows={1}
@@ -1168,17 +1044,6 @@ export function ChatPanel({
               style={{ height: "38px" }}
             />
             <div className="flex items-center gap-3 shrink-0 self-end mr-1 mb-0.5 ml-2">
-              <select
-                value={chatArtifactType}
-                onChange={(e) => handleArtifactTypeChange(e.target.value)}
-                title="Artifact Type"
-                className="bg-transparent text-muted-foreground hover:text-foreground text-[10px] uppercase tracking-widest font-sans font-bold focus:outline-none cursor-pointer appearance-none py-1.5 transition-colors"
-                style={{ paddingRight: "16px", backgroundImage: "url(\"data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22currentColor%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E\")", backgroundRepeat: "no-repeat", backgroundPosition: "right center", backgroundSize: "12px" }}
-              >
-                {ARTIFACT_TYPES.map((t) => (
-                  <option key={t.value} value={t.value}>{t.label}</option>
-                ))}
-              </select>
               <Button
                 onClick={() => handleSend()}
                 size="icon"
@@ -1192,16 +1057,6 @@ export function ChatPanel({
         </div>
       </div>
       
-      {teamId && (
-        <TeamDashboardModal
-          teamId={teamId}
-          isOpen={showTeamModal}
-          onClose={() => setShowTeamModal(false)}
-          onTeamUpdated={onTeamUpdated}
-          onTeamDeleted={onTeamDeleted}
-        />
-      )}
-
       {showContextModal && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-in fade-in duration-150">
           <div className="bg-card border border-border rounded-3xl w-full max-w-md shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-200">

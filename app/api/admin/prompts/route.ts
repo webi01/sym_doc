@@ -85,8 +85,6 @@ async function handlePOST(req: Request) {
       content,
       description: description || "",
       category: category || "general",
-      type: "system-message",
-      teamId: null,
       isOfficial: true,
       authorId: null,
       authorName: "SYMDOC",

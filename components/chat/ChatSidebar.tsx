@@ -4,10 +4,8 @@ import { BrandMark } from "@/components/BrandMark";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Chat } from "@/types/chat";
-import { Prompt, ArtifactType } from "@/types/prompt";
-import { Team } from "@/types/team";
+import { Prompt } from "@/types/prompt";
 import { Button } from "@/components/ui/button";
-import { TeamDashboardModal } from "@/components/teams/TeamDashboardModal";
 import { ProfileMenu } from "@/components/profilemenu";
 import { authClient } from "@/lib/auth-client";
 import Link from "next/link";
@@ -23,22 +21,8 @@ import {
   FileText,
   MoreVertical,
   Settings,
-  Shield,
-  Wand2,
-  FolderDot,
-  Users,
-  Search,
   LogIn,
-  ChevronsUpDown
 } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 
 interface ChatSidebarProps {
@@ -52,15 +36,10 @@ interface ChatSidebarProps {
   isGuest?: boolean;
   isMobileOpen?: boolean;
   onMobileClose?: () => void;
-  
-  // Workspace specific additions
-  teamId?: string | null;
-  workspaces?: Team[];
-  activeAssets?: Prompt[];
-  activeAssetsLoading?: boolean;
-  onSelectAsset?: (id: string) => void;
-  onNewAsset?: (type: ArtifactType) => void;
-  onTeamUpdated?: () => void;
+  savedPrompts?: Prompt[];
+  savedPromptsLoading?: boolean;
+  onSelectPrompt?: (id: string) => void;
+  onNewPrompt?: () => void;
 }
 
 function groupChatsByDate(chats: Chat[]): { label: string; items: Chat[] }[] {
@@ -97,14 +76,10 @@ export function ChatSidebar({
   isGuest,
   isMobileOpen,
   onMobileClose,
-  
-  teamId = null,
-  workspaces = [],
-  activeAssets = [],
-  activeAssetsLoading = false,
-  onSelectAsset,
-  onNewAsset,
-  onTeamUpdated,
+  savedPrompts = [],
+  savedPromptsLoading = false,
+  onSelectPrompt,
+  onNewPrompt,
 }: ChatSidebarProps) {
   const router = useRouter();
   
@@ -113,14 +88,7 @@ export function ChatSidebar({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
   
-  // Team Modal state
-  const [showTeamModal, setShowTeamModal] = useState(false);
   const { data: session, isPending: authPending } = authClient.useSession();
-
-  // Asset grouping
-  const systemMessages = activeAssets.filter((a) => a.type === "system-message" || !a.type);
-  const taskTemplates = activeAssets.filter((a) => a.type === "task-template");
-  const aiSkills = activeAssets.filter((a) => a.type === "ai-skill");
 
   useEffect(() => {
     if (!menuOpenId) return;
@@ -147,10 +115,6 @@ export function ChatSidebar({
 
   const groups = groupChatsByDate(chats);
 
-  const handleWorkspaceChange = (id: string) => {
-    // Left intentionally empty as logic moved to ChatPanel
-  };
-
   const sidebarContent = (
     <div className="flex flex-col h-full overflow-hidden">
       
@@ -169,122 +133,44 @@ export function ChatSidebar({
       {/* Main assets / chats list scroll container */}
       <div className="flex-1 overflow-y-auto py-3 min-h-0 space-y-4 px-1.5">
         
-        {/* Core Assets section */}
+        {/* Saved prompts */}
         {!isGuest && (
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div className="flex items-center justify-between px-2">
               <span className="text-[10px] font-sans font-black tracking-wider text-muted-foreground/75 uppercase select-none">
-                Core Assets
+                My Prompts
               </span>
-              <div className="flex items-center gap-1">
-                <Button
-                  onClick={() => onNewAsset?.("system-message")}
-                  variant="outline"
-                  size="sm"
-                  title="New System Message"
-                  className="h-5 px-1.5 text-[9px] font-sans font-bold border-border rounded hover:bg-accent/10 hover:text-accent select-none shrink-0"
-                >
-                  + System
-                </Button>
-                <Button
-                  onClick={() => onNewAsset?.("task-template")}
-                  variant="outline"
-                  size="sm"
-                  title="New Task Template"
-                  className="h-5 px-1.5 text-[9px] font-sans font-bold border-border rounded hover:bg-accent/10 hover:text-accent select-none shrink-0"
-                >
-                  + Task
-                </Button>
-                <Button
-                  onClick={() => onNewAsset?.("ai-skill")}
-                  variant="outline"
-                  size="sm"
-                  title="New AI Skill"
-                  className="h-5 px-1.5 text-[9px] font-sans font-bold border-border rounded hover:bg-accent/10 hover:text-accent select-none shrink-0"
-                >
-                  + Skill
-                </Button>
-              </div>
+              <Button
+                onClick={onNewPrompt}
+                variant="outline"
+                size="sm"
+                title="Start a new prompt"
+                className="h-5 px-1.5 text-[9px] font-sans font-bold border-border rounded hover:bg-accent/10 hover:text-accent select-none shrink-0"
+              >
+                + Prompt
+              </Button>
             </div>
 
-            {activeAssetsLoading ? (
+            {savedPromptsLoading ? (
               <div className="text-center py-4 text-[10px] font-mono text-muted-foreground">
-                Loading assets...
+                Loading prompts...
               </div>
-            ) : activeAssets.length === 0 ? (
-              <div className="text-center py-4 px-2 border border-dashed border-border rounded-xl mx-1 select-none">
-                <FolderDot className="w-5 h-5 mx-auto mb-1.5 text-foreground/20" />
-                <p className="text-[10px] font-sans font-bold text-muted-foreground">
-                  Empty Registry
-                </p>
-                <p className="text-[9px] text-muted-foreground/60 leading-normal mt-0.5">
-                  Save a protocol in the Studio to add it here.
-                </p>
-              </div>
+            ) : savedPrompts.length === 0 ? (
+              <p className="text-center py-4 px-2 border border-dashed border-border rounded-xl mx-1 text-[10px] font-sans font-semibold text-muted-foreground select-none">
+                Prompts you save appear here
+              </p>
             ) : (
-              <div className="space-y-3 px-0">
-                {/* System Messages list */}
-                {systemMessages.length > 0 && (
-                  <div>
-                    <p className="text-[9px] font-sans font-bold text-muted-foreground/60 uppercase tracking-wider mb-1 px-2">
-                      System Personas
-                    </p>
-                    <div className="space-y-0.5">
-                      {systemMessages.map((asset) => (
-                        <button
-                          key={asset.id}
-                          onClick={() => onSelectAsset?.(asset.id)}
-                          className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-sans font-semibold text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground text-left transition-colors truncate"
-                        >
-                          <Shield className="w-3 h-3 text-accent shrink-0" />
-                          <span className="truncate">{asset.title}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Task Templates list */}
-                {taskTemplates.length > 0 && (
-                  <div>
-                    <p className="text-[9px] font-sans font-bold text-muted-foreground/60 uppercase tracking-wider mb-1 px-2">
-                      Task Templates
-                    </p>
-                    <div className="space-y-0.5">
-                      {taskTemplates.map((asset) => (
-                        <button
-                          key={asset.id}
-                          onClick={() => onSelectAsset?.(asset.id)}
-                          className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-sans font-semibold text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground text-left transition-colors truncate"
-                        >
-                          <FileText className="w-3 h-3 text-accent shrink-0" />
-                          <span className="truncate">{asset.title}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* AI Skills list */}
-                {aiSkills.length > 0 && (
-                  <div>
-                    <p className="text-[9px] font-sans font-bold text-muted-foreground/60 uppercase tracking-wider mb-1 px-2">
-                      AI Skills
-                    </p>
-                    <div className="space-y-0.5">
-                      {aiSkills.map((asset) => (
-                        <button
-                          key={asset.id}
-                          onClick={() => onSelectAsset?.(asset.id)}
-                          className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-sans font-semibold text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground text-left transition-colors truncate"
-                        >
-                          <Wand2 className="w-3 h-3 text-accent shrink-0" />
-                          <span className="truncate">{asset.title}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
+              <div className="space-y-0.5">
+                {savedPrompts.map((prompt) => (
+                  <button
+                    key={prompt.id}
+                    onClick={() => onSelectPrompt?.(prompt.id)}
+                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs font-sans font-semibold text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground text-left transition-colors"
+                  >
+                    <FileText className="w-3 h-3 text-accent shrink-0" />
+                    <span className="truncate">{prompt.title}</span>
+                  </button>
+                ))}
               </div>
             )}
           </div>
@@ -489,7 +375,7 @@ export function ChatSidebar({
             onClick={() => router.push("/auth/register")}
             className="w-full bg-primary text-primary-foreground font-sans font-bold text-xs h-9 rounded-xl border border-accent/10 transition-all"
           >
-            Deploy Workspaces Node
+            Create a free account
           </Button>
         </div>
       )}

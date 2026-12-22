@@ -8,6 +8,7 @@ export async function deleteUserData(userId: string, preservePublic = false) {
   return client.withSession(session => session.withTransaction(async () => {
     const user = await db.collection("user").findOne({ _id: new ObjectId(userId) }, { session });
     if (!user) return false;
+    // Teams were removed from the app; still clear any legacy records on deletion.
     const ownedTeams = await db.collection("teams").find({ ownerId: userId }, { session }).toArray();
     for (const team of ownedTeams) {
       const teamId = team._id.toString();

@@ -89,16 +89,21 @@ test("account removal deletes the actual auth ID and related app records", async
   for (const name of ["account", "user_settings", "chats", "messages"]) assert.equal(await database.db.collection(name).countDocuments({ userId }), 0);
 });
 
-test("team membership cannot create an extra owner and disbanding preserves privacy", async () => {
-  const teams = await import("../lib/teams-db");
-  const team = await teams.createTeam({ name: "Team" }, owner, "Owner", "owner@example.com");
-  assert.equal(await teams.getUserRoleInTeam(team.id, owner), "owner");
-  assert.equal((await teams.addTeamMember(team.id, "other@example.com", "owner")).success, false);
-  const prompt = await prompts.createPrompt({ title: "team", content: "secret", teamId: team.id, authorId: owner, authorName: "Owner" });
-  assert.equal(await teams.deleteTeam(team.id), true);
+test("prompts from removed team workspaces stay private to their author until published", async () => {
+  const other = new ObjectId().toString();
+  const prompt = await prompts.createPrompt({ title: "legacy team", content: "secret", authorId: owner, authorName: "Owner" });
+  const teamId = new ObjectId().toString();
+  await database.db.collection("prompts").updateOne({ _id: new ObjectId(prompt.id) }, { $set: { teamId, type: "ai-skill" } });
+  await database.db.collection("team_members").insertOne({ teamId, userId: other, role: "member" });
   const saved = await prompts.getPromptById(prompt.id);
-  assert.equal(saved?.teamId, null);
-  assert.equal(saved?.isPublic, false);
+  assert.ok(saved);
+  assert.equal(access.canReadPrompt(saved, other), false);
+  assert.equal(access.canReadPrompt(saved, owner), true);
+  const listed = async (options: Parameters<typeof prompts.getPrompts>[0]) => (await prompts.getPrompts(options)).prompts.some(p => p.id === prompt.id);
+  assert.equal(await listed({}), false);
+  assert.equal(await listed({ userId: owner, limit: 100 }), true);
+  await prompts.updatePrompt(prompt.id, owner, { isPublic: true });
+  assert.equal(await listed({ tab: "community", limit: 100 }), true);
 });
 test("authenticated API saves preserve keys and anonymous APIs protect private drafts", async () => {
   const { auth } = await import("../lib/auth");
