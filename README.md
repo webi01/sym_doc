@@ -195,6 +195,6 @@ MIT
 
 The app and seed script use the database named in `MONGODB_URI`, unless `MONGODB_DB` is set. URIs without a database path continue to use `symdoc`. Earlier versions always used `symdoc`; existing deployments should set `MONGODB_DB=symdoc` to keep using their existing data. Changing the setting does not migrate data.
 
-Indexes are initialized on API access and failures are surfaced and retried. If the unique `user_settings.userId` index fails, inspect and consolidate duplicate settings documents before retrying; credentials are never automatically discarded. Keep MongoDB replica-set transactions enabled for atomic chat, prompt, like, and account operations.
+Indexes are initialized on API access and an index the database refuses is logged ("Index not created") and retried while the site keeps working. If the unique `user_settings.userId` index fails, inspect and consolidate duplicate settings documents before retrying; credentials are never automatically discarded. Keep MongoDB replica-set transactions enabled for atomic chat, prompt, like, and account operations.
 
 Run `npm run typecheck`, `npm test`, and `npm run lint` before deployment. The seed command reads `.env.local` before `.env`.

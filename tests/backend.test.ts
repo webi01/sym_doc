@@ -223,3 +223,22 @@ test("every AI endpoint refuses a guest who is out of requests", async () => {
   }
   delete process.env.AI_GUEST_DAILY_LIMIT;
 });
+
+test("an index the database refuses does not take the site down", async () => {
+  const settings = database.db.collection("user_settings");
+  await settings.dropIndex("userId_1");
+  await settings.insertMany([{ userId: "duplicate" }, { userId: "duplicate" }]);
+  // A separate copy of the module, as on a newly started server.
+  const path = require.resolve("../lib/db-indexes");
+  const cached = require.cache[path];
+  delete require.cache[path];
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- a dynamic import would return the cached copy
+    await (require(path) as typeof import("../lib/db-indexes")).ensureIndexes();
+    assert.equal((await settings.indexes()).some(index => index.name === "userId_1"), false);
+  } finally {
+    require.cache[path] = cached;
+    await settings.deleteMany({ userId: "duplicate" });
+    await settings.createIndex({ userId: 1 }, { unique: true });
+  }
+});
